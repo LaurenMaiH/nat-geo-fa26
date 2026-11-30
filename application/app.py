@@ -12,6 +12,7 @@ import hdbscan as hdbscan_lib
 import threading
 import subprocess
 import tempfile
+from urllib.parse import quote
 from datetime import datetime
 from dotenv import load_dotenv
 
@@ -862,15 +863,33 @@ def api_video_tracks(video_name):
         [k.rsplit("__", 1)[1] for k in emb if k.rsplit("__", 1)[0] == video_name],
         key=track_sort_key,
     )
-    return jsonify([
-        {
-            "track_key": f"{video_name}__{tid}",
+    detections = DETECTIONS_CACHE.get(video_name, {})
+    timing = defaultdict(lambda: {"first_frame": None, "last_frame": None, "confidence": []})
+    for frame, boxes in detections.items():
+        for box in boxes:
+            tid = str(box.get("track_id"))
+            rec = timing[tid]
+            frame_num = int(frame)
+            rec["first_frame"] = frame_num if rec["first_frame"] is None else min(rec["first_frame"], frame_num)
+            rec["last_frame"] = frame_num if rec["last_frame"] is None else max(rec["last_frame"], frame_num)
+            if box.get("conf") is not None:
+                rec["confidence"].append(float(box["conf"]))
+    result = []
+    for tid in track_ids:
+        key = f"{video_name}__{tid}"
+        if key in trash_keys:
+            continue
+        rec = timing.get(str(tid), {})
+        confidences = rec.get("confidence", [])
+        result.append({
+            "track_key": key,
             "track_id": tid,
-            "cluster_id": state["track_assignments"].get(f"{video_name}__{tid}", "noise"),
-        }
-        for tid in track_ids
-        if f"{video_name}__{tid}" not in trash_keys
-    ])
+            "cluster_id": state["track_assignments"].get(key, "noise"),
+            "first_frame": rec.get("first_frame"),
+            "last_frame": rec.get("last_frame"),
+            "confidence": round(sum(confidences) / len(confidences), 3) if confidences else None,
+        })
+    return jsonify(result)
 
 
 @app.route("/api/video/<video_name>/stats")
@@ -1558,6 +1577,394 @@ def api_labels():
     return jsonify({"labels": rows, "current_version": _retrainer.store().current()})
 
 
+# ── Scientific taxonomy library and correction workflow ────────────────────────────────
+
+_TAXONOMY_FIELDS = (
+    "scientificName", "taxonRank", "aphiaId", "phylum", "class", "subclass",
+    "order", "suborder", "family", "subfamily", "genus", "subgenus", "species",
+    "subspecies", "morphospecies",
+)
+_NON_BIOLOGICAL_LABELS = {
+    "shadow", "shadows", "debris", "camera artifact", "camera artifacts", "artifact",
+    "equipment", "marine snow", "sand", "detritus", "false positive",
+}
+_taxonomy_search_cache = {}
+_taxonomy_search_lock = threading.Lock()
+
+
+def _clean_taxonomy(value):
+    value = value if isinstance(value, dict) else {}
+    out = {key: value.get(key) for key in _TAXONOMY_FIELDS}
+    if out.get("aphiaId") is not None:
+        try:
+            out["aphiaId"] = int(out["aphiaId"])
+        except (TypeError, ValueError):
+            out["aphiaId"] = None
+    out["scientificName"] = (out.get("scientificName") or "").strip()
+    out["taxonRank"] = (out.get("taxonRank") or "Unranked").strip().title()
+    return out
+
+
+def _taxonomy_from_worms_record(record, lineage=None):
+    """Normalize a WoRMS AphiaRecord and optional lineage into our persisted schema."""
+    record = record or {}
+    accepted_id = record.get("valid_AphiaID") or record.get("AphiaID")
+    scientific_name = record.get("valid_name") or record.get("scientificname") or ""
+    out = {
+        "scientificName": scientific_name,
+        "taxonRank": record.get("rank") or "Unranked",
+        "aphiaId": accepted_id,
+    }
+    # AphiaRecord already includes the most useful ranks. The classification call
+    # fills less common levels such as subclass, suborder, and subfamily.
+    for field in _TAXONOMY_FIELDS[3:]:
+        out[field] = record.get(field)
+    for node in lineage or []:
+        rank = (node.get("rank") or "").lower()
+        if rank in out and node.get("scientificname"):
+            out[rank] = node["scientificname"]
+    rank_key = (out.get("taxonRank") or "").lower()
+    if rank_key in out and not out.get(rank_key):
+        out[rank_key] = scientific_name
+    return _clean_taxonomy(out)
+
+
+def _standalone_species_path(deployment_id=None):
+    return _deployment_dir(deployment_id or _current_deployment_id) / "species_library.json"
+
+
+def _standalone_species(deployment_id=None):
+    path = _standalone_species_path(deployment_id)
+    try:
+        data = json.loads(path.read_text())
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _save_standalone_species(records, deployment_id=None):
+    path = _standalone_species_path(deployment_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(records, indent=2))
+    os.replace(tmp, path)
+
+
+def _taxon_key(taxonomy, fallback):
+    aid = (taxonomy or {}).get("aphiaId")
+    return f"aphia:{aid}" if aid else f"name:{(fallback or '').strip().lower()}"
+
+
+def _species_records():
+    """Group persisted cluster classifications into taxon records without duplicating taxonomy."""
+    grouped = {}
+    model_labels = _retrainer.store().current_entry().get("labels", {})
+    for dep in _list_deployments():
+        for standalone in _standalone_species(dep):
+            taxonomy = _clean_taxonomy(standalone.get("taxonomy", standalone))
+            name = taxonomy.get("scientificName") or standalone.get("name")
+            if not name:
+                continue
+            key = _taxon_key(taxonomy, name)
+            grouped[key] = {
+                "id": key, "name": name, "taxonomy": taxonomy,
+                "verificationStatus": standalone.get("verificationStatus", "awaiting_verification"),
+                "trackCount": 0, "observationCount": 0, "trainingExamples": 0,
+                "trainingStatus": "No training examples", "representative": None,
+                "deployments": [], "observations": [], "lastUpdated": standalone.get("lastUpdated"),
+                "notes": standalone.get("notes"), "standalone": True,
+            }
+        dep_dir = _deployment_dir(dep)
+        for mdir in sorted(p for p in dep_dir.iterdir() if p.is_dir()):
+            state_path = mdir / "state.json"
+            if not state_path.exists():
+                continue
+            try:
+                state = json.loads(state_path.read_text())
+            except (OSError, ValueError):
+                continue
+            feedback_clusters = feedback._read_json(_feedback_path(dep, mdir.name), {}).get("clusters", {})
+            for cid, cluster in state.get("clusters", {}).items():
+                name = (cluster.get("name") or "").strip()
+                if (cid == "noise" or not feedback.is_training_name(name)
+                        or name.lower() in _NON_BIOLOGICAL_LABELS):
+                    continue
+                taxonomy = _clean_taxonomy(cluster.get("taxonomy") or {"scientificName": name})
+                key = _taxon_key(taxonomy, name)
+                rec = grouped.setdefault(key, {
+                    "id": key, "name": taxonomy.get("scientificName") or name, "taxonomy": taxonomy,
+                    "verificationStatus": cluster.get("verification_status", "awaiting_verification"),
+                    "trackCount": 0, "observationCount": 0, "trainingExamples": 0,
+                    "trainingStatus": "Awaiting verification", "representative": None,
+                    "deployments": [], "observations": [], "lastUpdated": cluster.get("name_at"),
+                    "notes": cluster.get("research_notes"), "standalone": False,
+                })
+                # Prefer the richest taxonomy record if a later observation has an AphiaID.
+                if taxonomy.get("aphiaId") and not rec["taxonomy"].get("aphiaId"):
+                    rec["taxonomy"] = taxonomy
+                    rec["name"] = taxonomy.get("scientificName") or name
+                keys = list(cluster.get("track_keys", []))
+                rec["trackCount"] += len(keys)
+                rec["observationCount"] += len(keys)
+                if dep not in rec["deployments"]:
+                    rec["deployments"].append(dep)
+                fb_examples = feedback_clusters.get(cid, {}).get("examples", {})
+                rec["trainingExamples"] += len(fb_examples)
+                label_key = feedback.label_key(dep, mdir.name, cid)
+                verified = cluster.get("verification_status") in ("verified", "human_confirmed")
+                if verified:
+                    rec["verificationStatus"] = "verified"
+                if model_labels.get(label_key) == name:
+                    rec["trainingStatus"] = "Included in training"
+                elif verified and not cluster.get("train_excluded"):
+                    rec["trainingStatus"] = "Pending training" if len(fb_examples) else "Insufficient training data"
+                elif rec["trainingStatus"] != "Included in training":
+                    rec["trainingStatus"] = "Awaiting verification"
+                if not rec.get("representative") and cluster.get("representative"):
+                    rec["representative"] = cluster["representative"]
+                    rec["representativeDeployment"] = dep
+                    rec["representativeMission"] = mdir.name
+                updated = cluster.get("name_at")
+                if updated and (not rec.get("lastUpdated") or updated > rec["lastUpdated"]):
+                    rec["lastUpdated"] = updated
+                for key_name in keys:
+                    parsed = _split_track_key(key_name)
+                    if not parsed:
+                        continue
+                    video, track_id = parsed
+                    rec["observations"].append({
+                        "deployment": dep, "mission": mdir.name, "video": video,
+                        "trackId": track_id, "clusterId": cid,
+                    })
+    return sorted(grouped.values(), key=lambda r: (-r["trackCount"], r["name"].lower()))
+
+
+@app.route("/api/species")
+def api_species():
+    return jsonify({"species": _species_records(), "modelVersion": _retrainer.store().current()})
+
+
+@app.route("/api/species", methods=["POST"])
+def api_species_add():
+    body = request.get_json(silent=True) or {}
+    taxonomy = _clean_taxonomy(body.get("taxonomy") or body)
+    if not taxonomy.get("scientificName"):
+        return jsonify({"error": "scientificName required"}), 400
+    records = _standalone_species()
+    key = _taxon_key(taxonomy, taxonomy["scientificName"])
+    if any(_taxon_key(_clean_taxonomy(r.get("taxonomy", r)), r.get("name")) == key for r in records):
+        return jsonify({"error": "This taxon is already in the Species library"}), 409
+    record = {
+        "taxonomy": taxonomy,
+        "verificationStatus": "verified" if taxonomy.get("aphiaId") and not body.get("tentative") else "awaiting_verification",
+        "notes": (body.get("notes") or "").strip() or None,
+        "lastUpdated": datetime.now().isoformat(timespec="seconds"),
+    }
+    records.append(record)
+    _save_standalone_species(records)
+    return jsonify({"ok": True, "species": _species_records()}), 201
+
+
+@app.route("/api/species/export.json")
+def api_species_export_json():
+    return Response(json.dumps(_species_records(), indent=2), mimetype="application/json",
+                    headers={"Content-Disposition": "attachment; filename=species_library.json"})
+
+
+@app.route("/api/species/export.csv")
+def api_species_export_csv():
+    rows = []
+    for record in _species_records():
+        taxonomy = record["taxonomy"]
+        rows.append([taxonomy.get(field) for field in _TAXONOMY_FIELDS] + [
+            record["verificationStatus"], record["trainingStatus"], record["trackCount"],
+            record["observationCount"], ";".join(record["deployments"]), record.get("lastUpdated"),
+        ])
+    return _csv_response([*_TAXONOMY_FIELDS, "verificationStatus", "trainingStatus", "trackCount",
+                          "observationCount", "deployments", "lastUpdated"],
+                         rows, f"species_library_{datetime.now().strftime('%Y%m%d')}.csv")
+
+
+def _worms_get(path):
+    import requests
+    response = requests.get(f"https://www.marinespecies.org/rest/{path}", timeout=12)
+    if response.status_code == 204:
+        return None
+    response.raise_for_status()
+    return response.json()
+
+
+def _search_worms(query):
+    """Prefix + vernacular search, with TAXAMATCH as a fuzzy fallback."""
+    cache_key = query.strip().lower()
+    with _taxonomy_search_lock:
+        if cache_key in _taxonomy_search_cache:
+            return _taxonomy_search_cache[cache_key]
+    candidates = []
+    seen = set()
+    paths = [
+        f"AjaxAphiaRecordsByNamePart/{quote(query)}",
+        f"AphiaRecordsByName/{quote(query)}?like=true&marine_only=true&offset=1",
+        f"AphiaRecordsByVernacular/{quote(query)}?like=true&offset=1",
+    ]
+    for path in paths:
+        try:
+            payload = _worms_get(path) or []
+        except Exception:
+            continue
+        if isinstance(payload, dict):
+            payload = [payload]
+        for record in payload:
+            if not isinstance(record, dict):
+                continue
+            aid = record.get("valid_AphiaID") or record.get("AphiaID")
+            if not aid or aid in seen:
+                continue
+            seen.add(aid)
+            candidates.append(record)
+        if len(candidates) >= 12:
+            break
+    if len(candidates) < 4:
+        try:
+            payload = _worms_get(
+                f"AphiaRecordsByMatchNames?scientificnames%5B%5D={quote(query)}&marine_only=true"
+            ) or []
+            if payload and isinstance(payload[0], list):
+                payload = payload[0]
+            for record in payload:
+                aid = record and (record.get("valid_AphiaID") or record.get("AphiaID"))
+                if aid and aid not in seen:
+                    seen.add(aid)
+                    candidates.append(record)
+        except Exception:
+            pass
+    results = [_taxonomy_from_worms_record(record) for record in candidates[:20]]
+    with _taxonomy_search_lock:
+        _taxonomy_search_cache[cache_key] = results
+    return results
+
+
+@app.route("/api/taxonomy/search")
+def api_taxonomy_search():
+    query = " ".join((request.args.get("q") or "").split())
+    if len(query) < 2:
+        return jsonify({"results": [], "source": "local"})
+    local = []
+    for record in _species_records():
+        taxonomy = record["taxonomy"]
+        haystack = " ".join(str(taxonomy.get(k) or "") for k in ("scientificName", "family", "genus", "species"))
+        if query.lower() in haystack.lower():
+            local.append({**taxonomy, "source": "library", "recent": bool(record.get("lastUpdated"))})
+    try:
+        remote = [{**record, "source": "worms"} for record in _search_worms(query)]
+        source = "worms"
+    except Exception:
+        remote, source = [], "unavailable"
+    seen = {r.get("aphiaId") or (r.get("scientificName") or "").lower() for r in local}
+    merged = local[:8]
+    for record in remote:
+        key = record.get("aphiaId") or (record.get("scientificName") or "").lower()
+        if key not in seen:
+            seen.add(key)
+            merged.append(record)
+    return jsonify({"results": merged[:20], "source": source})
+
+
+@app.route("/api/taxonomy/<int:aphia_id>")
+def api_taxonomy_detail(aphia_id):
+    try:
+        record = _worms_get(f"AphiaRecordByAphiaID/{aphia_id}")
+        if not record:
+            return jsonify({"error": "Taxon not found"}), 404
+        valid_id = record.get("valid_AphiaID") or aphia_id
+        lineage = _worms_get(f"AphiaClassificationByAphiaID/{valid_id}")
+        nodes = []
+        node = lineage
+        while isinstance(node, dict):
+            nodes.append(node)
+            node = node.get("child")
+        return jsonify({"taxonomy": _taxonomy_from_worms_record(record, nodes)})
+    except Exception as exc:
+        return jsonify({"error": f"WoRMS is temporarily unavailable: {type(exc).__name__}"}), 503
+
+
+@app.route("/api/classifications", methods=["POST"])
+def api_classifications():
+    body = request.get_json(silent=True) or {}
+    cid = body.get("cluster_id")
+    action = body.get("action")
+    state = load_state()
+    cluster = state.get("clusters", {}).get(cid)
+    if not cluster:
+        return jsonify({"error": "Cluster not found"}), 404
+    if action not in ("confirm", "correct", "uncertain"):
+        return jsonify({"error": "Unknown classification action"}), 400
+
+    # A correction can be limited to selected tracks. Split those tracks into a new
+    # cluster so distinct organisms are never merged merely because labels match.
+    selected = [k for k in body.get("track_keys", []) if k in cluster.get("track_keys", [])]
+    if body.get("scope") == "selected_tracks" and selected and len(selected) < len(cluster.get("track_keys", [])):
+        emb = load_embeddings()
+        new_num = next_cluster_num(state)
+        new_cid = f"cluster_{new_num}"
+        cluster["track_keys"] = [k for k in cluster["track_keys"] if k not in selected]
+        cluster["centroid"] = compute_centroid(cluster["track_keys"], emb)
+        cluster["representative"] = find_representative(cluster["track_keys"], cluster["centroid"], emb)
+        state["clusters"][new_cid] = {
+            "id": new_cid, "name": f"Cluster {new_num}", "color": next_color(state),
+            "track_keys": selected, "centroid": compute_centroid(selected, emb),
+        }
+        new_cluster = state["clusters"][new_cid]
+        if cluster.get("suggestion"):
+            new_cluster["suggestion"] = dict(cluster["suggestion"])
+        new_cluster["representative"] = find_representative(selected, new_cluster["centroid"], emb)
+        for key in selected:
+            state["track_assignments"][key] = new_cid
+        cid, cluster = new_cid, new_cluster
+
+    suggestion = cluster.get("suggestion") or {}
+    if not cluster.get("original_prediction") and suggestion:
+        cluster["original_prediction"] = {
+            "label": suggestion.get("label"), "level": suggestion.get("level"),
+            "confidence": suggestion.get("prob"), "family": suggestion.get("family"),
+        }
+    change = None
+    if action == "uncertain":
+        cluster["verification_status"] = "uncertain"
+        cluster["label_source"] = "human_review"
+        cluster["training_eligible"] = False
+        cluster["train_excluded"] = True
+    else:
+        taxonomy = _clean_taxonomy(body.get("taxonomy") or {})
+        if action == "confirm" and not taxonomy.get("scientificName"):
+            predicted = suggestion.get("label") or cluster.get("name")
+            taxonomy = _clean_taxonomy({
+                "scientificName": predicted,
+                "taxonRank": suggestion.get("level") or "Unranked",
+                "family": suggestion.get("family"),
+            })
+        if not taxonomy.get("scientificName"):
+            return jsonify({"error": "Select or enter a taxon before saving"}), 400
+        tentative = bool(body.get("tentative"))
+        change = _set_cluster_name(cluster, _current_deployment_id, _review_mission_id, cid,
+                                   taxonomy["scientificName"], "accept" if action == "confirm" else "rename")
+        cluster["taxonomy"] = taxonomy
+        verified = bool(taxonomy.get("aphiaId")) and not tentative
+        cluster["verification_status"] = "verified" if verified else "awaiting_verification"
+        cluster["label_source"] = "human_confirmed" if action == "confirm" else "human_corrected"
+        cluster["training_eligible"] = verified
+        cluster["research_notes"] = (body.get("notes") or "").strip() or None
+        cluster["tentative_id"] = tentative
+        if not verified:
+            cluster["train_excluded"] = True
+        else:
+            cluster.pop("train_excluded", None)
+    record_training_labels(state, load_embeddings())
+    save_state(state)
+    return jsonify({"ok": True, "state": state, "cluster_id": cid,
+                    "species": _species_records(), "_label_change": _label_change_info(change)})
+
+
 def _find_cluster(body):
     """(state, cluster, error response) for a {deployment, mission, cluster_id} request."""
     paths = _mission_paths(body.get("deployment"), body.get("mission"))
@@ -1902,7 +2309,7 @@ def api_select_deployment():
 
 @app.route("/api/select-review-mission", methods=["POST"])
 def api_select_review_mission():
-    global _review_mission_id
+    global _review_mission_id, DETECTIONS_CACHE
     body = request.get_json()
     mission_id = body.get("mission_id")
     if not mission_id:
@@ -1913,6 +2320,10 @@ def api_select_review_mission():
     if not emb_path.exists():
         return jsonify({"error": f"No embeddings found for mission {mission_id}"}), 404
     _review_mission_id = mission_id
+    # A pipeline run can finish while this deployment is already selected. Reload
+    # its detection CSVs when entering the processed mission so Review immediately
+    # sees new boxes, track IDs and timestamps without restarting the app.
+    DETECTIONS_CACHE = _load_deployment_detections(_current_deployment_id)
     return jsonify({"ok": True, "mission_id": mission_id})
 
 
@@ -1936,6 +2347,18 @@ def api_review_missions():
 
 @app.route("/api/crop/<video>/<track_id>")
 def api_crop(video, track_id):
+    variant = request.args.get("variant")
+
+    def choose(matches):
+        if not matches:
+            return None
+        if variant:
+            exact = [p for p in matches if f"_{variant}.jpg" in p.name]
+            if exact:
+                return exact[0]
+        mids = [p for p in matches if "_mid.jpg" in p.name]
+        return mids[0] if mids else matches[0]
+
     dep, mission = request.args.get("deployment"), request.args.get("mission")
     if dep or mission:   # a crop from any mission (the Labels tab)
         paths = _mission_paths(dep, mission)
@@ -1949,9 +2372,15 @@ def api_crop(video, track_id):
             prefix = f"id{int(track_id):04d}"
         except ValueError:
             prefix = track_id
-        matches = sorted(video_dir.glob(f"{prefix}_*_mid.jpg")) or sorted(video_dir.glob(f"{prefix}_*.jpg"))
-        return send_file(matches[0], mimetype="image/jpeg") if matches else ("Not found", 404)
-    path = best_crop_path(video, track_id)
+        matches = sorted(video_dir.glob(f"{prefix}_*.jpg"))
+        path = choose(matches)
+        return send_file(path, mimetype="image/jpeg") if path else ("Not found", 404)
+    video_dir = _crops_dir_for_video(video) / video
+    try:
+        prefix = f"id{int(track_id):04d}"
+    except ValueError:
+        prefix = track_id
+    path = choose(sorted(video_dir.glob(f"{prefix}_*.jpg"))) if video_dir.exists() else None
     if not path:
         return "Not found", 404
     return send_file(path, mimetype="image/jpeg")

@@ -40,6 +40,19 @@ def test_select_review_mission_rejects_bad_id(app_env):
     assert app_env.client.post("/api/select-review-mission", json={"mission_id": "M1"}).status_code == 200
 
 
+def test_select_review_mission_refreshes_pipeline_detections(app_env):
+    mission = app_env.make_mission("dep", "M1", embeddings={"clip__1": VEC_A})
+    app_env.select("dep", "M1")
+    assert app_env.app.DETECTIONS_CACHE == {}
+    (mission / "M1_detections.csv").write_text(
+        "media_id,frame,track_id,class,x,y,width,height,confidence\n"
+        "clip.mp4,12,1,fish,0.1,0.2,0.3,0.4,0.9\n"
+    )
+    response = app_env.client.post("/api/select-review-mission", json={"mission_id": "M1"})
+    assert response.status_code == 200
+    assert app_env.app.DETECTIONS_CACHE["clip"][12][0]["track_id"] == 1
+
+
 def test_pipeline_missions_rejects_bad_deployment(app_env):
     assert app_env.client.get("/api/pipeline/missions?deployment_id=../x").status_code == 400
 
@@ -322,3 +335,82 @@ def test_cleanup_stale_temp_files(app_env, tmp_path, monkeypatch):
     app_env.app._cleanup_stale_temp_files()
     assert not any(p.exists() for p in stale)
     assert all(p.exists() for p in keep)
+
+
+# ── Taxonomy correction and Species library ──────────────────────────────────
+
+def _classification_mission(app_env):
+    mission = app_env.make_mission("dep", "M1", embeddings={"clip__1": VEC_A, "clip__2": VEC_B})
+    state = {
+        "initialized": True, "seed_video": "clip", "cosine_threshold": .25,
+        "hdbscan_params": {"min_cluster_size": 2, "min_samples": 1},
+        "classifier_min_prob": None,
+        "videos": {"clip": {"name": "clip", "status": "processed", "track_count": 2}},
+        "clusters": {
+            "noise": {"id": "noise", "name": "Unassigned", "color": "#6B7280", "track_keys": [],
+                      "centroid": None, "representative": None},
+            "cluster_0": {"id": "cluster_0", "name": "Cluster 0", "color": "#3B82F6",
+                          "track_keys": ["clip__1", "clip__2"], "centroid": VEC_A,
+                          "representative": "clip__1",
+                          "suggestion": {"label": "Heterocarpus", "level": "genus", "prob": .82,
+                                         "family": "Pandalidae"}},
+        },
+        "track_assignments": {"clip__1": "cluster_0", "clip__2": "cluster_0"},
+        "current_video": "clip", "trash": {"track_keys": [], "metadata": {}},
+    }
+    (mission / "state.json").write_text(json.dumps(state))
+    app_env.select("dep", "M1")
+    return mission
+
+
+def test_manual_correction_persists_but_is_excluded_from_training(app_env):
+    mission = _classification_mission(app_env)
+    response = app_env.client.post("/api/classifications", json={
+        "action": "correct", "cluster_id": "cluster_0",
+        "taxonomy": {"scientificName": "Pandalidae sp. A", "taxonRank": "Morphospecies",
+                     "family": "Pandalidae"},
+        "notes": "Rostrum unclear", "tentative": False, "scope": "cluster",
+    })
+    assert response.status_code == 200
+    cluster = json.loads((mission / "state.json").read_text())["clusters"]["cluster_0"]
+    assert cluster["taxonomy"]["scientificName"] == "Pandalidae sp. A"
+    assert cluster["verification_status"] == "awaiting_verification"
+    assert cluster["train_excluded"] is True and cluster["training_eligible"] is False
+    assert cluster["original_prediction"]["label"] == "Heterocarpus"
+    library = app_env.client.get("/api/species").get_json()["species"]
+    assert library[0]["name"] == "Pandalidae sp. A"
+
+
+def test_worms_recognized_correction_is_training_eligible(app_env):
+    _classification_mission(app_env)
+    response = app_env.client.post("/api/classifications", json={
+        "action": "correct", "cluster_id": "cluster_0", "scope": "cluster",
+        "taxonomy": {"scientificName": "Heterocarpus ensifer", "taxonRank": "Species",
+                     "aphiaId": 107576, "family": "Pandalidae", "genus": "Heterocarpus",
+                     "species": "Heterocarpus ensifer"},
+    })
+    cluster = response.get_json()["state"]["clusters"]["cluster_0"]
+    assert cluster["verification_status"] == "verified"
+    assert cluster["training_eligible"] is True
+    assert "train_excluded" not in cluster
+
+
+def test_selected_track_correction_splits_cluster(app_env):
+    _classification_mission(app_env)
+    response = app_env.client.post("/api/classifications", json={
+        "action": "correct", "cluster_id": "cluster_0", "scope": "selected_tracks",
+        "track_keys": ["clip__2"],
+        "taxonomy": {"scientificName": "Pandalidae", "taxonRank": "Family", "aphiaId": 106789},
+    })
+    data = response.get_json()
+    assert data["cluster_id"] != "cluster_0"
+    assert data["state"]["clusters"]["cluster_0"]["track_keys"] == ["clip__1"]
+    assert data["state"]["clusters"][data["cluster_id"]]["track_keys"] == ["clip__2"]
+
+
+def test_standalone_species_deduplicates_by_aphia_id(app_env):
+    _classification_mission(app_env)
+    body = {"taxonomy": {"scientificName": "Heterocarpus ensifer", "taxonRank": "Species",
+                         "aphiaId": 107576}}
+    assert app_env.client.post("/api/species", json=body).status_code == 201
+    assert app_env.client.post("/api/species", json=body).status_code == 409
