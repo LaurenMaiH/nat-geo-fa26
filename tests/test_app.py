@@ -377,3 +377,17 @@ def test_detections_skip_black_intro_only_for_old_frame_numbers(app_env, monkeyp
     old = app_env.client.get("/api/video/old/detections").get_json()
     assert new["black_duration"] == 0 and "40" in new["detections"]
     assert old["black_duration"] == 2.5
+
+
+def test_pipeline_start_accepts_tator_and_checks_project_id(app_env, monkeypatch):
+    started = []
+    monkeypatch.setattr(app_env.app.threading, "Thread",
+                        lambda target, args, daemon: type("T", (), {"start": lambda self: started.append(args)})())
+    body = {"mission_id": "M1", "deployment_id": "tatordep", "source_type": "tator", "source_root": "sample"}
+    resp = app_env.client.post("/api/pipeline/start", json=body)
+    assert resp.status_code == 400 and "numeric project ID" in resp.get_json()["error"]
+    assert not (app_env.root / "tatordep").exists()
+    resp = app_env.client.post("/api/pipeline/start", json={**body, "source_root": "42"})
+    assert resp.status_code == 200 and started
+    dep = json.loads((app_env.root / "tatordep" / "deployment.json").read_text())
+    assert dep["source"] == {"type": "tator", "root": "42"}

@@ -1401,7 +1401,7 @@
       );
     }
 
-    const sourceLabel = type => type === 'local' ? 'Local' : 'Dropbox';
+    const sourceLabel = type => ({local: 'Local', tator: 'Tator'})[type] || 'Dropbox';
 
     function PipelineView({ onGoToReview, deployments, currentDeployment, onDeploymentsChanged }) {
       const [status, setStatus]   = useState(null);
@@ -1542,7 +1542,13 @@
                   style={{...inputSty, cursor: running ? 'default' : 'pointer'}}>
                   <option value="dropbox">Dropbox</option>
                   <option value="local">Local folder</option>
+                  <option value="tator">Tator project</option>
                 </select>
+                {config.source_type === 'tator' && !sourceInfo.tator_configured && (
+                  <div className="text-[11px] mt-1.5" style={{color: 'var(--error)'}}>
+                    TATOR_TOKEN isn't set in .env on this machine.
+                  </div>
+                )}
                 {config.source_type === 'dropbox' && !sourceInfo.dropbox_configured && (
                   <div className="text-[11px] mt-1.5" style={{color: 'var(--error)'}}>
                     Dropbox credentials aren't set in .env on this machine.
@@ -1551,13 +1557,13 @@
               </div>
               <div>
                 <label className="block label-caps mb-1.5">
-                  {config.source_type === 'local' ? 'Folder' : 'Dropbox root'}
+                  {({local: 'Folder', tator: 'Tator project ID'})[config.source_type] || 'Dropbox root'}
                 </label>
                 <input style={inputSty} value={config.source_root}
                   onChange={e => setConfig(p => ({...p, source_root: e.target.value}))}
                   placeholder={config.source_type === 'local'
                     ? (sourceInfo.local_video_root ? 'e.g. Palau_2026' : 'e.g. D:\\Palau_2026')
-                    : '/SomeClientFolder'}
+                    : config.source_type === 'tator' ? 'e.g. 123 (number in the project URL)' : '/SomeClientFolder'}
                   disabled={running} />
                 {config.source_type === 'local' && (
                   <div className="text-[11px] mt-1.5" style={{color: 'var(--text-faint)', lineHeight: 1.5}}>
@@ -1579,12 +1585,13 @@
 
             <div>
               <label className="block label-caps mb-1.5">
-                {sourceType === 'local' ? 'Video folder' : 'Dropbox path'} <span style={{color: 'var(--text-faint)', textTransform: 'none', letterSpacing: 'normal'}}>(optional)</span>
+                {({local: 'Video folder', tator: 'Tator section'})[sourceType] || 'Dropbox path'} <span style={{color: 'var(--text-faint)', textTransform: 'none', letterSpacing: 'normal'}}>(optional)</span>
               </label>
               <input style={inputSty} value={config.mission_path}
                 onChange={e => setConfig(p => ({...p, mission_path: e.target.value}))}
                 placeholder={sourceType === 'local'
                   ? '{mission_id}/Video'
+                  : sourceType === 'tator' ? 'blank = every video in the project'
                   : `${sourceRoot || '/DeploymentRoot'}/{mission_id}/Video`}
                 disabled={running} />
               {sourceType === 'local' && (
