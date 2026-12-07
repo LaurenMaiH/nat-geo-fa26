@@ -844,11 +844,23 @@ def api_videos():
     ])
 
 
+def frames_count_from_video_start(video_name) -> bool:
+    """True when this clip's detection frame numbers count from frame 0 of the video file
+    (pipeline runs that record "frame_origin": "video_start" in the manifest, or CSVs
+    converted by scripts/convert_frame_numbers.py). Older runs counted from the first
+    non-black frame, so the player has to skip the black intro to line boxes up."""
+    mission_id = _owning_mission_id(video_name)
+    entry = _load_mission_manifest(_current_deployment_id, mission_id).get(video_stem(video_name)) \
+        if mission_id else None
+    return isinstance(entry, dict) and entry.get("frame_origin") == "video_start"
+
+
 @app.route("/api/video/<video_name>/detections")
 def api_video_detections(video_name):
     return jsonify({
         "fps":            get_proxy_fps(video_name),
-        "black_duration": get_black_frame_offset(video_name),
+        "black_duration": 0.0 if frames_count_from_video_start(video_name)
+                          else get_black_frame_offset(video_name),
         "detections":     DETECTIONS_CACHE.get(video_name, {}),
     })
 
@@ -1454,6 +1466,14 @@ def api_trash_delete():
     if bad:
         return jsonify({"error": f"Invalid track key(s): {', '.join(map(repr, bad))}"}), 400
     state = load_state()
+    # Only tracks that are actually in the trash may be deleted. A stale tab (or a script)
+    # could send a key that was restored, or never trashed; deleting it would erase a live
+    # track's crops and embedding while it stays in its cluster. Refuse the whole request.
+    in_trash = set(state["trash"]["track_keys"])
+    not_in_trash = [k for k in track_keys if k not in in_trash]
+    if not_in_trash:
+        return jsonify({"error": "Not in the trash (maybe restored in another tab), so nothing "
+                                 f"was deleted: {', '.join(not_in_trash)}"}), 409
     emb_dict = load_embeddings()
 
     modified_emb = False
