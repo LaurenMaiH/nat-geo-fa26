@@ -126,3 +126,115 @@ def test_labels_list_and_edits_in_a_mission_that_isnt_open(app_fb):
 def test_crops_from_other_missions_reject_unsafe_ids(app_fb):
     assert app_fb.client.get("/api/crop/v1/1?deployment=dep&mission=../M1").status_code == 404
     assert app_fb.client.get("/api/crop/v1/1?deployment=dep&mission=M1").status_code == 404   # no crop files here
+
+
+# ── Review actions in the workspace UI (/api/classifications) ─────────────────
+
+MUNIDA = {"scientificName": "Munida", "taxonRank": "Genus", "aphiaId": 106835, "family": "Munididae", "genus": "Munida"}
+
+
+def _classify(c, cid, action, **kw):
+    return c.post("/api/classifications", json={"action": action, "cluster_id": cid, "scope": "cluster", **kw})
+
+
+def test_confirm_looks_the_name_up_in_worms_and_trains(app_fb, monkeypatch):
+    looked_up = []
+    monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: looked_up.append(name) or dict(MUNIDA))
+    r = _classify(app_fb.client, app_fb.big, "confirm").get_json()
+    cl = r["state"]["clusters"][app_fb.big]
+    assert looked_up and r["note"] is None
+    assert (cl["name"], cl["verification_status"], cl["taxonomy"]["aphiaId"]) == ("Munida", "verified", 106835)
+    assert not cl.get("train_excluded") and r["_label_change"]["trains"]
+    assert app_fb.big in json.loads(app_fb.fb_path.read_text())["clusters"]
+
+
+def test_confirm_of_a_name_worms_doesnt_know_is_saved_but_not_trained(app_fb, monkeypatch):
+    monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: None)
+    r = _classify(app_fb.client, app_fb.big, "confirm", taxonomy={"scientificName": "Shrimp"}).get_json()
+    assert "isn't in WoRMS" in r["note"] and not r["_label_change"]["trains"]
+    assert r["state"]["clusters"][app_fb.big]["verification_status"] == "awaiting_verification"
+    assert _labels(app_fb.client)[("M1", app_fb.big)]["status"] == "awaiting"
+
+    def offline(name):
+        raise ConnectionError("no internet")
+    monkeypatch.setattr(app_fb.app, "_worms_exact", offline)
+    r = _classify(app_fb.client, app_fb.big, "confirm", taxonomy={"scientificName": "Munida"}).get_json()
+    assert "couldn't be reached" in r["note"]
+
+
+def test_undo_restores_everything_a_classification_changed(app_fb, monkeypatch):
+    monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: dict(MUNIDA))
+    c = app_fb.client
+    hid = _classify(c, app_fb.big, "confirm").get_json()["_label_change"]["history_id"]
+    assert c.post("/api/labels/undo", json={"history_id": hid}).status_code == 200
+    cl = c.get("/api/state").get_json()["clusters"][app_fb.big]
+    assert cl["name"].startswith("Cluster ")
+    assert not any(cl.get(k) for k in ("taxonomy", "verification_status", "label_source", "training_eligible"))
+    assert not app_fb.fb_path.exists()
+
+    # uncertain, then undo
+    hid = _classify(c, app_fb.big, "uncertain").get_json()["_label_change"]["history_id"]
+    c.post("/api/labels/undo", json={"history_id": hid})
+    assert c.get("/api/state").get_json()["clusters"][app_fb.big].get("verification_status") is None
+
+
+def test_undo_is_refused_after_the_label_changed_again(app_fb, monkeypatch):
+    monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: dict(MUNIDA))
+    c = app_fb.client
+    hid = _classify(c, app_fb.big, "confirm").get_json()["_label_change"]["history_id"]
+    _classify(c, app_fb.big, "uncertain")
+    res = c.post("/api/labels/undo", json={"history_id": hid})
+    assert res.status_code == 409 and "changed again" in res.get_json()["error"]
+
+
+def test_undoing_a_selected_tracks_correction_keeps_the_split(app_fb):
+    c = app_fb.client
+    keys = c.get("/api/state").get_json()["clusters"][app_fb.big]["track_keys"][:5]
+    r = c.post("/api/classifications", json={"action": "correct", "cluster_id": app_fb.big, "track_keys": keys,
+                                             "scope": "selected_tracks", "taxonomy": dict(MUNIDA)}).get_json()
+    new = r["cluster_id"]
+    assert new != app_fb.big and r["state"]["clusters"][new]["name"] == "Munida"
+    c.post("/api/labels/undo", json={"history_id": r["_label_change"]["history_id"]})
+    cl = c.get("/api/state").get_json()["clusters"][new]
+    assert cl["name"].startswith("Cluster ") and sorted(cl["track_keys"]) == sorted(keys)
+
+
+def test_classifications_can_edit_a_mission_that_isnt_open(app_fb):
+    env, c = app_fb, app_fb.client
+    rng = np.random.default_rng(4)
+    env.make_mission("dep", "M2", embeddings={f"v2__{i}": _vec(6, rng) for i in range(1, 9)})
+    env.select("dep", "M2")
+    m2 = next(cid for cid in c.post("/api/initialize", json={"seed_video": "v2"}).get_json()["clusters"] if cid != "noise")
+    env.select("dep", "M1")
+    r = c.post("/api/classifications", json={"action": "correct", "cluster_id": m2, "deployment": "dep",
+                                             "mission": "M2", "taxonomy": dict(MUNIDA)}).get_json()
+    assert not r["open_mission_changed"]
+    saved = json.loads((env.root / "dep" / "M2" / "state.json").read_text())["clusters"][m2]
+    assert saved["name"] == "Munida" and saved["verification_status"] == "verified"
+    assert not c.get("/api/state").get_json()["clusters"].get(m2, {}).get("name") == "Munida"
+
+
+def test_timeline_groups_changes_by_version_and_revert_undoes_one(app_fb, monkeypatch):
+    monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: dict(MUNIDA))
+    c, r = app_fb.client, app_fb.app._retrainer
+    _classify(c, app_fb.big, "confirm")
+    assert r.run_once() == 2
+    other = next(cid for cid in c.get("/api/state").get_json()["clusters"] if cid not in ("noise", app_fb.big))
+    _classify(c, other, "correct", taxonomy=dict(MUNIDA, scientificName="Munididae", taxonRank="Family", aphiaId=106835 + 1, genus=None))
+    t = c.get("/api/training/timeline").get_json()
+    assert len(t["pending"]) == 1 and [g["version"] for g in t["versions"]] == [2]
+    assert r.run_once() == 3
+    t = c.get("/api/training/timeline").get_json()
+    assert t["pending"] == [] and [g["version"] for g in t["versions"]] == [3, 2]
+    assert "Munididae" in t["versions"][0]["items"][0]["text"] and t["versions"][0]["revertable"]
+
+    res = c.post("/api/training/revert", json={"version_event_id": t["versions"][0]["id"]}).get_json()
+    assert len(res["reverted"]) == 1 and res["skipped"] == []
+    assert c.get("/api/state").get_json()["clusters"][other]["name"].startswith("Cluster ")
+    assert r.run_once() == 4
+
+    # v2's change was edited again since: revert skips it and says why
+    _classify(c, app_fb.big, "uncertain")
+    v2 = next(g for g in c.get("/api/training/timeline").get_json()["versions"] if g["version"] == 2)
+    res = c.post("/api/training/revert", json={"version_event_id": v2["id"]}).get_json()
+    assert res["reverted"] == [] and "changed again" in res["skipped"][0]["reason"]

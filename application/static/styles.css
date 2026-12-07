@@ -738,3 +738,51 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .cluster-row { grid-template-columns: 3px 120px 1fr auto 28px; }
   .browser-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ── Training page: labels, change timeline and model versions ─────────────── */
+.segmented { display: inline-flex; gap: 2px; padding: 3px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: 8px; }
+.segmented button { height: 29px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; }
+.segmented button.active { background: var(--bg-surface-3); color: var(--text-primary); box-shadow: 0 0 0 1px var(--border-moderate); }
+.timeline { padding: 6px 18px 12px; }
+.tl-group { position: relative; padding: 14px 0 10px 22px; border-left: 2px solid var(--border-moderate); margin-left: 6px; }
+.tl-group::before { content: ''; position: absolute; left: -7px; top: 18px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-surface); border: 2px solid var(--accent-dim); }
+.tl-group.pending { border-left-style: dashed; border-left-color: var(--accent-dim); }
+.tl-group.pending::before { border-color: var(--accent); background: var(--accent-glow); }
+.tl-group.original { border-left-color: transparent; }
+.tl-group.original::before { border-color: var(--border-strong); }
+.tl-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 26px; }
+.tl-head strong { font-size: 14px; color: var(--text-primary); }
+.tl-head > span { color: var(--text-muted); font-size: 11px; }
+.tl-revert { margin-left: auto; }
+.tl-item { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; margin-top: 4px; border-radius: 7px; background: var(--bg-surface-2); }
+.tl-item p { font-size: 12px; color: var(--text-primary); }
+.tl-item small { display: block; margin-top: 2px; color: var(--text-faint); font-size: 10px; }
+.tl-item .button { height: 28px; }
+.tl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.tl-item.undone { opacity: .5; }
+.tl-item.undone p { text-decoration: line-through; }
+.tl-empty { font-size: 11px; padding: 6px 0 0; }
+.training-toolbar { grid-template-columns: minmax(240px,1fr) auto auto; }
+.label-list { border: 1px solid var(--border-subtle); border-radius: 7px; overflow: hidden; }
+.label-row + .label-row { border-top: 1px solid var(--border-subtle); }
+.label-main { display: grid; grid-template-columns: 30px 44px minmax(150px,1.4fr) minmax(110px,.8fr) minmax(130px,.9fr) 170px minmax(110px,.8fr) 300px; gap: 10px; align-items: center; padding: 8px 12px; font-size: 11px; }
+.label-main:hover { background: var(--bg-surface-2); }
+.label-main .icon-button { transition: transform .15s; }
+.label-thumb { width: 44px; height: 34px; border-radius: 5px; overflow: hidden; display: grid; place-items: center; background: var(--bg-surface-3); color: var(--text-faint); }
+.label-thumb img, .label-crops img { width: 100%; height: 100%; object-fit: cover; }
+.label-name strong { display: block; font-size: 12px; color: var(--text-primary); }
+.label-name small, .label-meta small { display: block; margin-top: 2px; color: var(--text-faint); font-size: 10px; }
+.label-meta { color: var(--text-secondary); white-space: nowrap; }
+.label-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.label-actions .button { height: 28px; padding: 0 9px; font-size: 11px; }
+.label-crops { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 12px 86px; }
+.label-crops img { width: 84px; height: 62px; border-radius: 5px; background: var(--bg-surface-3); }
+.label-crops p { width: 100%; font-size: 11px; }
+.toast-warn { border-color: var(--warning-border); }
+.toast-warn .toast-symbol { color: var(--warning); background: var(--warning-bg); }
+.toast-undo { margin-top: 4px; padding: 2px 0; font-weight: 650; }
+.training-link { margin-right: auto; }
+.cluster-label-list { display: grid; gap: 4px; margin-bottom: 8px; }
+.cluster-label-list > div { padding: 7px 9px; border-radius: 6px; background: var(--bg-surface-2); }
+.cluster-label-list strong { display: block; font-size: 11px; }
+.cluster-label-list small { color: var(--text-faint); font-size: 10px; }

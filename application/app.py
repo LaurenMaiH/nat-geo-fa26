@@ -5,6 +5,7 @@ import csv
 import json
 import os
 import re
+import sys
 import shutil
 import time
 import numpy as np
@@ -445,9 +446,9 @@ def _training_label(cluster):
     return name if feedback.is_training_name(name) and not cluster.get("train_excluded") else None
 
 
-def _set_cluster_name(cluster, deployment_id, mission_id, cid, name, via):
-    """Rename a cluster; if that changes what it teaches the model, log it. Returns the
-    history entry (for the undo toast) or None."""
+def _set_cluster_name(cluster, deployment_id, mission_id, cid, name, via, log=True):
+    """Rename a cluster; if that changes what it teaches the model, log it (unless the
+    caller logs the whole change itself). Returns the history entry (for the undo toast) or None."""
     old_name, old_label = cluster.get("name"), _training_label(cluster)
     old_via, old_excluded = cluster.get("name_via"), bool(cluster.get("train_excluded"))
     cluster["name"] = name
@@ -457,7 +458,7 @@ def _set_cluster_name(cluster, deployment_id, mission_id, cid, name, via):
     cluster["name_at"] = datetime.now().isoformat(timespec="seconds")
     cluster.pop("train_excluded", None)        # a new name is a new label
     new_label = _training_label(cluster)
-    if not old_label and not new_label:
+    if not log or (not old_label and not new_label):
         return None
     action = "confirm" if not old_label else "unconfirm" if not new_label else "rename"
     return feedback.append_history(
@@ -472,6 +473,9 @@ def _label_change_info(entry):
         return None
     info = {"history_id": entry["id"], "cluster_id": entry["cluster_id"], "action": entry["action"],
             "from": entry.get("from"), "to": entry.get("to"), "name": entry.get("name")}
+    if entry["action"] == "classify":
+        info.update(kind=entry.get("kind"), trains=entry.get("trains", False), note=entry.get("note"))
+        return info
     name = entry.get("name") if entry["action"] in ("exclude", "include") else entry.get("to")
     info["taxon"] = _resolve_now(name) if entry["action"] != "unconfirm" else None
     return info
@@ -1574,7 +1578,12 @@ def api_labels():
                 if cid == "noise" or not feedback.is_training_name(name):
                     continue
                 taxon = names[name] if name in names else _resolve_now(name)
-                if c.get("train_excluded"):
+                verification = c.get("verification_status")
+                if verification == "uncertain":
+                    status = "uncertain"
+                elif c.get("train_excluded") and verification == "awaiting_verification":
+                    status = "awaiting"
+                elif c.get("train_excluded"):
                     status = "excluded"
                 elif taxon == "checking":
                     status = "checking"
@@ -1593,6 +1602,8 @@ def api_labels():
                     "examples": sorted(ex, key=lambda k: -ex[k].get("weight", 1)),
                     "representative": c.get("representative"),
                     "is_open_mission": _is_open_mission(dep, mdir.name),
+                    "verification_status": verification, "label_source": c.get("label_source"),
+                    "taxonomy": c.get("taxonomy"), "tentative": bool(c.get("tentative_id")),
                 })
     return jsonify({"labels": rows, "current_version": _retrainer.store().current()})
 
@@ -1890,6 +1901,36 @@ def api_taxonomy_search():
     return jsonify({"results": merged[:20], "source": source})
 
 
+def _worms_lineage(aphia_id):
+    """WoRMS classification of a taxon as a list of nodes, top rank first."""
+    nodes, node = [], _worms_get(f"AphiaClassificationByAphiaID/{aphia_id}")
+    while isinstance(node, dict):
+        nodes.append(node)
+        node = node.get("child")
+    return nodes
+
+
+def _worms_exact(name):
+    """Full WoRMS taxonomy for an exact scientific name ('Heterocarpus', 'Munida sp. A' → Munida),
+    following synonyms to the accepted taxon. None if WoRMS doesn't know it; raises if unreachable."""
+    root = str(BASE_DIR)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from worms_taxonomy import clean_label
+
+    cleaned = clean_label((name or "").strip()[:1].upper() + (name or "").strip()[1:])
+    if not cleaned:
+        return None
+    records = _worms_get(f"AphiaRecordsByName/{quote(cleaned)}?like=false&marine_only=false") or []
+    record = next((r for r in records if r.get("status") == "accepted"), records[0] if records else None)
+    if not record:
+        return None
+    valid_id = record.get("valid_AphiaID") or record.get("AphiaID")
+    if valid_id != record.get("AphiaID"):
+        record = _worms_get(f"AphiaRecordByAphiaID/{valid_id}") or record
+    return _taxonomy_from_worms_record(record, _worms_lineage(valid_id))
+
+
 @app.route("/api/taxonomy/<int:aphia_id>")
 def api_taxonomy_detail(aphia_id):
     try:
@@ -1897,13 +1938,7 @@ def api_taxonomy_detail(aphia_id):
         if not record:
             return jsonify({"error": "Taxon not found"}), 404
         valid_id = record.get("valid_AphiaID") or aphia_id
-        lineage = _worms_get(f"AphiaClassificationByAphiaID/{valid_id}")
-        nodes = []
-        node = lineage
-        while isinstance(node, dict):
-            nodes.append(node)
-            node = node.get("child")
-        return jsonify({"taxonomy": _taxonomy_from_worms_record(record, nodes)})
+        return jsonify({"taxonomy": _taxonomy_from_worms_record(record, _worms_lineage(valid_id))})
     except Exception as exc:
         return jsonify({"error": f"WoRMS is temporarily unavailable: {type(exc).__name__}"}), 503
 
@@ -1913,7 +1948,17 @@ def api_classifications():
     body = request.get_json(silent=True) or {}
     cid = body.get("cluster_id")
     action = body.get("action")
-    state = load_state()
+    # The open mission by default; the Training page edits labels in any mission.
+    dep = body.get("deployment") or _current_deployment_id
+    mission = body.get("mission") or _review_mission_id
+    is_open = _is_open_mission(dep, mission)
+    if is_open:
+        state = load_state()
+    else:
+        paths = _mission_paths(dep, mission)
+        if paths is None or not paths[1].exists():
+            return jsonify({"error": "mission not found"}), 404
+        state = json.loads(paths[1].read_text())
     cluster = state.get("clusters", {}).get(cid)
     if not cluster:
         return jsonify({"error": "Cluster not found"}), 404
@@ -1924,7 +1969,7 @@ def api_classifications():
     # cluster so distinct organisms are never merged merely because labels match.
     selected = [k for k in body.get("track_keys", []) if k in cluster.get("track_keys", [])]
     if body.get("scope") == "selected_tracks" and selected and len(selected) < len(cluster.get("track_keys", [])):
-        emb = load_embeddings()
+        emb = load_embeddings() if is_open else json.loads(_mission_paths(dep, mission)[0].read_text())
         new_num = next_cluster_num(state)
         new_cid = f"cluster_{new_num}"
         cluster["track_keys"] = [k for k in cluster["track_keys"] if k not in selected]
@@ -1940,8 +1985,12 @@ def api_classifications():
         new_cluster["representative"] = find_representative(selected, new_cluster["centroid"], emb)
         for key in selected:
             state["track_assignments"][key] = new_cid
-        cid, cluster = new_cid, new_cluster
+        split_from, cid, cluster = cid, new_cid, new_cluster
+    else:
+        split_from = None
 
+    before = _classification_snapshot(cluster)
+    note = None
     suggestion = cluster.get("suggestion") or {}
     if not cluster.get("original_prediction") and suggestion:
         cluster["original_prediction"] = {
@@ -1966,8 +2015,20 @@ def api_classifications():
         if not taxonomy.get("scientificName"):
             return jsonify({"error": "Select or enter a taxon before saving"}), 400
         tentative = bool(body.get("tentative"))
-        change = _set_cluster_name(cluster, _current_deployment_id, _review_mission_id, cid,
-                                   taxonomy["scientificName"], "accept" if action == "confirm" else "rename")
+        if action == "confirm" and not taxonomy.get("aphiaId"):
+            # Confirming the model's suggestion: look the name up in WoRMS so it can be verified and teach the model
+            try:
+                found = _worms_exact(taxonomy["scientificName"])
+            except Exception as e:  # noqa: BLE001  (network / WoRMS errors)
+                found, note = None, (f"Saved, but WoRMS couldn't be reached ({type(e).__name__}), so it isn't "
+                                     f"used for training yet. Use Reject to pick the taxon when you're online.")
+            if found and found.get("aphiaId"):
+                taxonomy = found
+            elif note is None:
+                note = (f"Saved, but \"{taxonomy['scientificName']}\" isn't in WoRMS, so it isn't used for "
+                        f"training. Use Reject to pick the taxon from the WoRMS search.")
+        _set_cluster_name(cluster, dep, mission, cid, taxonomy["scientificName"],
+                          "accept" if action == "confirm" else "rename", log=False)
         cluster["taxonomy"] = taxonomy
         verified = bool(taxonomy.get("aphiaId")) and not tentative
         cluster["verification_status"] = "verified" if verified else "awaiting_verification"
@@ -1977,12 +2038,35 @@ def api_classifications():
         cluster["tentative_id"] = tentative
         if not verified:
             cluster["train_excluded"] = True
+            if tentative and note is None:
+                note = "Saved as tentative, so it isn't used for training."
         else:
             cluster.pop("train_excluded", None)
-    record_training_labels(state, load_embeddings())
-    save_state(state)
-    return jsonify({"ok": True, "state": state, "cluster_id": cid,
-                    "species": _species_records(), "_label_change": _label_change_info(change)})
+    after = _classification_snapshot(cluster)
+    if after != before:
+        change = feedback.append_history(
+            _retrain_config()["feedback_dir"], action="classify", kind=action, deployment=dep, mission=mission,
+            cluster_id=cid, **{"from": before.get("name"), "to": after.get("name")}, before=before, after=after,
+            split_from=split_from, trains=not after.get("train_excluded"), note=note)
+    if is_open:
+        save_state(state)
+        record_training_labels(state, load_embeddings())
+    else:
+        _save_mission_and_sync(state, dep, mission)
+    return jsonify({"ok": True, "state": state, "cluster_id": cid, "open_mission_changed": is_open,
+                    "species": _species_records(), "_label_change": _label_change_info(change), "note": note})
+
+
+# Everything a classification can change, so undo can put all of it back
+_CLASSIFICATION_FIELDS = ("name", "name_via", "name_at", "train_excluded", "taxonomy", "verification_status",
+                          "label_source", "training_eligible", "research_notes", "tentative_id")
+
+
+def _classification_snapshot(cluster):
+    return {k: cluster.get(k) for k in _CLASSIFICATION_FIELDS}
+
+
+
 
 
 def _find_cluster(body):
@@ -2046,44 +2130,121 @@ def api_labels_history():
     return jsonify(out)
 
 
-_UNDOABLE = ("confirm", "rename", "unconfirm", "exclude", "include")
+_UNDOABLE = ("confirm", "rename", "unconfirm", "exclude", "include", "classify")
 
 
-@app.route("/api/labels/undo", methods=["POST"])
-def api_labels_undo():
-    """Reverse one label change, if the cluster hasn't changed since."""
-    hid = (request.get_json() or {}).get("history_id")
-    fdir = _retrain_config()["feedback_dir"]
-    events = feedback.read_history(fdir)
-    entry = next((e for e in events if e.get("id") == hid), None)
+def _undo_entry(entry, events):
+    """Reverse one label change if its cluster hasn't changed since. Returns (ok, message)."""
     if entry is None or entry.get("action") not in _UNDOABLE:
-        return jsonify({"error": "nothing to undo"}), 404
-    if any(e.get("undoes") == hid for e in events):
-        return jsonify({"error": "already undone"}), 409
-    state, cluster, err = _find_cluster(entry)
-    if err:
-        return err
-    if entry["action"] in ("exclude", "include"):
-        if bool(cluster.get("train_excluded")) != (entry["action"] == "exclude"):
-            return jsonify({"error": "this label was changed again since; edit it instead"}), 409
-        if entry["action"] == "exclude":
+        return False, "nothing to undo"
+    if any(e.get("undoes") == entry["id"] for e in events):
+        return False, "already undone"
+    paths = _mission_paths(entry.get("deployment"), entry.get("mission"))
+    if paths is None or not paths[1].exists():
+        return False, "its mission no longer exists"
+    state = json.loads(paths[1].read_text())
+    cluster = state["clusters"].get(entry.get("cluster_id"))
+    if cluster is None:
+        return False, "its cluster no longer exists (merged or emptied)"
+    action = entry["action"]
+    if action == "classify":
+        if _classification_snapshot(cluster) != entry["after"]:
+            return False, f"\"{cluster.get('name')}\" was changed again since; edit it instead"
+        for k, v in entry["before"].items():   # tracks split off by the change stay split
+            if v is None:
+                cluster.pop(k, None)
+            else:
+                cluster[k] = v
+    elif action in ("exclude", "include"):
+        if bool(cluster.get("train_excluded")) != (action == "exclude"):
+            return False, "this label was changed again since; edit it instead"
+        if action == "exclude":
             cluster.pop("train_excluded", None)
         else:
             cluster["train_excluded"] = True
     else:
         if (cluster.get("name") or "").strip() != (entry.get("to") or "").strip():
-            return jsonify({"error": f"cluster was renamed again since (now \"{cluster.get('name')}\"); "
-                                     f"edit it instead"}), 409
+            return False, f"cluster was renamed again since (now \"{cluster.get('name')}\"); edit it instead"
         cluster["name"] = entry.get("from")
         cluster["name_via"] = entry.get("from_via") or "rename"
         if entry.get("from_excluded"):
             cluster["train_excluded"] = True
         else:
             cluster.pop("train_excluded", None)
-    feedback.append_history(fdir, action="undo", undoes=hid, summary=feedback.describe(entry),
-                            deployment=entry["deployment"], mission=entry["mission"], cluster_id=entry["cluster_id"])
+    feedback.append_history(_retrain_config()["feedback_dir"], action="undo", undoes=entry["id"],
+                            summary=feedback.describe(entry), deployment=entry["deployment"],
+                            mission=entry["mission"], cluster_id=entry["cluster_id"])
     _save_mission_and_sync(state, entry["deployment"], entry["mission"])
+    return True, None
+
+
+@app.route("/api/labels/undo", methods=["POST"])
+def api_labels_undo():
+    """Reverse one label change, if the cluster hasn't changed since."""
+    hid = (request.get_json() or {}).get("history_id")
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    entry = next((e for e in events if e.get("id") == hid), None)
+    ok, message = _undo_entry(entry, events)
+    if not ok:
+        return jsonify({"error": message}), 404 if entry is None else 409
     return jsonify({"ok": True, "open_mission_changed": _is_open_mission(entry["deployment"], entry["mission"])})
+
+
+def _timeline_groups(events):
+    """History grouped by the model version each change went into: (pending, [groups oldest first]).
+    A group is {"event": the version event, "items": label events since the previous version}."""
+    undone = {e.get("undoes") for e in events if e.get("action") == "undo"}
+    groups, current = [], []
+    for e in events:
+        if e.get("action") == "version":
+            groups.append({"event": e, "items": current})
+            current = []
+            continue
+        current.append({**e, "text": feedback.describe(e), "undone": e["id"] in undone,
+                        "undoable": e.get("action") in _UNDOABLE and e["id"] not in undone})
+    return current, groups
+
+
+@app.route("/api/training/timeline")
+def api_training_timeline():
+    """Every label change, grouped under the model version that learned it (newest first),
+    with the changes waiting for the next version on top."""
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    pending, groups = _timeline_groups(events)
+    store = _retrainer.store()
+    meta = {v["version"]: v for v in store.versions()}
+    out = []
+    for g in groups[::-1]:
+        v = g["event"].get("to")
+        m = meta.get(v, {})
+        out.append({"id": g["event"]["id"], "version": v, "at": g["event"].get("at"),
+                    "summary": g["event"].get("summary"), "n_labels": m.get("n_labels", 0),
+                    "new_classes": m.get("new_classes", []), "items": g["items"][::-1],
+                    "revertable": any(i["undoable"] for i in g["items"])})
+    status = _retrainer.status()
+    return jsonify({"current": store.current(), "state": status.get("state"), "message": status.get("message"),
+                    "pending": pending[::-1], "versions": out,
+                    "original": {"version": 1, "summary": "Original model: expert labeled crops only"}})
+
+
+@app.route("/api/training/revert", methods=["POST"])
+def api_training_revert():
+    """Undo every change that went into one model version (newest first), skipping any
+    whose cluster changed since. A new version is trained without them."""
+    vid = (request.get_json() or {}).get("version_event_id")
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    _, groups = _timeline_groups(events)
+    group = next((g for g in groups if g["event"]["id"] == vid), None)
+    if group is None:
+        return jsonify({"error": "version not found"}), 404
+    reverted, skipped, open_changed = [], [], False
+    for item in group["items"][::-1]:
+        if not item["undoable"]:
+            continue
+        ok, message = _undo_entry(item, feedback.read_history(_retrain_config()["feedback_dir"]))
+        (reverted if ok else skipped).append({"text": item["text"], **({} if ok else {"reason": message})})
+        open_changed |= ok and _is_open_mission(item.get("deployment"), item.get("mission"))
+    return jsonify({"ok": True, "reverted": reverted, "skipped": skipped, "open_mission_changed": open_changed})
 
 
 @app.route("/api/reset", methods=["POST"])

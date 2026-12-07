@@ -197,6 +197,12 @@ def describe(entry):
     where = entry.get("cluster_id", "")
     if a in ("confirm", "rename", "unconfirm"):
         return f"{where}: {frm or '—'} → {to or '—'}"
+    if a == "classify":
+        kind = entry.get("kind")
+        if kind == "uncertain":
+            return f"{where}: \"{to}\" marked uncertain"
+        verb = "confirmed" if kind == "confirm" else "corrected"
+        return f"{where}: {to} {verb}" if (frm or "") == (to or "") else f"{where}: {frm or '—'} → {to} ({verb})"
     if a == "exclude":
         return f"{where}: \"{entry.get('name')}\" removed from training"
     if a == "include":

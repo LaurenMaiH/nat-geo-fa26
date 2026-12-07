@@ -26,6 +26,7 @@ const cropUrl = (key, params = {}) => {
   const query = new URLSearchParams(params).toString();
   return `/api/crop/${encodeURIComponent(video)}/${encodeURIComponent(tid)}${query ? `?${query}` : ''}`;
 };
+const formatDateTime = value => value ? new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}).format(new Date(value)) : '';
 const formatDate = value => value ? new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', year:'numeric'}).format(new Date(value)) : 'Not available';
 
 function Icon({name, size = 18, strokeWidth = 1.8}) {
@@ -69,15 +70,16 @@ function EmptyState({icon = 'species', title, body, action}) {
   return <div className="empty-state"><span className="empty-icon"><Icon name={icon} size={24}/></span><h3>{title}</h3><p>{body}</p>{action}</div>;
 }
 
-function Toast({toast, onClose}) {
-  useEffect(() => { if (!toast) return; const id = setTimeout(onClose, 4500); return () => clearTimeout(id); }, [toast]);
+function Toast({toast, onClose, onUndo}) {
+  // Label changes stay up longer so there's time to undo them
+  useEffect(() => { if (!toast) return; const id = setTimeout(onClose, toast.historyId ? 10000 : 4500); return () => clearTimeout(id); }, [toast]);
   if (!toast) return null;
-  return <div className={`toast ${toast.error ? 'toast-error' : ''}`} role="status"><span className="toast-symbol"><Icon name={toast.error ? 'alert' : 'check'} size={16}/></span><div><strong>{toast.error ? 'Something went wrong' : (toast.title || 'Saved')}</strong><p>{toast.error || toast.text}</p></div><button className="icon-button" onClick={onClose} aria-label="Dismiss"><Icon name="close" size={15}/></button></div>;
+  return <div className={`toast ${toast.error ? 'toast-error' : ''} ${toast.warn ? 'toast-warn' : ''}`} role="status"><span className="toast-symbol"><Icon name={toast.error || toast.warn ? 'alert' : 'check'} size={16}/></span><div><strong>{toast.error ? 'Something went wrong' : (toast.title || 'Saved')}</strong><p>{toast.error || toast.text}</p>{toast.historyId && onUndo && <button className="text-button toast-undo" onClick={() => onUndo(toast.historyId)}>Undo</button>}</div><button className="icon-button" onClick={onClose} aria-label="Dismiss"><Icon name="close" size={15}/></button></div>;
 }
 
 function TopNav({view, setView, deployments, currentDeployment, onDeploymentChange, openSettings, openHelp}) {
   const tabs = [
-    ['home', 'Homepage', 'home'], ['pipeline', 'Pipeline', 'pipeline'], ['review', 'Review', 'review'], ['species', 'Species', 'species'],
+    ['home', 'Homepage', 'home'], ['pipeline', 'Pipeline', 'pipeline'], ['review', 'Review', 'review'], ['species', 'Species', 'species'], ['training', 'Training', 'history'],
   ];
   return <header className="top-nav">
     <nav aria-label="Primary navigation">{tabs.map(([id, label, icon]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}><Icon name={icon} size={17}/>{label}</button>)}</nav>
@@ -127,7 +129,7 @@ function PipelineStrip({pipeline, videos, expanded, setExpanded}) {
   </section>;
 }
 
-function HomePage({state, videos, species, classifier, versions, pipeline, mission, onContinue, onImport, onSpecies, onRetrain}) {
+function HomePage({state, videos, species, classifier, versions, pipeline, mission, onContinue, onImport, onSpecies, onRetrain, onTraining}) {
   const reviewed = videos.filter(v => v.status === 'approved').length;
   const processed = videos.filter(v => v.status !== 'pending').length;
   const confirmed = species.filter(s => s.verificationStatus === 'verified');
@@ -152,7 +154,7 @@ function HomePage({state, videos, species, classifier, versions, pipeline, missi
       </section>
       <section className="surface model-card"><div className="section-heading"><div><span className="eyebrow">Model status</span><h2>Classifier v{classifier?.version || versions?.current || 1}</h2></div><Badge dot tone={classifier?.state === 'training' ? 'info' : 'success'}>{classifier?.state === 'training' ? 'Training' : 'Deployed'}</Badge></div>
         <dl className="status-list"><div><dt>Supported taxa</dt><dd>{classifier?.n_classes ?? 'Not reported'}</dd></div><div><dt>Verified training examples</dt><dd>{species.reduce((n,s) => n + (s.trainingExamples || 0), 0)}</dd></div><div><dt>Awaiting training</dt><dd>{species.filter(s => s.trainingStatus === 'Pending training').length}</dd></div><div><dt>Most recent update</dt><dd>{formatDate(versions?.versions?.[0]?.created_at)}</dd></div><div><dt>Validation performance</dt><dd>Not available</dd></div></dl>
-        <button className="details-toggle" onClick={() => setModelOpen(!modelOpen)}>Model Details <Icon name="down" size={14}/></button>
+        <button className="text-button training-link" onClick={onTraining}>View training history <Icon name="arrow" size={14}/></button><button className="details-toggle" onClick={() => setModelOpen(!modelOpen)}>Model Details <Icon name="down" size={14}/></button>
         {modelOpen && <div className="model-details"><p>{classifier?.message || 'The deployed classifier is ready.'}</p><div className="version-list">{(versions?.versions || []).slice(0,4).map(v => <div key={v.version}><span>v{v.version}</span><p>{v.reason || 'Model version'}</p><small>{formatDate(v.created_at)}</small></div>)}</div><Button variant="secondary" onClick={onRetrain}>Retrain with verified examples</Button></div>}
       </section>
     </div>
@@ -465,7 +467,12 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
   const cluster = selectedCluster ? clusterMap[selectedCluster] : null;
   const loadTracks = useCallback(async name => {
     if (!name) return setTracks([]);
-    try { const data = await API.get(`/api/video/${encodeURIComponent(name)}/tracks`); setTracks(data); const first = data.find(t => t.cluster_id !== 'noise') || data[0]; if (first) setSelectedCluster(first.cluster_id); }
+    try {
+      const data = await API.get(`/api/video/${encodeURIComponent(name)}/tracks`); setTracks(data);
+      const target = localStorage.getItem('natgeo.targetCluster');   // "Go to cluster" from the Training page
+      if (target) { localStorage.removeItem('natgeo.targetCluster'); setSelectedCluster(target); return; }
+      const first = data.find(t => t.cluster_id !== 'noise') || data[0]; if (first) setSelectedCluster(first.cluster_id);
+    }
     catch (e) { onToast({error:e.message}); }
   }, []);
   useEffect(() => { loadTracks(video); }, [video, state]);
@@ -484,7 +491,11 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
     try {
       const result = await API.post('/api/classifications', {action, cluster_id:cluster.id, track_keys:[...selectedTracks], scope:selectedTracks.size ? 'selected_tracks' : 'cluster', ...payload});
       setState(result.state); setSelectedCluster(result.cluster_id); setSelectedTracks(new Set()); onSpeciesRefresh(result.species);
-      onToast({title: action === 'uncertain' ? 'Marked uncertain' : 'Identification saved', text: action === 'uncertain' ? 'This cluster is queued for future review.' : 'The Species library and training queue were updated.'});
+      const historyId = result._label_change?.history_id;
+      onToast(action === 'uncertain'
+        ? {title:'Marked uncertain', text:'Not used for training. This cluster is queued for future review.', historyId}
+        : result.note ? {title:'Identification saved', text:result.note, historyId, warn:true}
+        : {title:'Identification saved', text:'Verified in WoRMS: the model learns it in the next version.', historyId});
       setCorrecting(false);
     } catch(e) { onToast({error:e.message}); }
   };
@@ -597,13 +608,19 @@ function SpeciesCard({record, onClick}) {
   return <button className="species-card" onClick={onClick}><div className="species-image">{record.representative ? <img src={cropUrl(record.representative,{deployment:record.representativeDeployment,mission:record.representativeMission})}/> : <span><Icon name="species" size={28}/></span>}<Badge tone={record.verificationStatus === 'verified' ? 'success' : 'warning'}>{record.verificationStatus === 'verified' ? 'Verified' : 'Awaiting verification'}</Badge></div><div className="species-copy"><span>{t.taxonRank || 'Unranked'}</span><h3><i>{record.name}</i></h3><p>{t.family || t.genus || 'Higher taxonomy not available'}</p><div><span>{record.trackCount} tracks</span><Badge tone={record.trainingStatus === 'Included in training' ? 'info' : 'neutral'}>{record.trainingStatus}</Badge></div></div></button>;
 }
 
-function TaxonDetail({record, onClose, onReview}) {
+function TaxonDetail({record, onClose, onReview, onTraining}) {
   if (!record) return null;
   const t = record.taxonomy || {};
-  return <div className="detail-drawer"><div className="drawer-header"><div><span className="eyebrow">Taxon record</span><h2><i>{record.name}</i></h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><div className="drawer-scroll"><div className="detail-hero">{record.representative ? <img src={cropUrl(record.representative,{deployment:record.representativeDeployment,mission:record.representativeMission})}/> : <span><Icon name="species" size={40}/></span>}</div><div className="detail-badges"><Badge tone={record.verificationStatus==='verified'?'success':'warning'}>{pretty(record.verificationStatus)}</Badge><Badge tone="info">{record.trainingStatus}</Badge></div><section><h3>Taxonomic hierarchy</h3><dl className="detail-list">{['phylum','class','subclass','order','suborder','family','subfamily','genus','species','subspecies','morphospecies'].map(k => t[k] && <div key={k}><dt>{pretty(k)}</dt><dd><i>{t[k]}</i></dd></div>)}</dl>{t.aphiaId && <a className="external-link" href={`https://www.marinespecies.org/aphia.php?p=taxdetails&id=${t.aphiaId}`} target="_blank" rel="noreferrer">WoRMS AphiaID {t.aphiaId} ↗</a>}</section><section><h3>Research record</h3><dl className="detail-list"><div><dt>Confirmed/associated tracks</dt><dd>{record.trackCount}</dd></div><div><dt>Training examples</dt><dd>{record.trainingExamples}</dd></div><div><dt>Deployments</dt><dd>{record.deployments.join(', ') || 'None'}</dd></div><div><dt>Last updated</dt><dd>{formatDate(record.lastUpdated)}</dd></div></dl></section><section><h3>Observations</h3><div className="observation-list">{record.observations.slice(0,20).map((o,i) => <button key={`${o.video}-${o.trackId}-${i}`} onClick={() => onReview(o)}><span><strong>{o.video}</strong><small>Track {o.trackId} · {o.mission}</small></span><Icon name="arrow" size={15}/></button>)}</div>{!record.observations.length && <p className="muted">This taxon was added independently of footage.</p>}</section></div></div>;
+  return <div className="detail-drawer"><div className="drawer-header"><div><span className="eyebrow">Taxon record</span><h2><i>{record.name}</i></h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><div className="drawer-scroll"><div className="detail-hero">{record.representative ? <img src={cropUrl(record.representative,{deployment:record.representativeDeployment,mission:record.representativeMission})}/> : <span><Icon name="species" size={40}/></span>}</div><div className="detail-badges"><Badge tone={record.verificationStatus==='verified'?'success':'warning'}>{pretty(record.verificationStatus)}</Badge><Badge tone="info">{record.trainingStatus}</Badge></div><section><h3>Taxonomic hierarchy</h3><dl className="detail-list">{['phylum','class','subclass','order','suborder','family','subfamily','genus','species','subspecies','morphospecies'].map(k => t[k] && <div key={k}><dt>{pretty(k)}</dt><dd><i>{t[k]}</i></dd></div>)}</dl>{t.aphiaId && <a className="external-link" href={`https://www.marinespecies.org/aphia.php?p=taxdetails&id=${t.aphiaId}`} target="_blank" rel="noreferrer">WoRMS AphiaID {t.aphiaId} ↗</a>}</section><section><h3>Research record</h3><dl className="detail-list"><div><dt>Confirmed/associated tracks</dt><dd>{record.trackCount}</dd></div><div><dt>Training examples</dt><dd>{record.trainingExamples}</dd></div><div><dt>Deployments</dt><dd>{record.deployments.join(', ') || 'None'}</dd></div><div><dt>Last updated</dt><dd>{formatDate(record.lastUpdated)}</dd></div></dl></section><section><h3>Labels in clusters</h3>{(() => {
+    const byCluster = {};
+    record.observations.forEach(o => { const k = `${o.deployment}/${o.mission}/${o.clusterId}`; byCluster[k] = byCluster[k] || {...o, n: 0}; byCluster[k].n++; });
+    const rows = Object.values(byCluster);
+    return <>{rows.length ? <div className="cluster-label-list">{rows.slice(0, 12).map(o => <div key={`${o.mission}/${o.clusterId}`}><span><strong>{o.clusterId}</strong><small>{o.mission} · {o.n} tracks</small></span></div>)}</div> : <p className="muted">Not linked to any cluster.</p>}
+      {onTraining && <button className="text-button" onClick={() => onTraining(record.name)}>Manage these labels in Training <Icon name="arrow" size={14}/></button>}</>;
+  })()}</section><section><h3>Observations</h3><div className="observation-list">{record.observations.slice(0,20).map((o,i) => <button key={`${o.video}-${o.trackId}-${i}`} onClick={() => onReview(o)}><span><strong>{o.video}</strong><small>Track {o.trackId} · {o.mission}</small></span><Icon name="arrow" size={15}/></button>)}</div>{!record.observations.length && <p className="muted">This taxon was added independently of footage.</p>}</section></div></div>;
 }
 
-function SpeciesPage({species, setSpecies, onToast, openId, setOpenId, onReview}) {
+function SpeciesPage({species, setSpecies, onToast, openId, setOpenId, onReview, onTraining}) {
   const [query, setQuery] = useState('');
   const [rank, setRank] = useState('all');
   const [verification, setVerification] = useState('all');
@@ -628,7 +645,137 @@ function SpeciesPage({species, setSpecies, onToast, openId, setOpenId, onReview}
       {view==='grid' ? <div className="species-grid">{filtered.map(s=><SpeciesCard key={s.id} record={s} onClick={()=>setOpenId(s.id)}/>)}</div> : <div className="species-table"><div className="table-head"><span>Taxon</span><span>Rank</span><span>Family</span><span>Tracks</span><span>Verification</span><span>Training</span></div>{filtered.map(s=><button key={s.id} onClick={()=>setOpenId(s.id)}><span><i>{s.name}</i></span><span>{s.taxonomy?.taxonRank||'—'}</span><span><i>{s.taxonomy?.family||'—'}</i></span><span>{s.trackCount}</span><span><Badge tone={s.verificationStatus==='verified'?'success':'warning'}>{pretty(s.verificationStatus)}</Badge></span><span>{s.trainingStatus}</span></button>)}</div>}
       {!filtered.length && <EmptyState title="No taxa match these filters" body="Clear one or more filters, or add a new taxonomic record."/>}
     </section>
-    {adding && <TaxonomyModal onClose={()=>setAdding(false)} onSave={saveStandalone}/>}<TaxonDetail record={selected} onClose={()=>setOpenId(null)} onReview={onReview}/>
+    {adding && <TaxonomyModal onClose={()=>setAdding(false)} onSave={saveStandalone}/>}<TaxonDetail record={selected} onClose={()=>setOpenId(null)} onReview={onReview} onTraining={onTraining}/>
+  </main>;
+}
+
+// ── Training: every label, every change and every model version in one place ──
+// Changes are grouped under the model version that learned them; anything can be undone,
+// and the next version is trained without it (each version is trained on the current labels).
+
+const LABEL_STATUS = {
+  confirmed: row => row.in_model ? ['success', 'In model'] : ['info', 'Next version'],
+  checking: () => ['info', 'Looking up in WoRMS'],
+  awaiting: () => ['warning', 'Awaiting verification'],
+  uncertain: () => ['warning', 'Uncertain'],
+  not_taxon: () => ['neutral', 'Not in WoRMS'],
+  excluded: () => ['error', 'Removed from training'],
+};
+const STATUS_HELP = {
+  awaiting: 'Not verified in WoRMS, so not used for training. Edit it and pick the taxon from the search.',
+  uncertain: 'Marked uncertain, so not used for training.',
+  not_taxon: "This name isn't a genus or family in WoRMS, so it doesn't teach the model.",
+  excluded: 'Removed from training by a reviewer. The name is kept.',
+};
+
+function TimelineItem({item, onUndo}) {
+  return <div className={`tl-item ${item.undone ? 'undone' : ''}`}>
+    <span className="tl-dot"/>
+    <div><p>{item.text}</p><small>{[item.mission, formatDateTime(item.at), item.note].filter(Boolean).join(' · ')}</small></div>
+    {item.undoable ? <Button variant="ghost" onClick={() => onUndo(item.id)}>Undo</Button> : item.undone ? <Badge>Undone</Badge> : <span/>}
+  </div>;
+}
+
+function LabelRow({row, onEdit, onExclude, onGoTo}) {
+  const [open, setOpen] = useState(false);
+  const [tone, text] = (LABEL_STATUS[row.status] || LABEL_STATUS.not_taxon)(row);
+  const thumbs = row.examples.length ? row.examples : (row.representative ? [row.representative] : []);
+  const params = {deployment: row.deployment, mission: row.mission};
+  const taxon = row.taxon ? (row.taxon.genus ? `${row.taxon.genus} · ${row.taxon.family}` : `${row.taxon.family} (family)`) : '';
+  return <div className="label-row">
+    <div className="label-main">
+      <button className="icon-button" onClick={() => setOpen(!open)} aria-label="Show training crops" style={{transform: open ? 'rotate(90deg)' : 'none'}}><Icon name="chevron" size={15}/></button>
+      <span className="label-thumb">{thumbs[0] ? <img src={cropUrl(thumbs[0], params)}/> : <Icon name="species" size={18}/>}</span>
+      <span className="label-name"><strong><i>{row.name}</i></strong><small>{taxon || row.cluster_id}</small></span>
+      <span className="label-meta">{row.mission}<small>{row.cluster_id}</small></span>
+      <span className="label-meta">{row.n_tracks} track{row.n_tracks === 1 ? '' : 's'}<small>{row.examples.length && (row.status === 'confirmed' || row.status === 'checking') ? `${row.examples.length} used as examples` : ''}</small></span>
+      <span title={STATUS_HELP[row.status] || ''}><Badge tone={tone}>{text}</Badge></span>
+      <span className="label-meta">{formatDateTime(row.named_at) || '—'}<small>{row.via === 'accept' ? 'Confirmed' : row.via ? 'Typed / corrected' : ''}</small></span>
+      <span className="label-actions">
+        <Button variant="ghost" onClick={() => onEdit(row)}>Edit</Button>
+        {row.status === 'excluded' ? <Button variant="ghost" onClick={() => onExclude(row, false)}>Include again</Button>
+          : (row.status === 'confirmed' || row.status === 'checking') && <Button variant="ghost" onClick={() => onExclude(row, true)}>Remove from training</Button>}
+        <Button variant="ghost" onClick={() => onGoTo(row)}>Go to cluster</Button>
+      </span>
+    </div>
+    {open && <div className="label-crops">{thumbs.map(k => <img key={k} src={cropUrl(k, params)} title={k}/>)}{STATUS_HELP[row.status] && <p className="muted">{STATUS_HELP[row.status]}</p>}</div>}
+  </div>;
+}
+
+function TrainingPage({classifier, reloadKey, query, setQuery, onToast, onUndo, onGoTo, onChanged}) {
+  const [tab, setTab] = useState('timeline');
+  const [timeline, setTimeline] = useState(null);
+  const [labels, setLabels] = useState([]);
+  const [mission, setMission] = useState('all');
+  const [status, setStatus] = useState('all');
+  const [editing, setEditing] = useState(null);
+  const load = useCallback(async () => {
+    const [t, l] = await Promise.all([API.get('/api/training/timeline'), API.get('/api/labels')]);
+    setTimeline(t); setLabels(l.labels || []);
+  }, []);
+  useEffect(() => { load().catch(e => onToast({error: e.message})); }, [load, reloadKey, classifier?.version, classifier?.state]);
+  useEffect(() => { if (query) setTab('labels'); }, [query]);
+
+  const after = async () => { onChanged(); await load(); };
+  const undo = async id => { await onUndo(id); await load(); };
+  const revert = async group => {
+    if (!window.confirm(`Undo every change that went into model v${group.version}? Changes edited again since are skipped. A new version is then trained without them.`)) return;
+    try {
+      const r = await API.post('/api/training/revert', {version_event_id: group.id});
+      onToast({title: `Reverted v${group.version}`, text: `${r.reverted.length} change(s) undone${r.skipped.length ? `, ${r.skipped.length} skipped: ${r.skipped.map(x => x.reason).join('; ')}` : ''}. Retraining now.`});
+      await after();
+    } catch (e) { onToast({error: e.message}); }
+  };
+  const label = async (url, body, row) => {
+    try {
+      const r = await API.post(url, {deployment: row.deployment, mission: row.mission, cluster_id: row.cluster_id, ...body});
+      const historyId = r._label_change?.history_id;
+      onToast(r.note ? {title: 'Saved', text: r.note, historyId, warn: true} : {title: 'Saved', text: 'The next model version reflects this change.', historyId});
+      setEditing(null); await after();
+    } catch (e) { onToast({error: e.message}); }
+  };
+
+  if (!timeline) return <main className="page"><div className="app-loading"><strong>Loading training history</strong><i/></div></main>;
+  const busy = classifier?.state === 'pending' || classifier?.state === 'training';
+  const missions = [...new Set(labels.map(r => r.mission))].sort();
+  const q = (query || '').toLowerCase();
+  const shown = labels.filter(r => (mission === 'all' || r.mission === mission) && (status === 'all' || r.status === status)
+    && (!q || [r.name, r.taxon?.genus, r.taxon?.family, r.mission, r.cluster_id].some(x => (x || '').toLowerCase().includes(q))));
+  const teaching = labels.filter(r => r.status === 'confirmed' || r.status === 'checking').length;
+
+  return <main className="page training-page">
+    <div className="page-intro"><div><span className="eyebrow">Model training</span><h1>Training</h1><p>Every label reviewers have confirmed, every change and every model version. Undo anything: the next version is trained without it.</p></div>
+      <div className="page-actions segmented">{[['timeline', 'Timeline'], ['labels', 'All labels']].map(([id, name]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{name}</button>)}</div></div>
+    <div className="library-metrics">
+      <Metric label="Current model" value={`v${timeline.current}`} detail={busy ? 'Retraining…' : (timeline.current === 1 ? 'Original model' : 'Up to date')}/>
+      <Metric label="Labels teaching the model" value={teaching} accent="success"/>
+      <Metric label="Waiting for next version" value={timeline.pending.filter(i => i.undoable).length}/>
+      <Metric label="Not used for training" value={labels.length - teaching} accent="warning"/>
+    </div>
+    {tab === 'timeline' ? <section className="surface timeline">
+      {(timeline.pending.length > 0 || busy) && <div className="tl-group pending">
+        <div className="tl-head"><Badge tone="info" dot>Next version</Badge><strong>{busy ? 'Retraining…' : 'Waiting for the next retrain'}</strong><span>Undo here and the change never reaches the model.</span></div>
+        {timeline.pending.map(i => <TimelineItem key={i.id} item={i} onUndo={undo}/>)}
+      </div>}
+      {timeline.versions.map(g => <div key={g.id} className="tl-group">
+        <div className="tl-head"><strong>v{g.version}</strong>{g.version === timeline.current && <Badge tone="success">Current</Badge>}
+          <span>{formatDateTime(g.at)} · {g.version === 1 ? 'back to the original model' : `trained on ${g.n_labels} label${g.n_labels === 1 ? '' : 's'}`}</span>
+          {g.new_classes?.length > 0 && <Badge tone="info">new: {g.new_classes.join(', ')}</Badge>}
+          {g.revertable && g.version > 1 && <Button variant="ghost" className="tl-revert" onClick={() => revert(g)}>Revert v{g.version}</Button>}</div>
+        {g.items.length ? g.items.map(i => <TimelineItem key={i.id} item={i} onUndo={undo}/>) : <p className="muted tl-empty">No new label changes: retrained on names picked up when the app started, or after an undo.</p>}
+      </div>)}
+      <div className="tl-group original"><div className="tl-head"><strong>v1</strong>{timeline.current === 1 && <Badge tone="success">Current</Badge>}<span>{timeline.original.summary}</span></div></div>
+    </section> : <section className="surface library">
+      <div className="library-toolbar training-toolbar"><label className="search-field"><Icon name="search" size={16}/><input value={query || ''} onChange={e => setQuery(e.target.value)} placeholder="Search name, genus, family, mission, cluster…"/></label>
+        <select value={mission} onChange={e => setMission(e.target.value)}><option value="all">All missions</option>{missions.map(m => <option key={m}>{m}</option>)}</select>
+        <select value={status} onChange={e => setStatus(e.target.value)}><option value="all">All statuses</option>{Object.keys(LABEL_STATUS).map(k => <option key={k} value={k}>{k === 'confirmed' ? 'Teaching the model' : LABEL_STATUS[k]({})[1]}</option>)}</select></div>
+      <div className="library-count"><span>{shown.length} labeled clusters</span><small>Click ▸ to see the crops the model learns from.</small></div>
+      <div className="label-list">{shown.map(r => <LabelRow key={`${r.deployment}/${r.mission}/${r.cluster_id}`} row={r} onEdit={setEditing}
+        onExclude={(row, excluded) => label('/api/labels/exclude', {excluded}, row)} onGoTo={onGoTo}/>)}</div>
+      {!shown.length && <EmptyState icon="history" title="No labels match" body="Confirm or correct a cluster in Review and it appears here."/>}
+    </section>}
+    {editing && <TaxonomyModal title={`Edit label: ${editing.name}`} cluster={{name: editing.name, track_keys: [], suggestion: null}}
+      onClose={() => setEditing(null)} onSave={payload => label('/api/classifications', {action: 'correct', ...payload, scope: 'cluster'}, editing)}/>}
   </main>;
 }
 
@@ -671,6 +818,8 @@ function App() {
   const [help, setHelp] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [speciesOpenId, setSpeciesOpenId] = useState(null);
+  const [trainingQuery, setTrainingQuery] = useState('');
+  const [trainingReload, setTrainingReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [fatal, setFatal] = useState('');
 
@@ -702,17 +851,34 @@ function App() {
   const retrain = async () => {try{const result=await API.post('/api/classifier/retrain',{});setClassifier(result);setSettings(false);setToast({title:'Training queued',text:result.message||'Verified feedback will be evaluated in the next model version.'});}catch(e){setToast({error:e.message});}};
   const reset = async () => {if(!window.confirm('Restart clustering for this mission? This action cannot be undone.'))return;try{const next=await API.post('/api/reset',{});setState(next);setSettings(false);setToast({title:'Clustering restarted',text:'The mission is ready to initialize again.'});}catch(e){setToast({error:e.message});}};
   const openSpecies = id => {setSpeciesOpenId(id||null);setView('species');};
+  const openTraining = query => {setTrainingQuery(typeof query === 'string' ? query : '');setSpeciesOpenId(null);setView('training');};
+  const undo = async historyId => {
+    try { const r = await API.post('/api/labels/undo', {history_id: historyId}); setToast({title: 'Undone', text: 'The next model version is trained without that change.'}); if (r.open_mission_changed) await refreshCore(); else setSpecies((await API.get('/api/species')).species || []); }
+    catch (e) { setToast({error: e.message}); }
+    setTrainingReload(n => n + 1);
+  };
+  const goToCluster = async row => {
+    try {
+      if (row.deployment !== deployment) await API.post('/api/select-deployment', {deployment_id: row.deployment});
+      await API.post('/api/select-review-mission', {mission_id: row.mission});
+      const key = row.representative || row.examples?.[0];
+      if (key) localStorage.setItem('natgeo.targetVideo', trackParts(key)[0]);
+      localStorage.setItem('natgeo.targetCluster', row.cluster_id);
+      await refreshCore(); setView('review');
+    } catch (e) { setToast({error: e.message}); }
+  };
   const reviewPipelineResults = async (deploymentId, missionId, videoName) => {try{if(deploymentId&&deploymentId!==deployment)await API.post('/api/select-deployment',{deployment_id:deploymentId});if(missionId)await API.post('/api/select-review-mission',{mission_id:missionId});if(videoName)localStorage.setItem('natgeo.targetVideo',videoName);await refreshCore();setView('review');}catch(e){setToast({error:e.message});}};
   const reviewObservation = async observation => {try{if(observation.deployment!==deployment)await API.post('/api/select-deployment',{deployment_id:observation.deployment});await API.post('/api/select-review-mission',{mission_id:observation.mission});localStorage.setItem('natgeo.targetVideo',observation.video);setSpeciesOpenId(null);await refreshCore();setView('review');}catch(e){setToast({error:e.message});}};
   if (loading) return <div className="app-loading"><span className="natgeo-mark"/><strong>Loading research workspace</strong><i/></div>;
   if (fatal) return <div className="app-error"><Icon name="alert" size={28}/><h1>Workspace unavailable</h1><p>{fatal}</p><Button variant="primary" onClick={()=>location.reload()}>Try again</Button></div>;
   return <div className="app-shell">
     <TopNav view={view} setView={setView} deployments={deployments} currentDeployment={deployment} onDeploymentChange={switchDeployment} openSettings={()=>setSettings(true)} openHelp={()=>setHelp(true)}/>
-    {view==='home' && <HomePage state={state} videos={videos} species={species} classifier={classifier} versions={versions} pipeline={pipeline} mission={mission} onContinue={()=>setView('review')} onImport={()=>setImportOpen(true)} onSpecies={openSpecies} onRetrain={retrain}/>}
+    {view==='home' && <HomePage state={state} videos={videos} species={species} classifier={classifier} versions={versions} pipeline={pipeline} mission={mission} onContinue={()=>setView('review')} onImport={()=>setImportOpen(true)} onSpecies={openSpecies} onRetrain={retrain} onTraining={openTraining}/>}
     {view==='pipeline' && <PipelinePage deployments={deployments} currentDeployment={deployment} currentMission={mission} videos={videos} state={state} pipeline={pipeline} setPipeline={setPipeline} onRefresh={refreshCore} onReviewResults={reviewPipelineResults} onToast={setToast}/>}
     {view==='review' && <ReviewPage key={`${deployment}-${mission}`} state={state} setState={setState} videos={videos} setVideos={setVideos} mission={mission} missions={missions} onMission={switchMission} onToast={setToast} onSpeciesRefresh={setSpecies}/>}
-    {view==='species' && <SpeciesPage species={species} setSpecies={setSpecies} onToast={setToast} openId={speciesOpenId} setOpenId={setSpeciesOpenId} onReview={reviewObservation}/>}
-    <Toast toast={toast} onClose={()=>setToast(null)}/><HelpDialog open={help} onClose={()=>setHelp(false)}/><SettingsDialog open={settings} onClose={()=>setSettings(false)} onReset={reset} onRetrain={retrain}/><ImportDialog open={importOpen} onClose={()=>setImportOpen(false)} deployment={deployment} onStarted={()=>{setToast({title:'Import started',text:'Pipeline progress is now visible on the Homepage.'});setView('home');}}/>
+    {view==='species' && <SpeciesPage species={species} setSpecies={setSpecies} onToast={setToast} openId={speciesOpenId} setOpenId={setSpeciesOpenId} onReview={reviewObservation} onTraining={openTraining}/>}
+    {view==='training' && <TrainingPage classifier={classifier} reloadKey={trainingReload} query={trainingQuery} setQuery={setTrainingQuery} onToast={setToast} onUndo={undo} onGoTo={goToCluster} onChanged={() => refreshCore().catch(() => {})}/>}
+    <Toast toast={toast} onClose={()=>setToast(null)} onUndo={async id => {setToast(null); await undo(id);}}/><HelpDialog open={help} onClose={()=>setHelp(false)}/><SettingsDialog open={settings} onClose={()=>setSettings(false)} onReset={reset} onRetrain={retrain}/><ImportDialog open={importOpen} onClose={()=>setImportOpen(false)} deployment={deployment} onStarted={()=>{setToast({title:'Import started',text:'Pipeline progress is now visible on the Homepage.'});setView('home');}}/>
   </div>;
 }
 
