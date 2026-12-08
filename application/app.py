@@ -5,6 +5,7 @@ import csv
 import json
 import os
 import re
+import sys
 import shutil
 import time
 import numpy as np
@@ -12,6 +13,7 @@ import hdbscan as hdbscan_lib
 import threading
 import subprocess
 import tempfile
+from urllib.parse import quote
 from datetime import datetime
 from dotenv import load_dotenv
 
@@ -19,11 +21,26 @@ from video_sources import (
     DropboxSource, Video, check_stem_collisions, completed_videos, connect_dropbox,
     load_manifest, local_video_root, make_source, source_config, video_stem,
 )
+from classifier import load_classifier, suggest_for_tracks
+import feedback
+from feedback import Retrainer, sync_feedback
 
 app = Flask(__name__)
 
 BASE_DIR = Path(__file__).parent.parent  # nat-geo/ (clustering-ui lives inside nat-geo/)
 load_dotenv(BASE_DIR / ".env")
+
+# Logistic regression on BioCLIP embeddings that suggests a family/genus per cluster
+# (train_cluster_classifier.py). Optional: without the file the app just shows no suggestions.
+CLUSTER_CLASSIFIER_PATH = Path(os.environ.get(
+    "CLUSTER_CLASSIFIER_PATH", BASE_DIR / "checkpoints" / "cluster_classifier.json"))
+CLUSTER_CLASSIFIER_DRIVE_ID = os.environ.get("CLUSTER_CLASSIFIER_DRIVE_ID")  # Google Drive file id, optional
+BIOCLIP_CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "best.pt"
+# Names reviewers give clusters are training data (feedback.py). The model retrains on the base
+# labeled crops + those names and is saved next to the base model as *.retrained.json.
+# Base data defaults to checkpoints/labeled_crops/ (files from embed_csv_images.py).
+CLASSIFIER_BASE_LABELS = os.environ.get("CLASSIFIER_BASE_LABELS")
+CLASSIFIER_BASE_EMBEDDINGS = os.environ.get("CLASSIFIER_BASE_EMBEDDINGS")
 
 # Deployment and mission ids become folder names under processed_missions/
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -265,6 +282,7 @@ def load_state():
         "seed_video": None,
         "hdbscan_params": {"min_cluster_size": 2, "min_samples": 1},
         "cosine_threshold": 0.25,
+        "classifier_min_prob": None,   # None: use the classifier's own default
         "videos": {},
         "clusters": {
             "noise": {
@@ -328,6 +346,195 @@ def prune_empty_clusters(state):
                 state["track_assignments"][k] = "noise"
                 if k not in state["clusters"]["noise"]["track_keys"]:
                     state["clusters"]["noise"]["track_keys"].append(k)
+
+
+# ── Name suggestions (logistic regression on embeddings) ──────────────────────
+
+def get_cluster_classifier():
+    """The cached classifier bundle, or None. Downloads it once if a Drive id is configured."""
+    if not CLUSTER_CLASSIFIER_PATH.exists() and CLUSTER_CLASSIFIER_DRIVE_ID:
+        try:
+            import gdown
+            CLUSTER_CLASSIFIER_PATH.parent.mkdir(parents=True, exist_ok=True)
+            gdown.download(id=CLUSTER_CLASSIFIER_DRIVE_ID, output=str(CLUSTER_CLASSIFIER_PATH), quiet=True)
+        except Exception as e:
+            print(f"Cluster classifier download failed ({type(e).__name__}: {e})")
+    path = _retrainer.store().path()   # the newest model version (v1 = this base file)
+    if path != CLUSTER_CLASSIFIER_PATH:
+        bundle = load_classifier(path, BIOCLIP_CHECKPOINT_PATH)
+        if bundle is not None:
+            return bundle
+    return load_classifier(CLUSTER_CLASSIFIER_PATH, BIOCLIP_CHECKPOINT_PATH)
+
+
+def _retrain_config():
+    """Paths for the retrainer, read at run time (tests point CLUSTER_CLASSIFIER_PATH elsewhere)."""
+    d = CLUSTER_CLASSIFIER_PATH.parent
+    return {
+        "base_model": CLUSTER_CLASSIFIER_PATH,
+        "models_dir": d / "models",
+        "feedback_dir": d / "feedback",
+        "base_labels": Path(CLASSIFIER_BASE_LABELS or d / "labeled_crops" / "image_labels.csv"),
+        "base_embeddings": Path(CLASSIFIER_BASE_EMBEDDINGS or d / "labeled_crops" / "images_embeddings.json"),
+        "worms_cache": d / "worms_cache.json",
+        "aug_labels": d / "labeled_crops" / "augmented_labels.csv",
+        "aug_embeddings": d / "labeled_crops" / "augmented_embeddings.json",
+    }
+
+
+_retrainer = Retrainer(_retrain_config)
+
+
+def _import_legacy_retrained():
+    """Before model versions existed, retrains overwrote cluster_classifier.retrained.json:
+    keep that model as v2 so nothing learned is lost."""
+    legacy = CLUSTER_CLASSIFIER_PATH.with_name(CLUSTER_CLASSIFIER_PATH.stem + ".retrained.json")
+    store = _retrainer.store()
+    if legacy.exists() and len(store.versions()) == 1:
+        try:
+            bundle = json.loads(legacy.read_text())
+            store.add(bundle, n_labels=bundle.get("n_feedback_clusters", 0), n_feedback=bundle.get("n_feedback", 0),
+                      new_classes=bundle.get("new_classes", []), changes=[],
+                      reason="model retrained before versions existed")
+            legacy.unlink()
+        except (OSError, ValueError) as e:
+            print(f"Could not import {legacy} ({type(e).__name__}: {e})")
+
+
+_import_legacy_retrained()
+
+
+def _feedback_path(deployment_id=None, mission_id=None):
+    dep, mission = deployment_id or _current_deployment_id, mission_id or _review_mission_id
+    if not dep or not mission:
+        return None
+    return _retrain_config()["feedback_dir"] / f"{dep}__{mission}.json"
+
+
+def record_training_labels(state, emb_dict, deployment_id=None, mission_id=None):
+    """
+    Snapshot a mission's named clusters as training examples (the open mission by
+    default) and retrain in the background if anything changed. Called after every
+    edit that can change a named cluster's tracks or name.
+    """
+    dep, mission = deployment_id or _current_deployment_id, mission_id or _review_mission_id
+    path = _feedback_path(dep, mission)
+    if path is None:
+        return
+    if sync_feedback(state, emb_dict, path, dep, mission):
+        _retrainer.schedule()
+
+
+# ── Confirmed labels: any mission, history, undo ──────────────────────────────
+
+def _mission_paths(deployment_id, mission_id):
+    """(embeddings, state.json) of any mission, or None if the ids aren't safe folder names."""
+    if not (isinstance(deployment_id, str) and isinstance(mission_id, str)
+            and _ID_RE.match(deployment_id) and _ID_RE.match(mission_id)):
+        return None
+    d = _deployment_dir(deployment_id) / mission_id
+    return d / f"{mission_id}_embeddings.json", d / "state.json"
+
+
+def _is_open_mission(deployment_id, mission_id):
+    return deployment_id == _current_deployment_id and mission_id == _review_mission_id
+
+
+def _training_label(cluster):
+    """The name a cluster currently teaches the model with, or None."""
+    name = (cluster.get("name") or "").strip()
+    return name if feedback.is_training_name(name) and not cluster.get("train_excluded") else None
+
+
+def _set_cluster_name(cluster, deployment_id, mission_id, cid, name, via, log=True):
+    """Rename a cluster; if that changes what it teaches the model, log it (unless the
+    caller logs the whole change itself). Returns the history entry (for the undo toast) or None."""
+    old_name, old_label = cluster.get("name"), _training_label(cluster)
+    old_via, old_excluded = cluster.get("name_via"), bool(cluster.get("train_excluded"))
+    cluster["name"] = name
+    if (old_name or "").strip() == (name or "").strip():
+        return None
+    cluster["name_via"] = "accept" if via == "accept" else "rename"
+    cluster["name_at"] = datetime.now().isoformat(timespec="seconds")
+    cluster.pop("train_excluded", None)        # a new name is a new label
+    new_label = _training_label(cluster)
+    if not log or (not old_label and not new_label):
+        return None
+    action = "confirm" if not old_label else "unconfirm" if not new_label else "rename"
+    return feedback.append_history(
+        _retrain_config()["feedback_dir"], action=action, deployment=deployment_id, mission=mission_id,
+        cluster_id=cid, **{"from": old_name, "to": name}, via=cluster["name_via"],
+        from_via=old_via, from_excluded=old_excluded)
+
+
+def _label_change_info(entry):
+    """What the undo toast says about a label change."""
+    if entry is None:
+        return None
+    info = {"history_id": entry["id"], "cluster_id": entry["cluster_id"], "action": entry["action"],
+            "from": entry.get("from"), "to": entry.get("to"), "name": entry.get("name")}
+    if entry["action"] == "classify":
+        info.update(kind=entry.get("kind"), trains=entry.get("trains", False), note=entry.get("note"))
+        return info
+    name = entry.get("name") if entry["action"] in ("exclude", "include") else entry.get("to")
+    info["taxon"] = _resolve_now(name) if entry["action"] != "unconfirm" else None
+    return info
+
+
+def _resolve_now(name):
+    """Taxon for a name without waiting for WoRMS: cached answer or the model's own classes.
+    {"genus", "family"}, None (not a taxon), or "checking" (needs a WoRMS lookup)."""
+    names = feedback._read_json(_retrain_config()["feedback_dir"] / feedback.NAMES_FILE, {})
+    name = (name or "").strip()
+    if name in names:
+        return names[name]
+    try:
+        return feedback.resolve_label(name, load_classifier(CLUSTER_CLASSIFIER_PATH), lookup=None)
+    except feedback.LookupUnavailable:
+        return "checking"
+
+
+def _catch_up_labels():
+    """At startup: names given before retraining existed, or edited by hand, become training
+    data (each mission's feedback file is brought in line with its state.json)."""
+    for dep in _list_deployments():
+        for mdir in sorted(p for p in _deployment_dir(dep).iterdir() if p.is_dir()):
+            paths = _mission_paths(dep, mdir.name)
+            if paths is None or not paths[1].exists() or not paths[0].exists():
+                continue
+            try:
+                record_training_labels(json.loads(paths[1].read_text()), json.loads(paths[0].read_text()),
+                                       dep, mdir.name)
+            except (OSError, ValueError) as e:
+                print(f"Label catch-up skipped {dep}/{mdir.name} ({type(e).__name__}: {e})")
+
+
+def _save_mission_and_sync(state, deployment_id, mission_id):
+    emb_path, state_path = _mission_paths(deployment_id, mission_id)
+    state_path.write_text(json.dumps(state, indent=2))
+    emb = json.loads(emb_path.read_text()) if emb_path.exists() else {}
+    record_training_labels(state, emb, deployment_id, mission_id)
+
+
+def refresh_suggestions(state, emb_dict, cids=None):
+    """
+    Recompute the suggested name for the given clusters (all when cids is None).
+    Called after clustering and after every edit that changes a cluster's tracks.
+    Never touches the cluster's name or membership.
+    """
+    bundle = get_cluster_classifier()
+    if cids is None:
+        cids = list(state["clusters"])
+    for cid in cids:
+        cluster = state["clusters"].get(cid)
+        if cid == "noise" or cluster is None:
+            continue
+        suggestion = suggest_for_tracks(
+            cluster.get("track_keys", []), emb_dict, bundle, state.get("classifier_min_prob"))
+        if suggestion is None:
+            cluster.pop("suggestion", None)
+        else:
+            cluster["suggestion"] = suggestion
 
 
 def _load_mission_manifest(deployment_id, mission_id) -> dict:
@@ -672,15 +879,33 @@ def api_video_tracks(video_name):
         [k.rsplit("__", 1)[1] for k in emb if k.rsplit("__", 1)[0] == video_name],
         key=track_sort_key,
     )
-    return jsonify([
-        {
-            "track_key": f"{video_name}__{tid}",
+    detections = DETECTIONS_CACHE.get(video_name, {})
+    timing = defaultdict(lambda: {"first_frame": None, "last_frame": None, "confidence": []})
+    for frame, boxes in detections.items():
+        for box in boxes:
+            tid = str(box.get("track_id"))
+            rec = timing[tid]
+            frame_num = int(frame)
+            rec["first_frame"] = frame_num if rec["first_frame"] is None else min(rec["first_frame"], frame_num)
+            rec["last_frame"] = frame_num if rec["last_frame"] is None else max(rec["last_frame"], frame_num)
+            if box.get("conf") is not None:
+                rec["confidence"].append(float(box["conf"]))
+    result = []
+    for tid in track_ids:
+        key = f"{video_name}__{tid}"
+        if key in trash_keys:
+            continue
+        rec = timing.get(str(tid), {})
+        confidences = rec.get("confidence", [])
+        result.append({
+            "track_key": key,
             "track_id": tid,
-            "cluster_id": state["track_assignments"].get(f"{video_name}__{tid}", "noise"),
-        }
-        for tid in track_ids
-        if f"{video_name}__{tid}" not in trash_keys
-    ])
+            "cluster_id": state["track_assignments"].get(key, "noise"),
+            "first_frame": rec.get("first_frame"),
+            "last_frame": rec.get("last_frame"),
+            "confidence": round(sum(confidences) / len(confidences), 3) if confidences else None,
+        })
+    return jsonify(result)
 
 
 @app.route("/api/video/<video_name>/stats")
@@ -872,11 +1097,14 @@ def api_initialize():
         "seed_video":     seed_video,
         "hdbscan_params": {"min_cluster_size": min_cluster_size, "min_samples": min_samples},
         "cosine_threshold": cosine_threshold,
+        "classifier_min_prob": body.get("classifier_min_prob"),
         "videos":         videos,
         "clusters":       clusters,
         "track_assignments": assignments,
         "current_video":  current_video,
     }
+    refresh_suggestions(state, emb_dict)
+    record_training_labels(state, emb_dict)
     save_state(state)
     return jsonify(state)
 
@@ -980,6 +1208,8 @@ def api_process_video():
         )
 
     prune_empty_clusters(state)
+    refresh_suggestions(state, emb_dict, affected_cids)
+    record_training_labels(state, emb_dict)
 
     track_count = len(track_keys)
     state["videos"][video_name] = {
@@ -1030,6 +1260,8 @@ def api_reassign():
             state["videos"][video_name]["status"] = "processed"
 
     prune_empty_clusters(state)
+    refresh_suggestions(state, emb_dict, affected)
+    record_training_labels(state, emb_dict)
     save_state(state)
     return jsonify(state)
 
@@ -1090,10 +1322,14 @@ def api_rename():
     body = request.get_json()
     state = load_state()
     cid = body["cluster_id"]
+    change = None
     if cid in state["clusters"]:
-        state["clusters"][cid]["name"] = body["name"]
+        # A name that's a genus/family teaches the suggestion model (feedback.py)
+        change = _set_cluster_name(state["clusters"][cid], _current_deployment_id, _review_mission_id,
+                                   cid, body["name"], body.get("via"))
+        record_training_labels(state, load_embeddings())
     save_state(state)
-    return jsonify(state)
+    return jsonify({**state, "_label_change": _label_change_info(change)})   # not saved: for the undo toast
 
 
 @app.route("/api/new-cluster", methods=["POST"])
@@ -1135,6 +1371,8 @@ def api_new_cluster():
         state["videos"][video_name]["status"] = "processed"
 
     prune_empty_clusters(state)
+    refresh_suggestions(state, emb_dict, [old_cid, new_cid])
+    record_training_labels(state, emb_dict)
     save_state(state)
     return jsonify(state)
 
@@ -1173,6 +1411,8 @@ def api_trash_add():
         )
 
     prune_empty_clusters(state)
+    refresh_suggestions(state, emb_dict, affected)
+    record_training_labels(state, emb_dict)
     save_state(state)
     return jsonify(state)
 
@@ -1209,6 +1449,34 @@ def api_trash_restore():
             cluster["track_keys"], cluster["centroid"], emb_dict
         )
 
+    refresh_suggestions(state, emb_dict, affected)
+    record_training_labels(state, emb_dict)
+    save_state(state)
+    return jsonify(state)
+
+
+@app.route("/api/suggestions/refresh", methods=["POST"])
+def api_suggestions_refresh():
+    """Recompute every cluster's suggested name, optionally with a new confidence cutoff
+    (body: {"min_prob": 0.6}, or null for the classifier's default). Also fills in
+    suggestions for a state.json made before the classifier existed."""
+    body = request.get_json(silent=True) or {}
+    state = load_state()
+    if not state.get("initialized"):   # e.g. the UI polling after a retrain, before clustering
+        return jsonify(state)
+    if "min_prob" in body:
+        mp = body["min_prob"]
+        if mp is not None:
+            try:
+                mp = float(mp)
+            except (TypeError, ValueError):
+                return jsonify({"error": "min_prob must be a number between 0 and 1"}), 400
+            if not 0 <= mp <= 1:
+                return jsonify({"error": "min_prob must be a number between 0 and 1"}), 400
+        state["classifier_min_prob"] = mp
+    emb_dict = load_embeddings()
+    refresh_suggestions(state, emb_dict)
+    record_training_labels(state, emb_dict)   # names given before retraining existed count too
     save_state(state)
     return jsonify(state)
 
@@ -1256,11 +1524,741 @@ def api_trash_delete():
     return jsonify(state)
 
 
+@app.route("/api/classifier/status")
+def api_classifier_status():
+    """Retraining progress. `version` changes when a retrained model is swapped in;
+    `names` maps each reviewer name to the taxon it trains (null: not a taxon)."""
+    return jsonify(_retrainer.status())
+
+
+@app.route("/api/classifier/retrain", methods=["POST"])
+def api_classifier_retrain():
+    """Retrain now (e.g. after copying in base data or regaining internet for WoRMS)."""
+    _retrainer.schedule()
+    return jsonify(_retrainer.status())
+
+
+@app.route("/api/classifier/reset", methods=["POST"])
+def api_classifier_reset():
+    """Go back to the original model (v1). Saved versions and reviewer labels are kept;
+    the next label change trains a new version from all labels again."""
+    _retrainer.store().set_current(1)
+    feedback.append_history(_retrain_config()["feedback_dir"], action="reset")
+    _retrainer._set(state="idle", message="Using the original model (v1).")
+    return jsonify(_retrainer.status())
+
+
+@app.route("/api/classifier/versions")
+def api_classifier_versions():
+    store = _retrainer.store()
+    versions = [{k: v for k, v in e.items() if k != "labels"} | {"n_labels": e.get("n_labels", 0)}
+                for e in store.versions()]
+    return jsonify({"current": store.current(), "versions": versions[::-1]})
+
+
+@app.route("/api/labels")
+def api_labels():
+    """Every reviewer-named cluster in every mission: what it teaches the model (or why not)."""
+    cfg = _retrain_config()
+    names = feedback._read_json(cfg["feedback_dir"] / feedback.NAMES_FILE, {})
+    in_model = _retrainer.store().current_entry().get("labels", {})
+    rows = []
+    for dep in _list_deployments():
+        for mdir in sorted(p for p in _deployment_dir(dep).iterdir() if p.is_dir()):
+            state_path = mdir / "state.json"
+            if not state_path.exists():
+                continue
+            try:
+                state = json.loads(state_path.read_text())
+            except ValueError:
+                continue
+            fb = feedback._read_json(_feedback_path(dep, mdir.name), {}).get("clusters", {})
+            for cid, c in state.get("clusters", {}).items():
+                name = (c.get("name") or "").strip()
+                if cid == "noise" or not feedback.is_training_name(name):
+                    continue
+                taxon = names[name] if name in names else _resolve_now(name)
+                verification = c.get("verification_status")
+                if verification == "uncertain":
+                    status = "uncertain"
+                elif c.get("train_excluded") and verification == "awaiting_verification":
+                    status = "awaiting"
+                elif c.get("train_excluded"):
+                    status = "excluded"
+                elif taxon == "checking":
+                    status = "checking"
+                elif taxon:
+                    status = "confirmed"
+                else:
+                    status = "not_taxon"
+                ex = fb.get(cid, {}).get("examples", {})
+                key = feedback.label_key(dep, mdir.name, cid)
+                rows.append({
+                    "deployment": dep, "mission": mdir.name, "cluster_id": cid, "name": name,
+                    "color": c.get("color"), "via": c.get("name_via"), "named_at": c.get("name_at"),
+                    "n_tracks": len(c.get("track_keys", [])), "status": status,
+                    "taxon": taxon if isinstance(taxon, dict) else None,
+                    "in_model": in_model.get(key) == name,
+                    "examples": sorted(ex, key=lambda k: -ex[k].get("weight", 1)),
+                    "representative": c.get("representative"),
+                    "is_open_mission": _is_open_mission(dep, mdir.name),
+                    "verification_status": verification, "label_source": c.get("label_source"),
+                    "taxonomy": c.get("taxonomy"), "tentative": bool(c.get("tentative_id")),
+                })
+    return jsonify({"labels": rows, "current_version": _retrainer.store().current()})
+
+
+# ── Scientific taxonomy library and correction workflow ────────────────────────────────
+
+_TAXONOMY_FIELDS = (
+    "scientificName", "taxonRank", "aphiaId", "phylum", "class", "subclass",
+    "order", "suborder", "family", "subfamily", "genus", "subgenus", "species",
+    "subspecies", "morphospecies",
+)
+_NON_BIOLOGICAL_LABELS = {
+    "shadow", "shadows", "debris", "camera artifact", "camera artifacts", "artifact",
+    "equipment", "marine snow", "sand", "detritus", "false positive",
+}
+_taxonomy_search_cache = {}
+_taxonomy_search_lock = threading.Lock()
+
+
+def _clean_taxonomy(value):
+    value = value if isinstance(value, dict) else {}
+    out = {key: value.get(key) for key in _TAXONOMY_FIELDS}
+    if out.get("aphiaId") is not None:
+        try:
+            out["aphiaId"] = int(out["aphiaId"])
+        except (TypeError, ValueError):
+            out["aphiaId"] = None
+    out["scientificName"] = (out.get("scientificName") or "").strip()
+    out["taxonRank"] = (out.get("taxonRank") or "Unranked").strip().title()
+    return out
+
+
+def _taxonomy_from_worms_record(record, lineage=None):
+    """Normalize a WoRMS AphiaRecord and optional lineage into our persisted schema."""
+    record = record or {}
+    accepted_id = record.get("valid_AphiaID") or record.get("AphiaID")
+    scientific_name = record.get("valid_name") or record.get("scientificname") or ""
+    out = {
+        "scientificName": scientific_name,
+        "taxonRank": record.get("rank") or "Unranked",
+        "aphiaId": accepted_id,
+    }
+    # AphiaRecord already includes the most useful ranks. The classification call
+    # fills less common levels such as subclass, suborder, and subfamily.
+    for field in _TAXONOMY_FIELDS[3:]:
+        out[field] = record.get(field)
+    for node in lineage or []:
+        rank = (node.get("rank") or "").lower()
+        if rank in out and node.get("scientificname"):
+            out[rank] = node["scientificname"]
+    rank_key = (out.get("taxonRank") or "").lower()
+    if rank_key in out and not out.get(rank_key):
+        out[rank_key] = scientific_name
+    return _clean_taxonomy(out)
+
+
+def _standalone_species_path(deployment_id=None):
+    return _deployment_dir(deployment_id or _current_deployment_id) / "species_library.json"
+
+
+def _standalone_species(deployment_id=None):
+    path = _standalone_species_path(deployment_id)
+    try:
+        data = json.loads(path.read_text())
+        return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _save_standalone_species(records, deployment_id=None):
+    path = _standalone_species_path(deployment_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(records, indent=2))
+    os.replace(tmp, path)
+
+
+def _taxon_key(taxonomy, fallback):
+    aid = (taxonomy or {}).get("aphiaId")
+    return f"aphia:{aid}" if aid else f"name:{(fallback or '').strip().lower()}"
+
+
+def _species_records():
+    """Group persisted cluster classifications into taxon records without duplicating taxonomy."""
+    grouped = {}
+    model_labels = _retrainer.store().current_entry().get("labels", {})
+    for dep in _list_deployments():
+        for standalone in _standalone_species(dep):
+            taxonomy = _clean_taxonomy(standalone.get("taxonomy", standalone))
+            name = taxonomy.get("scientificName") or standalone.get("name")
+            if not name:
+                continue
+            key = _taxon_key(taxonomy, name)
+            grouped[key] = {
+                "id": key, "name": name, "taxonomy": taxonomy,
+                "verificationStatus": standalone.get("verificationStatus", "awaiting_verification"),
+                "trackCount": 0, "observationCount": 0, "trainingExamples": 0,
+                "trainingStatus": "No training examples", "representative": None,
+                "deployments": [], "observations": [], "lastUpdated": standalone.get("lastUpdated"),
+                "notes": standalone.get("notes"), "standalone": True,
+            }
+        dep_dir = _deployment_dir(dep)
+        for mdir in sorted(p for p in dep_dir.iterdir() if p.is_dir()):
+            state_path = mdir / "state.json"
+            if not state_path.exists():
+                continue
+            try:
+                state = json.loads(state_path.read_text())
+            except (OSError, ValueError):
+                continue
+            feedback_clusters = feedback._read_json(_feedback_path(dep, mdir.name), {}).get("clusters", {})
+            for cid, cluster in state.get("clusters", {}).items():
+                name = (cluster.get("name") or "").strip()
+                if (cid == "noise" or not feedback.is_training_name(name)
+                        or name.lower() in _NON_BIOLOGICAL_LABELS):
+                    continue
+                taxonomy = _clean_taxonomy(cluster.get("taxonomy") or {"scientificName": name})
+                key = _taxon_key(taxonomy, name)
+                rec = grouped.setdefault(key, {
+                    "id": key, "name": taxonomy.get("scientificName") or name, "taxonomy": taxonomy,
+                    "verificationStatus": cluster.get("verification_status", "awaiting_verification"),
+                    "trackCount": 0, "observationCount": 0, "trainingExamples": 0,
+                    "trainingStatus": "Awaiting verification", "representative": None,
+                    "deployments": [], "observations": [], "lastUpdated": cluster.get("name_at"),
+                    "notes": cluster.get("research_notes"), "standalone": False,
+                })
+                # Prefer the richest taxonomy record if a later observation has an AphiaID.
+                if taxonomy.get("aphiaId") and not rec["taxonomy"].get("aphiaId"):
+                    rec["taxonomy"] = taxonomy
+                    rec["name"] = taxonomy.get("scientificName") or name
+                keys = list(cluster.get("track_keys", []))
+                rec["trackCount"] += len(keys)
+                rec["observationCount"] += len(keys)
+                if dep not in rec["deployments"]:
+                    rec["deployments"].append(dep)
+                fb_examples = feedback_clusters.get(cid, {}).get("examples", {})
+                rec["trainingExamples"] += len(fb_examples)
+                label_key = feedback.label_key(dep, mdir.name, cid)
+                verified = cluster.get("verification_status") in ("verified", "human_confirmed")
+                if verified:
+                    rec["verificationStatus"] = "verified"
+                if model_labels.get(label_key) == name:
+                    rec["trainingStatus"] = "Included in training"
+                elif verified and not cluster.get("train_excluded"):
+                    rec["trainingStatus"] = "Pending training" if len(fb_examples) else "Insufficient training data"
+                elif rec["trainingStatus"] != "Included in training":
+                    rec["trainingStatus"] = "Awaiting verification"
+                if not rec.get("representative") and cluster.get("representative"):
+                    rec["representative"] = cluster["representative"]
+                    rec["representativeDeployment"] = dep
+                    rec["representativeMission"] = mdir.name
+                updated = cluster.get("name_at")
+                if updated and (not rec.get("lastUpdated") or updated > rec["lastUpdated"]):
+                    rec["lastUpdated"] = updated
+                for key_name in keys:
+                    parsed = _split_track_key(key_name)
+                    if not parsed:
+                        continue
+                    video, track_id = parsed
+                    rec["observations"].append({
+                        "deployment": dep, "mission": mdir.name, "video": video,
+                        "trackId": track_id, "clusterId": cid,
+                    })
+    return sorted(grouped.values(), key=lambda r: (-r["trackCount"], r["name"].lower()))
+
+
+@app.route("/api/species")
+def api_species():
+    return jsonify({"species": _species_records(), "modelVersion": _retrainer.store().current()})
+
+
+@app.route("/api/species", methods=["POST"])
+def api_species_add():
+    body = request.get_json(silent=True) or {}
+    taxonomy = _clean_taxonomy(body.get("taxonomy") or body)
+    if not taxonomy.get("scientificName"):
+        return jsonify({"error": "scientificName required"}), 400
+    records = _standalone_species()
+    key = _taxon_key(taxonomy, taxonomy["scientificName"])
+    if any(_taxon_key(_clean_taxonomy(r.get("taxonomy", r)), r.get("name")) == key for r in records):
+        return jsonify({"error": "This taxon is already in the Species library"}), 409
+    record = {
+        "taxonomy": taxonomy,
+        "verificationStatus": "verified" if taxonomy.get("aphiaId") and not body.get("tentative") else "awaiting_verification",
+        "notes": (body.get("notes") or "").strip() or None,
+        "lastUpdated": datetime.now().isoformat(timespec="seconds"),
+    }
+    records.append(record)
+    _save_standalone_species(records)
+    return jsonify({"ok": True, "species": _species_records()}), 201
+
+
+@app.route("/api/species/export.json")
+def api_species_export_json():
+    return Response(json.dumps(_species_records(), indent=2), mimetype="application/json",
+                    headers={"Content-Disposition": "attachment; filename=species_library.json"})
+
+
+@app.route("/api/species/export.csv")
+def api_species_export_csv():
+    rows = []
+    for record in _species_records():
+        taxonomy = record["taxonomy"]
+        rows.append([taxonomy.get(field) for field in _TAXONOMY_FIELDS] + [
+            record["verificationStatus"], record["trainingStatus"], record["trackCount"],
+            record["observationCount"], ";".join(record["deployments"]), record.get("lastUpdated"),
+        ])
+    return _csv_response([*_TAXONOMY_FIELDS, "verificationStatus", "trainingStatus", "trackCount",
+                          "observationCount", "deployments", "lastUpdated"],
+                         rows, f"species_library_{datetime.now().strftime('%Y%m%d')}.csv")
+
+
+def _worms_get(path):
+    import requests
+    response = requests.get(f"https://www.marinespecies.org/rest/{path}", timeout=12)
+    if response.status_code == 204:
+        return None
+    response.raise_for_status()
+    return response.json()
+
+
+def _search_worms(query):
+    """Prefix + vernacular search, with TAXAMATCH as a fuzzy fallback."""
+    cache_key = query.strip().lower()
+    with _taxonomy_search_lock:
+        if cache_key in _taxonomy_search_cache:
+            return _taxonomy_search_cache[cache_key]
+    candidates = []
+    seen = set()
+    paths = [
+        f"AjaxAphiaRecordsByNamePart/{quote(query)}",
+        f"AphiaRecordsByName/{quote(query)}?like=true&marine_only=true&offset=1",
+        f"AphiaRecordsByVernacular/{quote(query)}?like=true&offset=1",
+    ]
+    for path in paths:
+        try:
+            payload = _worms_get(path) or []
+        except Exception:
+            continue
+        if isinstance(payload, dict):
+            payload = [payload]
+        for record in payload:
+            if not isinstance(record, dict):
+                continue
+            aid = record.get("valid_AphiaID") or record.get("AphiaID")
+            if not aid or aid in seen:
+                continue
+            seen.add(aid)
+            candidates.append(record)
+        if len(candidates) >= 12:
+            break
+    if len(candidates) < 4:
+        try:
+            payload = _worms_get(
+                f"AphiaRecordsByMatchNames?scientificnames%5B%5D={quote(query)}&marine_only=true"
+            ) or []
+            if payload and isinstance(payload[0], list):
+                payload = payload[0]
+            for record in payload:
+                aid = record and (record.get("valid_AphiaID") or record.get("AphiaID"))
+                if aid and aid not in seen:
+                    seen.add(aid)
+                    candidates.append(record)
+        except Exception:
+            pass
+    results = [_taxonomy_from_worms_record(record) for record in candidates[:20]]
+    with _taxonomy_search_lock:
+        _taxonomy_search_cache[cache_key] = results
+    return results
+
+
+@app.route("/api/taxonomy/search")
+def api_taxonomy_search():
+    query = " ".join((request.args.get("q") or "").split())
+    if len(query) < 2:
+        return jsonify({"results": [], "source": "local"})
+    local = []
+    for record in _species_records():
+        taxonomy = record["taxonomy"]
+        haystack = " ".join(str(taxonomy.get(k) or "") for k in ("scientificName", "family", "genus", "species"))
+        if query.lower() in haystack.lower():
+            local.append({**taxonomy, "source": "library", "recent": bool(record.get("lastUpdated"))})
+    try:
+        remote = [{**record, "source": "worms"} for record in _search_worms(query)]
+        source = "worms"
+    except Exception:
+        remote, source = [], "unavailable"
+    seen = {r.get("aphiaId") or (r.get("scientificName") or "").lower() for r in local}
+    merged = local[:8]
+    for record in remote:
+        key = record.get("aphiaId") or (record.get("scientificName") or "").lower()
+        if key not in seen:
+            seen.add(key)
+            merged.append(record)
+    return jsonify({"results": merged[:20], "source": source})
+
+
+def _worms_lineage(aphia_id):
+    """WoRMS classification of a taxon as a list of nodes, top rank first."""
+    nodes, node = [], _worms_get(f"AphiaClassificationByAphiaID/{aphia_id}")
+    while isinstance(node, dict):
+        nodes.append(node)
+        node = node.get("child")
+    return nodes
+
+
+def _worms_exact(name):
+    """Full WoRMS taxonomy for an exact scientific name ('Heterocarpus', 'Munida sp. A' → Munida),
+    following synonyms to the accepted taxon. None if WoRMS doesn't know it; raises if unreachable."""
+    root = str(BASE_DIR)
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from worms_taxonomy import clean_label
+
+    cleaned = clean_label((name or "").strip()[:1].upper() + (name or "").strip()[1:])
+    if not cleaned:
+        return None
+    records = _worms_get(f"AphiaRecordsByName/{quote(cleaned)}?like=false&marine_only=false") or []
+    record = next((r for r in records if r.get("status") == "accepted"), records[0] if records else None)
+    if not record:
+        return None
+    valid_id = record.get("valid_AphiaID") or record.get("AphiaID")
+    if valid_id != record.get("AphiaID"):
+        record = _worms_get(f"AphiaRecordByAphiaID/{valid_id}") or record
+    return _taxonomy_from_worms_record(record, _worms_lineage(valid_id))
+
+
+@app.route("/api/taxonomy/<int:aphia_id>")
+def api_taxonomy_detail(aphia_id):
+    try:
+        record = _worms_get(f"AphiaRecordByAphiaID/{aphia_id}")
+        if not record:
+            return jsonify({"error": "Taxon not found"}), 404
+        valid_id = record.get("valid_AphiaID") or aphia_id
+        return jsonify({"taxonomy": _taxonomy_from_worms_record(record, _worms_lineage(valid_id))})
+    except Exception as exc:
+        return jsonify({"error": f"WoRMS is temporarily unavailable: {type(exc).__name__}"}), 503
+
+
+@app.route("/api/classifications", methods=["POST"])
+def api_classifications():
+    body = request.get_json(silent=True) or {}
+    cid = body.get("cluster_id")
+    action = body.get("action")
+    # The open mission by default; the Training page edits labels in any mission.
+    dep = body.get("deployment") or _current_deployment_id
+    mission = body.get("mission") or _review_mission_id
+    is_open = _is_open_mission(dep, mission)
+    if is_open:
+        state = load_state()
+    else:
+        paths = _mission_paths(dep, mission)
+        if paths is None or not paths[1].exists():
+            return jsonify({"error": "mission not found"}), 404
+        state = json.loads(paths[1].read_text())
+    cluster = state.get("clusters", {}).get(cid)
+    if not cluster:
+        return jsonify({"error": "Cluster not found"}), 404
+    if action not in ("confirm", "correct", "uncertain"):
+        return jsonify({"error": "Unknown classification action"}), 400
+
+    # A correction can be limited to selected tracks. Split those tracks into a new
+    # cluster so distinct organisms are never merged merely because labels match.
+    selected = [k for k in body.get("track_keys", []) if k in cluster.get("track_keys", [])]
+    if body.get("scope") == "selected_tracks" and selected and len(selected) < len(cluster.get("track_keys", [])):
+        emb = load_embeddings() if is_open else json.loads(_mission_paths(dep, mission)[0].read_text())
+        new_num = next_cluster_num(state)
+        new_cid = f"cluster_{new_num}"
+        cluster["track_keys"] = [k for k in cluster["track_keys"] if k not in selected]
+        cluster["centroid"] = compute_centroid(cluster["track_keys"], emb)
+        cluster["representative"] = find_representative(cluster["track_keys"], cluster["centroid"], emb)
+        state["clusters"][new_cid] = {
+            "id": new_cid, "name": f"Cluster {new_num}", "color": next_color(state),
+            "track_keys": selected, "centroid": compute_centroid(selected, emb),
+        }
+        new_cluster = state["clusters"][new_cid]
+        if cluster.get("suggestion"):
+            new_cluster["suggestion"] = dict(cluster["suggestion"])
+        new_cluster["representative"] = find_representative(selected, new_cluster["centroid"], emb)
+        for key in selected:
+            state["track_assignments"][key] = new_cid
+        split_from, cid, cluster = cid, new_cid, new_cluster
+    else:
+        split_from = None
+
+    before = _classification_snapshot(cluster)
+    note = None
+    suggestion = cluster.get("suggestion") or {}
+    if not cluster.get("original_prediction") and suggestion:
+        cluster["original_prediction"] = {
+            "label": suggestion.get("label"), "level": suggestion.get("level"),
+            "confidence": suggestion.get("prob"), "family": suggestion.get("family"),
+        }
+    change = None
+    if action == "uncertain":
+        cluster["verification_status"] = "uncertain"
+        cluster["label_source"] = "human_review"
+        cluster["training_eligible"] = False
+        cluster["train_excluded"] = True
+    else:
+        taxonomy = _clean_taxonomy(body.get("taxonomy") or {})
+        if action == "confirm" and not taxonomy.get("scientificName"):
+            predicted = suggestion.get("label") or cluster.get("name")
+            taxonomy = _clean_taxonomy({
+                "scientificName": predicted,
+                "taxonRank": suggestion.get("level") or "Unranked",
+                "family": suggestion.get("family"),
+            })
+        if not taxonomy.get("scientificName"):
+            return jsonify({"error": "Select or enter a taxon before saving"}), 400
+        tentative = bool(body.get("tentative"))
+        if action == "confirm" and not taxonomy.get("aphiaId"):
+            # Confirming the model's suggestion: look the name up in WoRMS so it can be verified and teach the model
+            try:
+                found = _worms_exact(taxonomy["scientificName"])
+            except Exception as e:  # noqa: BLE001  (network / WoRMS errors)
+                found, note = None, (f"Saved, but WoRMS couldn't be reached ({type(e).__name__}), so it isn't "
+                                     f"used for training yet. Use Reject to pick the taxon when you're online.")
+            if found and found.get("aphiaId"):
+                taxonomy = found
+            elif note is None:
+                note = (f"Saved, but \"{taxonomy['scientificName']}\" isn't in WoRMS, so it isn't used for "
+                        f"training. Use Reject to pick the taxon from the WoRMS search.")
+        _set_cluster_name(cluster, dep, mission, cid, taxonomy["scientificName"],
+                          "accept" if action == "confirm" else "rename", log=False)
+        cluster["taxonomy"] = taxonomy
+        verified = bool(taxonomy.get("aphiaId")) and not tentative
+        cluster["verification_status"] = "verified" if verified else "awaiting_verification"
+        cluster["label_source"] = "human_confirmed" if action == "confirm" else "human_corrected"
+        cluster["training_eligible"] = verified
+        cluster["research_notes"] = (body.get("notes") or "").strip() or None
+        cluster["tentative_id"] = tentative
+        if not verified:
+            cluster["train_excluded"] = True
+            if tentative and note is None:
+                note = "Saved as tentative, so it isn't used for training."
+        else:
+            cluster.pop("train_excluded", None)
+    after = _classification_snapshot(cluster)
+    if after != before:
+        change = feedback.append_history(
+            _retrain_config()["feedback_dir"], action="classify", kind=action, deployment=dep, mission=mission,
+            cluster_id=cid, **{"from": before.get("name"), "to": after.get("name")}, before=before, after=after,
+            split_from=split_from, trains=not after.get("train_excluded"), note=note)
+    if is_open:
+        save_state(state)
+        record_training_labels(state, load_embeddings())
+    else:
+        _save_mission_and_sync(state, dep, mission)
+    return jsonify({"ok": True, "state": state, "cluster_id": cid, "open_mission_changed": is_open,
+                    "species": _species_records(), "_label_change": _label_change_info(change), "note": note})
+
+
+# Everything a classification can change, so undo can put all of it back
+_CLASSIFICATION_FIELDS = ("name", "name_via", "name_at", "train_excluded", "taxonomy", "verification_status",
+                          "label_source", "training_eligible", "research_notes", "tentative_id")
+
+
+def _classification_snapshot(cluster):
+    return {k: cluster.get(k) for k in _CLASSIFICATION_FIELDS}
+
+
+
+
+
+def _find_cluster(body):
+    """(state, cluster, error response) for a {deployment, mission, cluster_id} request."""
+    paths = _mission_paths(body.get("deployment"), body.get("mission"))
+    if paths is None or not paths[1].exists():
+        return None, None, (jsonify({"error": "mission not found"}), 404)
+    state = json.loads(paths[1].read_text())
+    cluster = state["clusters"].get(body.get("cluster_id"))
+    if cluster is None:
+        return state, None, (jsonify({"error": "cluster not found (it may have been merged or emptied)"}), 404)
+    return state, cluster, None
+
+
+@app.route("/api/labels/rename", methods=["POST"])
+def api_labels_rename():
+    body = request.get_json() or {}
+    name = (body.get("name") or "").strip()
+    if not name:
+        return jsonify({"error": "name required"}), 400
+    state, cluster, err = _find_cluster(body)
+    if err:
+        return err
+    change = _set_cluster_name(cluster, body["deployment"], body["mission"], body["cluster_id"], name, "rename")
+    _save_mission_and_sync(state, body["deployment"], body["mission"])
+    return jsonify({"ok": True, "_label_change": _label_change_info(change),
+                    "open_mission_changed": _is_open_mission(body["deployment"], body["mission"])})
+
+
+@app.route("/api/labels/exclude", methods=["POST"])
+def api_labels_exclude():
+    """Stop (excluded: true) or resume (false) training on a cluster's name; the name stays."""
+    body = request.get_json() or {}
+    state, cluster, err = _find_cluster(body)
+    if err:
+        return err
+    excluded = bool(body.get("excluded", True))
+    change = None
+    if bool(cluster.get("train_excluded")) != excluded:
+        if excluded:
+            cluster["train_excluded"] = True
+        else:
+            cluster.pop("train_excluded", None)
+        change = feedback.append_history(
+            _retrain_config()["feedback_dir"], action="exclude" if excluded else "include",
+            deployment=body["deployment"], mission=body["mission"], cluster_id=body["cluster_id"],
+            name=cluster.get("name"))
+    _save_mission_and_sync(state, body["deployment"], body["mission"])
+    return jsonify({"ok": True, "_label_change": _label_change_info(change),
+                    "open_mission_changed": _is_open_mission(body["deployment"], body["mission"])})
+
+
+@app.route("/api/labels/history")
+def api_labels_history():
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    undone = {e.get("undoes") for e in events if e.get("action") == "undo"}
+    out = []
+    for e in events[::-1]:
+        out.append({**e, "text": feedback.describe(e), "undone": e["id"] in undone,
+                    "undoable": e.get("action") in _UNDOABLE and e["id"] not in undone})
+    return jsonify(out)
+
+
+_UNDOABLE = ("confirm", "rename", "unconfirm", "exclude", "include", "classify")
+
+
+def _undo_entry(entry, events):
+    """Reverse one label change if its cluster hasn't changed since. Returns (ok, message)."""
+    if entry is None or entry.get("action") not in _UNDOABLE:
+        return False, "nothing to undo"
+    if any(e.get("undoes") == entry["id"] for e in events):
+        return False, "already undone"
+    paths = _mission_paths(entry.get("deployment"), entry.get("mission"))
+    if paths is None or not paths[1].exists():
+        return False, "its mission no longer exists"
+    state = json.loads(paths[1].read_text())
+    cluster = state["clusters"].get(entry.get("cluster_id"))
+    if cluster is None:
+        return False, "its cluster no longer exists (merged or emptied)"
+    action = entry["action"]
+    if action == "classify":
+        if _classification_snapshot(cluster) != entry["after"]:
+            return False, f"\"{cluster.get('name')}\" was changed again since; edit it instead"
+        for k, v in entry["before"].items():   # tracks split off by the change stay split
+            if v is None:
+                cluster.pop(k, None)
+            else:
+                cluster[k] = v
+    elif action in ("exclude", "include"):
+        if bool(cluster.get("train_excluded")) != (action == "exclude"):
+            return False, "this label was changed again since; edit it instead"
+        if action == "exclude":
+            cluster.pop("train_excluded", None)
+        else:
+            cluster["train_excluded"] = True
+    else:
+        if (cluster.get("name") or "").strip() != (entry.get("to") or "").strip():
+            return False, f"cluster was renamed again since (now \"{cluster.get('name')}\"); edit it instead"
+        cluster["name"] = entry.get("from")
+        cluster["name_via"] = entry.get("from_via") or "rename"
+        if entry.get("from_excluded"):
+            cluster["train_excluded"] = True
+        else:
+            cluster.pop("train_excluded", None)
+    feedback.append_history(_retrain_config()["feedback_dir"], action="undo", undoes=entry["id"],
+                            summary=feedback.describe(entry), deployment=entry["deployment"],
+                            mission=entry["mission"], cluster_id=entry["cluster_id"])
+    _save_mission_and_sync(state, entry["deployment"], entry["mission"])
+    return True, None
+
+
+@app.route("/api/labels/undo", methods=["POST"])
+def api_labels_undo():
+    """Reverse one label change, if the cluster hasn't changed since."""
+    hid = (request.get_json() or {}).get("history_id")
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    entry = next((e for e in events if e.get("id") == hid), None)
+    ok, message = _undo_entry(entry, events)
+    if not ok:
+        return jsonify({"error": message}), 404 if entry is None else 409
+    return jsonify({"ok": True, "open_mission_changed": _is_open_mission(entry["deployment"], entry["mission"])})
+
+
+def _timeline_groups(events):
+    """History grouped by the model version each change went into: (pending, [groups oldest first]).
+    A group is {"event": the version event, "items": label events since the previous version}."""
+    undone = {e.get("undoes") for e in events if e.get("action") == "undo"}
+    groups, current = [], []
+    for e in events:
+        if e.get("action") == "version":
+            groups.append({"event": e, "items": current})
+            current = []
+            continue
+        current.append({**e, "text": feedback.describe(e), "undone": e["id"] in undone,
+                        "undoable": e.get("action") in _UNDOABLE and e["id"] not in undone})
+    return current, groups
+
+
+@app.route("/api/training/timeline")
+def api_training_timeline():
+    """Every label change, grouped under the model version that learned it (newest first),
+    with the changes waiting for the next version on top."""
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    pending, groups = _timeline_groups(events)
+    store = _retrainer.store()
+    meta = {v["version"]: v for v in store.versions()}
+    out = []
+    for g in groups[::-1]:
+        v = g["event"].get("to")
+        m = meta.get(v, {})
+        out.append({"id": g["event"]["id"], "version": v, "at": g["event"].get("at"),
+                    "summary": g["event"].get("summary"), "n_labels": m.get("n_labels", 0),
+                    "new_classes": m.get("new_classes", []), "items": g["items"][::-1],
+                    "revertable": any(i["undoable"] for i in g["items"])})
+    status = _retrainer.status()
+    return jsonify({"current": store.current(), "state": status.get("state"), "message": status.get("message"),
+                    "pending": pending[::-1], "versions": out,
+                    "original": {"version": 1, "summary": "Original model: expert labeled crops only"}})
+
+
+@app.route("/api/training/revert", methods=["POST"])
+def api_training_revert():
+    """Undo every change that went into one model version (newest first), skipping any
+    whose cluster changed since. A new version is trained without them."""
+    vid = (request.get_json() or {}).get("version_event_id")
+    events = feedback.read_history(_retrain_config()["feedback_dir"])
+    _, groups = _timeline_groups(events)
+    group = next((g for g in groups if g["event"]["id"] == vid), None)
+    if group is None:
+        return jsonify({"error": "version not found"}), 404
+    reverted, skipped, open_changed = [], [], False
+    for item in group["items"][::-1]:
+        if not item["undoable"]:
+            continue
+        ok, message = _undo_entry(item, feedback.read_history(_retrain_config()["feedback_dir"]))
+        (reverted if ok else skipped).append({"text": item["text"], **({} if ok else {"reason": message})})
+        open_changed |= ok and _is_open_mission(item.get("deployment"), item.get("mission"))
+    return jsonify({"ok": True, "reverted": reverted, "skipped": skipped, "open_mission_changed": open_changed})
+
+
 @app.route("/api/reset", methods=["POST"])
 def api_reset():
     _, state_path = _review_paths()
     if state_path.exists():
         state_path.unlink()
+    # The mission's names are gone, so they stop being training data
+    path = _feedback_path()
+    if path is not None and path.exists():
+        path.unlink()
+        feedback.append_history(_retrain_config()["feedback_dir"], action="mission_reset",
+                                deployment=_current_deployment_id, mission=_review_mission_id)
+        _retrainer.schedule()
     return jsonify(load_state())
 
 
@@ -1314,6 +2312,17 @@ def _csv_response(header, rows, filename):
     )
 
 
+SUGGESTION_COLUMNS = ["suggested_label", "suggested_level", "suggested_prob", "suggested_family"]
+
+
+def suggestion_columns(cluster):
+    """The cluster's suggested name as export columns (blank when there's none)."""
+    s = (cluster or {}).get("suggestion")
+    if not s:
+        return ["", "", "", ""]
+    return [s["label"], s["level"] or "", "" if s["prob"] is None else s["prob"], s.get("family_name") or ""]
+
+
 @app.route("/api/export/tracks.csv")
 def api_export_tracks_csv():
     state = load_state()
@@ -1355,12 +2364,14 @@ def api_export_tracks_csv():
             _review_mission_id, video, tid, status, cid, cname,
             n_det, first, last, duration, top_class, max_conf, mean_conf,
             state.get("videos", {}).get(video, {}).get("status", ""),
+            *suggestion_columns(None if status == "trash" else state["clusters"].get(cid)),
         ])
 
     return _csv_response(
         ["mission_id", "video", "track_id", "status", "cluster_id", "cluster_name",
          "n_detections", "first_frame", "last_frame", "duration_frames",
-         "top_class", "max_confidence", "mean_confidence", "video_status"],
+         "top_class", "max_confidence", "mean_confidence", "video_status",
+         *SUGGESTION_COLUMNS],
         rows,
         f"{_review_mission_id}_tracks_{datetime.now().strftime('%Y%m%d')}.csv",
     )
@@ -1409,7 +2420,8 @@ def api_export_summary_csv():
         entry = per[(video, cid)]
         cname = clusters.get(cid, {}).get("name", cid)
         rows.append([_review_mission_id, video, cid, cname,
-                     entry["n_tracks"], entry["n_detections"], entry["max_n"]])
+                     entry["n_tracks"], entry["n_detections"], entry["max_n"],
+                     *suggestion_columns(clusters.get(cid))])
         t = totals[cid]
         t["n_tracks"]     += entry["n_tracks"]
         t["n_detections"] += entry["n_detections"]
@@ -1417,17 +2429,18 @@ def api_export_summary_csv():
 
     # One row per clip with no tracks, so it isn't missing from the survey
     for video in zero_track_videos(state, load_embeddings()):
-        rows.append([_review_mission_id, video, "none", "", 0, 0, 0])
+        rows.append([_review_mission_id, video, "none", "", 0, 0, 0, *suggestion_columns(None)])
     rows.sort(key=lambda r: r[1])   # stable: keeps the cluster order within a video
 
     for cid in sorted(totals, key=lambda c: (c == "noise", c)):
         t = totals[cid]
         rows.append([_review_mission_id, "ALL", cid, clusters.get(cid, {}).get("name", cid),
-                     t["n_tracks"], t["n_detections"], t["max_n"]])
+                     t["n_tracks"], t["n_detections"], t["max_n"],
+                     *suggestion_columns(clusters.get(cid))])
 
     return _csv_response(
         ["mission_id", "video", "cluster_id", "cluster_name",
-         "n_tracks", "n_detections", "max_n"],
+         "n_tracks", "n_detections", "max_n", *SUGGESTION_COLUMNS],
         rows,
         f"{_review_mission_id}_summary_{datetime.now().strftime('%Y%m%d')}.csv",
     )
@@ -1477,7 +2490,7 @@ def api_select_deployment():
 
 @app.route("/api/select-review-mission", methods=["POST"])
 def api_select_review_mission():
-    global _review_mission_id
+    global _review_mission_id, DETECTIONS_CACHE
     body = request.get_json()
     mission_id = body.get("mission_id")
     if not mission_id:
@@ -1488,6 +2501,10 @@ def api_select_review_mission():
     if not emb_path.exists():
         return jsonify({"error": f"No embeddings found for mission {mission_id}"}), 404
     _review_mission_id = mission_id
+    # A pipeline run can finish while this deployment is already selected. Reload
+    # its detection CSVs when entering the processed mission so Review immediately
+    # sees new boxes, track IDs and timestamps without restarting the app.
+    DETECTIONS_CACHE = _load_deployment_detections(_current_deployment_id)
     return jsonify({"ok": True, "mission_id": mission_id})
 
 
@@ -1511,7 +2528,40 @@ def api_review_missions():
 
 @app.route("/api/crop/<video>/<track_id>")
 def api_crop(video, track_id):
-    path = best_crop_path(video, track_id)
+    variant = request.args.get("variant")
+
+    def choose(matches):
+        if not matches:
+            return None
+        if variant:
+            exact = [p for p in matches if f"_{variant}.jpg" in p.name]
+            if exact:
+                return exact[0]
+        mids = [p for p in matches if "_mid.jpg" in p.name]
+        return mids[0] if mids else matches[0]
+
+    dep, mission = request.args.get("deployment"), request.args.get("mission")
+    if dep or mission:   # a crop from any mission (the Labels tab)
+        paths = _mission_paths(dep, mission)
+        if paths is None:
+            return "Not found", 404
+        mdir = paths[1].parent
+        video_dir = mdir / f"{mission}_crops" / video
+        if not video_dir.exists() or not _is_inside(video_dir, mdir):
+            return "Not found", 404
+        try:
+            prefix = f"id{int(track_id):04d}"
+        except ValueError:
+            prefix = track_id
+        matches = sorted(video_dir.glob(f"{prefix}_*.jpg"))
+        path = choose(matches)
+        return send_file(path, mimetype="image/jpeg") if path else ("Not found", 404)
+    video_dir = _crops_dir_for_video(video) / video
+    try:
+        prefix = f"id{int(track_id):04d}"
+    except ValueError:
+        prefix = track_id
+    path = choose(sorted(video_dir.glob(f"{prefix}_*.jpg"))) if video_dir.exists() else None
     if not path:
         return "Not found", 404
     return send_file(path, mimetype="image/jpeg")
@@ -1938,5 +2988,6 @@ def _cleanup_stale_temp_files(min_age_s=_STALE_TEMP_AGE_S):
 
 if __name__ == "__main__":
     _cleanup_stale_temp_files()
+    threading.Thread(target=_catch_up_labels, daemon=True, name="label-catch-up").start()
     debug = os.environ.get("FLASK_DEBUG") == "1"
     app.run(debug=debug, use_reloader=False, port=int(os.environ.get("PORT", "5000")), host='0.0.0.0')
