@@ -276,6 +276,7 @@ In the **Cluster Review** tab, once a mission is initialized, two buttons in the
 | `top_class` | Most common raw detector label for this track (e.g. "fish") |
 | `max_confidence`, `mean_confidence` | Detector confidence for this track |
 | `video_status` | Review status of the video (`pending` / `processed` / `approved`) |
+| `suggested_label`, `suggested_level`, `suggested_prob`, `suggested_family` | The model's suggested name for the track's cluster and that name's family (see [Name suggestions](#name-suggestions)); blank if there's no classifier or the track is trashed |
 
 **Export summary** — one row per video × cluster, plus mission-wide totals as `video=ALL`:
 
@@ -285,6 +286,67 @@ In the **Cluster Review** tab, once a mission is initialized, two buttons in the
 | `n_tracks` | Number of tracks in this cluster for this video (or mission-wide, for `ALL` rows) |
 | `n_detections` | Total detections across those tracks |
 | `max_n` | **MaxN** — the peak number of individuals from this cluster seen simultaneously in a single frame. This is the standard abundance metric used in baited/remote underwater video (BRUV) surveys. |
+| `suggested_label`, `suggested_level`, `suggested_prob`, `suggested_family` | The cluster's suggested name, as above |
+
+## Name suggestions
+
+After clustering, each cluster can show a **suggested genus or family**: on its card ("*Heterocarpus* 91% / Pandalidae [Accept]"), next to its row in the crop strip, and with the top 3 when you open the cluster. Hover over it for the top 3 anywhere.
+
+Two logistic regressions (one for genus, one for family), trained on the team's labeled crops, make the suggestion from the cluster's BioCLIP embeddings: each track is classified and the probabilities are averaged. The first of these that reaches the cutoff (default 0.75) is shown, otherwise "No confident match":
+
+1. the top **genus**, with its family taken from the taxonomy (so a genus and its family never contradict each other);
+2. the top **family when the genus probabilities are added up per family** (*Plesionika* 0.4 + *Heterocarpus* 0.3 → Pandalidae 0.7);
+3. the top family from the **family model**, which covers families that were never labeled to genus. It goes first instead when it's sure about such a family and surer than the genus model, because the genus model can only answer with genera it knows.
+
+**It never changes a cluster on its own.** Clusters and names stay as they are until a reviewer clicks **Accept**, which renames the cluster. Suggestions update whenever tracks are moved, split off, trashed or restored.
+
+**Setting it up:** the app looks for `checkpoints/cluster_classifier.json`, which is in the repo (0.8 MB, trained on the four LABELED_CROPS missions). With Docker, copy it into `model_cache/checkpoints/`, since that folder is mounted over `checkpoints/` in the container. Without it the app works as before, just without suggestions. To retrain it:
+
+1. Embed the labeled crops with the fine-tuned BioCLIP (the `labeled_crops_eval` Colab notebook, cells 0–4), which writes `image_labels.csv` and `images_embeddings.json`.
+2. Run
+   ```bash
+   python train_cluster_classifier.py \
+       --labels checkpoints/labeled_crops/image_labels.csv --embeddings checkpoints/labeled_crops/images_embeddings.json \
+       --aug-labels checkpoints/labeled_crops/augmented_labels.csv --aug-embeddings checkpoints/labeled_crops/augmented_embeddings.json \
+       --min-prob 0.75 --checkpoint checkpoints/best.pt
+   ```
+   This is how the committed `cluster_classifier.json` was made.
+   It prints leave-one-mission-out accuracy and how accuracy changes with the cutoff, then saves the file.
+
+   Every crop counts the same in training (no class weighting), which makes suggestions for common animals, most of what reviewers see, more accurate at a small cost on rare ones. `--class-weight balanced` weights rare classes up instead.
+   **Augmented crops:** `checkpoints/labeled_crops/augmented_*` hold 2 augmented copies of every labeled crop (random rotation ±15°, shift/zoom, horizontal flip, brightness/contrast/saturation, blur, noise), made and embedded by `augment_crops_colab.ipynb` on Colab (`MODE="all"`). They add ~1–2 points of accuracy for common and rare classes alike (genus 0.565 → 0.585 on all test crops). Augmenting only the rare classes made things worse (common classes −3 points), because it tilts training toward them. The app's background retraining uses the augmented files whenever they're in `checkpoints/labeled_crops/`. Augmented crops are training data only: they never count toward the 5-crop minimum or as test crops.
+
+   To see where the model does well or badly (rare vs common classes, per class, at the cutoff), and whether augmentation helps, run `python eval_classifier.py` (add `--aug-labels`/`--aug-embeddings` to compare with and without, `--per-class` for every class).
+3. Optional: put the file on Google Drive and set `CLUSTER_CLASSIFIER_DRIVE_ID` in `.env` so the app downloads it. `CLUSTER_CLASSIFIER_PATH` points it somewhere else.
+
+To change the cutoff for a mission: `POST /api/suggestions/refresh` with `{"min_prob": 0.75}` (this also adds suggestions to a mission clustered before the classifier existed).
+
+**Caveats:** it only knows the ~37 families/genera with 5+ labeled crops, so rare animals get "unknown" or a wrong guess. The training crops were hand-placed boxes, not YOLO crops, so expect it to do somewhat worse here than in the notebook (about 0.72 family / 0.65 genus accuracy on a mission it never saw, 84–87% top-3; at the 0.75 cutoff a suggestion is shown for ~68–73% of animals and is right 77% (family) / 72% (genus) of the time, counting animals it has no class for as wrong). Accuracy is ~80–90% for animals with 50+ labeled crops and ~40–50% for rarer ones. Retrain whenever `best.pt` changes; the app logs a warning if the checkpoint no longer matches.
+
+### Learning from reviewers' names
+
+Every name a reviewer gives a cluster, by clicking **Accept** or typing it, teaches the model, which retrains itself in the background:
+
+1. **The name is checked.** A genus or family the model already knows is used as is. Anything else is looked up in [WoRMS](https://www.marinespecies.org): a genus or species gives its genus and family, and a family gives just the family. Common names ("Shrimp", "Crabs"), "Shadows", and ranks above family ("Decapoda") stay as the cluster's name but aren't used for training. Use scientific names to teach the model. The cluster window says whether its name is being used.
+2. **Up to 20 of the cluster's tracks become examples**, chosen to cover all its looks: tracks far from all the others (likely mis-assigned) are dropped, the rest are split into 20 groups of similar tracks, and the most typical track of each group is kept. The examples are saved in `checkpoints/feedback/<deployment>__<mission>.json`.
+3. **A new model version is trained** about 5 s after the last change, on the original labeled crops plus every mission's current examples, starting from the current version's weights (a few seconds on a laptop). It's saved as the next version (`checkpoints/models/v0002.json`, `v0003.json`, …) and used from then on; v1 is the original `cluster_classifier.json`, which is never changed. A new genus or family becomes a class once it has 5+ examples. The header shows "Model v13 · retraining…" and then "Model v14 · learned from N labels", and every cluster's suggestion refreshes.
+4. **Labels follow the cluster.** Moving tracks out, trashing them, renaming the cluster or restarting the mission updates its examples before the next version.
+
+**What teaches the model.** In Review, **Confirm** looks the suggested name up in WoRMS; if WoRMS knows it, the label is verified and teaches the model. **Reject** lets you pick the right taxon from the WoRMS search. Names WoRMS doesn't know ("Shrimp"), tentative IDs and **Mark uncertain** are saved but don't teach the model, and the message after saving says so.
+
+**Fixing mistakes.** After every Confirm, correction or Mark uncertain, the message in the corner has **Undo** for 10 s (undoing within 5 s means no new version is trained). The **Training** page (top bar, or "View training history" on the Homepage model card, or "Manage these labels in Training" in a Species record) shows everything in one place:
+- **Timeline**: every label change, grouped under the model version that learned it, newest first. "Next version" on top holds changes the model hasn't been trained on yet. Every change has **Undo** (refused if the cluster was changed again since), and **Revert vN** undoes all the changes in a version at once.
+- **All labels**: one row per labeled cluster in every mission, with its taxon, tracks, status (*In model*, *Next version*, *Awaiting verification*, *Uncertain*, *Not in WoRMS*, *Removed from training*) and the crops the model learns from (▸). **Edit** opens the WoRMS search, **Remove from training** keeps the name but stops teaching it, **Go to cluster** opens it in Review.
+
+Every version is trained on *all* current labels, so undoing or removing a label gives a model as if the mistake had never been made. Undo puts back everything the change did (name, taxonomy, verification); tracks split off by a correction stay in their own cluster. Only the last 20 version files are kept on disk. When the app starts, names given before this feature existed (or edited by hand) are picked up too.
+
+Endpoints: `GET /api/labels`, `POST /api/labels/rename`, `POST /api/labels/exclude`, `GET /api/labels/history`, `POST /api/labels/undo`, `GET /api/training/timeline`, `POST /api/training/revert`, `GET /api/classifier/versions`, `GET /api/classifier/status`, `POST /api/classifier/retrain` (retrain now), `POST /api/classifier/reset` (use v1).
+
+**Setting it up:** retraining needs the original training data next to the model: copy `image_labels.csv` and `images_embeddings.json` into `checkpoints/labeled_crops/` (or set `CLASSIFIER_BASE_LABELS` / `CLASSIFIER_BASE_EMBEDDINGS`). Without them names are still recorded, and the header says the model can't retrain yet. Looking up a new name needs internet the first time; names that couldn't be looked up are retried on the next retrain.
+
+To include reviewers' names in an offline training run (and get leave-one-mission-out accuracy that includes the reviewed missions), add `--feedback-dir checkpoints/feedback` to `train_cluster_classifier.py`.
+
+**Caveats:** accepting a wrong suggestion teaches the model the mistake. Rename the cluster to fix it. Once the model has learned from a mission, the accuracy numbers above no longer describe it; rerun the training script with `--feedback-dir` to measure it again.
 
 ## Troubleshooting
 
