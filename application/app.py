@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 
 from video_sources import (
     DropboxSource, Video, check_stem_collisions, completed_videos, connect_dropbox,
-    load_manifest, local_video_root, make_source, source_config, video_stem,
+    SOURCE_TYPES, load_manifest, local_video_root, make_source, source_config, video_stem,
 )
 from classifier import load_classifier, suggest_for_tracks
 import feedback
@@ -2472,6 +2472,7 @@ def api_video_sources():
         "local_video_root":   str(root) if root else None,
         "dropbox_configured": all(os.environ.get(k) for k in
                                   ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN")),
+        "tator_configured":   bool(os.environ.get("TATOR_TOKEN")),
     })
 
 
@@ -2848,16 +2849,21 @@ def api_pipeline_start():
             "type": config.get("source_type") or "dropbox",
             "root": (config.get("source_root") or config.get("dropbox_root") or "").strip(),
         }
-        if source_cfg["type"] not in ("dropbox", "local"):
+        if source_cfg["type"] not in SOURCE_TYPES:
             return jsonify({"error": f"Unknown source type {source_cfg['type']!r}"}), 400
         if not source_cfg["root"]:
-            label = "folder" if source_cfg["type"] == "local" else "Dropbox root"
+            label = {"local": "folder", "tator": "Tator project ID"}.get(source_cfg["type"], "Dropbox root")
             return jsonify({"error": f"New deployment {deployment_id!r} needs a {label}"}), 400
     else:
         source_cfg = source_config(_load_deployment(deployment_id) or {})
 
     # Local folders are checked up front so the form can show the problem;
-    # Dropbox paths are only checked when the run lists them.
+    # Dropbox paths and Tator sections are only checked when the run lists them.
+    if source_cfg["type"] == "tator":
+        try:
+            make_source(source_cfg)            # project ID must be a number
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
     if source_cfg["type"] == "local":
         try:
             source, folder = _pipeline_source(source_cfg, config)
