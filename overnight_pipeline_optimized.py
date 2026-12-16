@@ -62,7 +62,7 @@ MISSION_ID   = "PLW_dscm_03"          # ← only line to change between missions
 DEPLOYMENT_ROOT = os.environ.get("DROPBOX_DEPLOYMENT_ROOT", "/DOEX0096_Palau")
 MISSION_PATH = f"{DEPLOYMENT_ROOT}/{MISSION_ID}/Video"   # ← and this one
 
-# Video source (video_sources.LocalSource / DropboxSource / TatorSource). The app sets this;
+# Video source (video_sources.LocalSource / DropboxSource). The app sets this;
 # None means Dropbox at DEPLOYMENT_ROOT, with MISSION_PATH as the Dropbox folder.
 SOURCE = None
 
@@ -925,7 +925,7 @@ def main(reporter=None, options: SpeedOptions = None):
                     manifest[video_name] = {**manifest_entry(source, entry), "status": "in_progress"}
                     write_manifest(paths.manifest, manifest)
 
-                    if source.type in ("dropbox", "tator"):
+                    if source.type == "dropbox":
                         print(f"Downloading: {entry.name}")
                         if reporter:
                             reporter.stage("downloading")
@@ -934,7 +934,7 @@ def main(reporter=None, options: SpeedOptions = None):
 
                     t0 = time.perf_counter()
                     with source.local_copy(entry) as local_path:
-                        stages["open"] = time.perf_counter() - t0   # the download, for Dropbox / Tator
+                        stages["open"] = time.perf_counter() - t0   # the download, for Dropbox
                         if reporter:
                             reporter.stage("detecting")
                         track_crops = process_video(
