@@ -1,9 +1,10 @@
 """
-Where mission videos come from: a Dropbox folder or a local/external drive.
+Where mission videos come from: a Dropbox folder, a local/external drive, or a Tator project.
 
 A deployment's source is configured in its deployment.json:
     {"source": {"type": "local",   "root": "Palau_2026"}}
     {"source": {"type": "dropbox", "root": "/DOEX0096_Palau"}}
+    {"source": {"type": "tator",   "root": "123"}}           (Tator project ID)
 Older files with only "dropbox_root" are treated as Dropbox.
 
 Both sources speak in folders/paths *relative to the source root* (a Dropbox
@@ -11,6 +12,9 @@ folder may also be given as an absolute "/..." path, as before), and hand back
 a local file to read via `local_copy()`:
   - LocalSource yields the file itself (never copied)
   - DropboxSource downloads it to a tempfile and deletes it afterwards
+  - TatorSource downloads it from Tator the same way; a mission "folder" is a
+    Tator section (folder) name, and each video's path is "media/<Tator media ID>"
+    so results can be sent back to the right Tator video
 
 Local roots: if LOCAL_VIDEO_ROOT is set (Docker: /data/videos), roots are
 relative to it and may not escape it. If unset, roots must be absolute paths.
@@ -77,14 +81,19 @@ def check_stem_collisions(videos):
 def source_config(deployment: dict) -> dict:
     """The deployment's {"type", "root"}; legacy files with only dropbox_root → Dropbox."""
     src = deployment.get("source")
-    if src and src.get("type") in ("local", "dropbox"):
+    if src and src.get("type") in SOURCE_TYPES:
         return {"type": src["type"], "root": src.get("root", "")}
     return {"type": "dropbox", "root": deployment.get("dropbox_root", "")}
+
+
+SOURCE_TYPES = ("local", "dropbox", "tator")
 
 
 def make_source(config: dict):
     if config.get("type") == "local":
         return LocalSource(config.get("root", ""))
+    if config.get("type") == "tator":
+        return TatorSource(config.get("root", ""))
     return DropboxSource(config.get("root", ""))
 
 
@@ -234,9 +243,125 @@ class DropboxSource:
             shutil.rmtree(tmpdir, ignore_errors=True)
 
 
+# ── Tator ─────────────────────────────────────────────────────────────────────
+
+_TATOR_ENV = ("TATOR_TOKEN",)
+DEFAULT_TATOR_HOST = "https://cloud.tator.io"
+
+
+def connect_tator():
+    """Tator API client from TATOR_HOST (optional) and TATOR_TOKEN in .env."""
+    missing = [k for k in _TATOR_ENV if not os.environ.get(k)]
+    if missing:
+        raise RuntimeError(
+            "Tator API token missing (TATOR_TOKEN). Create one in Tator under your "
+            "account settings and add it to .env."
+        )
+    import tator
+    host = os.environ.get("TATOR_HOST", "").strip() or DEFAULT_TATOR_HOST
+    api = tator.get_api(host, os.environ["TATOR_TOKEN"])
+    try:
+        user = api.whoami()
+        print(f"Tator connection OK ({host}, as {user.username})")
+    except Exception as e:
+        raise RuntimeError(f"Tator connection failed ({host}): {e}")
+    return api
+
+
+class TatorSource:
+    """Videos from a Tator project. `root` is the project ID; a mission "folder" is
+    the name (or numeric ID) of a section in that project, or "" for every video."""
+    type = "tator"
+    PAGE = 500
+
+    def __init__(self, root: str, api=None):
+        root = str(root or "").strip()
+        if not root.isdigit():
+            raise ValueError(f"Tator source needs a numeric project ID, not {root!r}")
+        self.project = int(root)
+        self._api = api
+
+    @property
+    def api(self):
+        if self._api is None:
+            self._api = connect_tator()
+        return self._api
+
+    def default_mission_folder(self, mission_id: str) -> str:
+        return ""                              # no section given: every video in the project
+
+    def describe(self, folder: str) -> str:
+        return f"Tator project {self.project}" + (f", section {folder!r}" if folder else "")
+
+    def _section_id(self, folder: str):
+        folder = (folder or "").strip()
+        if not folder:
+            return None
+        if folder.isdigit():
+            return int(folder)
+        matches = [s for s in self.api.get_section_list(self.project) if s.name == folder]
+        if not matches:
+            names = sorted(s.name for s in self.api.get_section_list(self.project))
+            raise FileNotFoundError(
+                f"No section named {folder!r} in Tator project {self.project}. "
+                f"Sections: {', '.join(names) or 'none'}")
+        return matches[0].id
+
+    def check_folder(self, folder: str):
+        self._section_id(folder)
+
+    def _media(self, folder: str):
+        kwargs = {}
+        section = self._section_id(folder)
+        if section is not None:
+            kwargs["section"] = section
+        after = None
+        while True:
+            page = self.api.get_media_list(self.project, **kwargs, **({"after": after} if after else {}),
+                                           start=0, stop=self.PAGE)
+            yield from page
+            if len(page) < self.PAGE:
+                return
+            after = page[-1].id
+
+    @staticmethod
+    def _is_video(media) -> bool:
+        files = getattr(media, "media_files", None)
+        return bool(getattr(media, "num_frames", None)) or bool(
+            files and (getattr(files, "archival", None) or getattr(files, "streaming", None)))
+
+    def list_videos(self, folder: str) -> list[Video]:
+        videos = []
+        for m in self._media(folder):
+            if not self._is_video(m):
+                continue                       # images and other non-video media
+            name = m.name if is_video_name(m.name) else f"{m.name}.mp4"
+            videos.append(Video(name, f"media/{m.id}"))
+        return sorted(videos, key=lambda v: v.name)
+
+    @staticmethod
+    def media_id(video: Video) -> int:
+        return int(video.rel_path.rsplit("/", 1)[-1])
+
+    @contextmanager
+    def local_copy(self, video: Video):
+        """Downloads the original upload (Tator's "archival" file) when the project
+        keeps one, otherwise the best streaming version."""
+        import tator
+        tmpdir = Path(tempfile.mkdtemp(prefix="natgeo_dl_"))
+        try:
+            local_path = tmpdir / video.name
+            media = self.api.get_media(self.media_id(video))
+            for _ in tator.util.download_media(self.api, media, str(local_path)):
+                pass
+            yield local_path
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+
+
 # ── Manifest ──────────────────────────────────────────────────────────────────
 # processed_missions/<deployment>/<mission>/<mission>_manifest.json
-#   {video_stem: {"source": "local"|"dropbox", "path": <rel to source root>, "filename": ...,
+#   {video_stem: {"source": "local"|"dropbox"|"tator", "path": <rel to source root>, "filename": ...,
 #                 "status": "in_progress"|"complete"|"failed", ...}}
 # A "complete" entry is the pipeline's completion record for that video:
 #   "n_tracks" (0 = processed, no animals), "finished_at", "weights" (embedding weights used).

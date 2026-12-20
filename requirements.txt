@@ -22,4 +22,5 @@ Pillow
 flask
 python-dotenv
 dropbox
+tator
 requests  # WoRMS lookups for reviewer-named clusters (application/feedback.py)

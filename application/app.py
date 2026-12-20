@@ -23,6 +23,7 @@ from video_sources import (
     DropboxSource, Video, check_stem_collisions, completed_videos, connect_dropbox,
     is_video_name, load_manifest, local_video_root, make_source, source_config, video_stem,
     write_json_atomic,
+    SOURCE_TYPES, load_manifest, local_video_root, make_source, source_config, video_stem,
 )
 from classifier import load_classifier, suggest_for_tracks
 import feedback
@@ -2596,6 +2597,7 @@ def api_video_sources():
         "local_video_root":   str(root) if root else None,
         "dropbox_configured": all(os.environ.get(k) for k in
                                   ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN")),
+        "tator_configured":   bool(os.environ.get("TATOR_TOKEN")),
     })
 
 
@@ -3106,18 +3108,22 @@ def _pipeline_request_plan(config: dict) -> dict:
             "type": config.get("source_type") or "dropbox",
             "root": (config.get("source_root") or config.get("dropbox_root") or "").strip(),
         }
-        if source_cfg["type"] not in ("dropbox", "local"):
+    if source_cfg["type"] not in SOURCE_TYPES:
             raise ValueError(f"Unknown source type {source_cfg['type']!r}")
         if not source_cfg["root"]:
-            label = "folder" if source_cfg["type"] == "local" else "Dropbox root"
+        label = {"local": "folder", "tator": "Tator project ID"}.get(source_cfg["type"], "Dropbox root")
             raise ValueError(f"New deployment {deployment_id!r} needs a {label}")
     else:
         source_cfg = source_config(_load_deployment(deployment_id) or {})
 
     try:
+        if source_cfg["type"] == "tator":
+            make_source(source_cfg)
         source, folder = _pipeline_source(source_cfg, config)
-        if source_cfg["type"] == "local" and not source.root.is_dir():
-            raise FileNotFoundError(f"Folder not found: {source.root}")
+        if source_cfg["type"] == "local":
+            if not source.root.is_dir():
+                raise FileNotFoundError(f"Folder not found: {source.root}")
+            source.check_folder(folder)
         source_videos = source.list_videos(folder)
         check_stem_collisions(source_videos)
     except Exception as exc:
