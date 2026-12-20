@@ -96,7 +96,7 @@ MODEL_DIR=D:/PristineSeas/model_cache
 
 ### Step 3 — Add the sample mission data
 
-This gives the app a deployment and mission to open by default.
+This gives the app an expedition and mission to open by default.
 
 1. Download the `DOEX0096_Palau` folder from [this Google Drive link](https://drive.google.com/drive/folders/1BD5iZZIn2RrYc0OxrK8cHqs3ObZ5Eu95?usp=sharing). It contains `deployment.json` and the `PLW_dscm_11` mission (crops, proxy videos, detections CSV, embeddings, and `state.json`).
 2. Inside the project folder, make sure there's a folder named `processed_missions` (create it if missing).
@@ -106,7 +106,7 @@ This gives the app a deployment and mission to open by default.
    processed_missions/DOEX0096_Palau/PLW_dscm_11/
    ```
 
-> A **deployment** is one Dropbox root you pull videos from (e.g. one client's account, or one expedition). Each mission lives in its own folder under `processed_missions/DOEX0096_Palau/`. To add more missions to this deployment, download or process them the same way. See [Connecting a different deployment](#connecting-a-different-deployment) for adding a separate one.
+> An **expedition** is one place you pull videos from (e.g. one expedition's Dropbox folder); a **mission** is one camera drop inside it. The code and folders call an expedition a *deployment*, hence `deployment.json`. Each mission lives in its own folder under `processed_missions/DOEX0096_Palau/`. To add more missions to this expedition, download or process them the same way. See [Connecting a different expedition](#connecting-a-different-expedition) for adding a separate one.
 
 ### Step 4 — Build and run
 
@@ -122,7 +122,7 @@ Then start the app:
 docker compose up
 ```
 
-Open **http://localhost:5001** in your browser. You should see the dark-themed interface with a **Pipeline** tab and a **Cluster Review** tab.
+Open **http://localhost:5001** in your browser. You should see the dark-themed interface with three tabs: **Missions**, **Review** and **Species**.
 
 To stop the app: press `Ctrl+C` in the terminal, then run `docker compose down`.
 
@@ -253,16 +253,64 @@ docker builder prune
 ```
 The first command deletes old, untagged images; the second deletes Docker's cache of build steps. Neither touches your data. If space is still tight after that, repeat step 3.
 
-## Connecting a different deployment
+## Using the app
 
-A "deployment" is a Dropbox root folder you're pulling mission videos from — e.g. a different client, or a different expedition. Each deployment keeps its own missions, crops, and clustering results completely separate.
+The top bar has three tabs, **Missions**, **Review** and **Species**, and on the right the **Expedition** picker, the **?** icon (keyboard shortcuts) and the gear (**Settings**). While detection is running, a **Processing** pill also appears there with the mission and how many videos are done; click it to follow the run.
 
-- **Switching between deployments already set up:** use the **Deployment** dropdown in the app's top bar. Everything below it — missions, review, export — scopes to whichever deployment is selected.
-- **Adding a brand-new deployment:** go to the **Pipeline** tab, and in the Deployment dropdown pick **"+ New deployment…"**. Give it a name and the Dropbox root path (e.g. `/SomeClientFolder`), fill in Mission ID as usual, and start the pipeline. The app creates the deployment's folder automatically the first time it runs — no manual setup needed.
+- **Missions**: every mission folder in the current expedition, with its status and one button: **View progress** while it's processing, **Run detection** if it hasn't been processed yet, **Review** or **Continue** for the mission open in Review (with how many of its videos are reviewed), and **Open** for any other processed mission.
+- **Review**: Cluster Review for the open mission: the video queue, the player, the clusters in the current video and the classification panel. **Approve video & next** marks the video reviewed and moves on. **Not an animal** on a cluster moves all its tracks to the trash; the message that follows has **Undo**, which brings the cluster back with its name and tracks. **Export to Tator** is at the top of this tab (see [Tator output transfer](#tator-output-transfer)).
+- **Species**: the library of names confirmed in Review, with search, filters and CSV/JSON export.
+- **Settings** (gear): **Model** (every label change and model version, with Undo, Revert and **Retrain now**; see [Learning from reviewers' names](#learning-from-reviewers-names)), **Connections** (whether the back end, model weights, Dropbox and Tator are reachable, and what each is needed for) and **Reset clustering**, which restarts clustering for the open mission after you confirm.
+
+### Adding footage
+
+**Add footage** on the Missions page opens one dialog in three steps:
+
+1. **Where is the footage?** **Dropbox** (a mission folder), **This computer** (opens your file explorer to pick the videos) or **Tator** (a project section). An existing expedition always uses the source it was created with, so only that card can be picked.
+2. **Which videos?** The source's own fields (the Dropbox path, or the Tator section), then **Expedition** and **Mission ID**. **Video range** limits the run to part of the mission (not for Tator) and **Advanced settings** holds the detection settings; the defaults suit most runs.
+3. **Start detection** checks the setup first and shows what it found: videos found, videos already processed (skipped), or what's wrong. Then it starts.
+
+Videos already processed for a mission are skipped, so running a mission again only processes the new ones. **Run detection** on a "Not processed yet" row in Missions opens the dialog with that expedition and mission filled in.
+
+To start a **new expedition**, open **Add footage** and pick **New expedition…** in its **Expedition** dropdown. A name field and the source's root appear: the Dropbox root folder, the videos from this computer, or the Tator project ID. If there are no expeditions yet, the dialog starts this way. The **Expedition** picker in the top bar only switches between existing expeditions.
+
+During the run, the **Processing** pill and the Missions page show progress; **View progress** opens the stages, the video queue, any errors, the run log and **Stop after current video**.
+
+### Using a Tator project as a source
+
+1. Add your Tator API token to `.env` (in Tator: menu → **API Token**), without quotes:
+   ```
+   TATOR_TOKEN=your_tator_api_token_here
+   ```
+   If your Tator isn't `https://cloud.tator.io`, also add its address, again without quotes: `TATOR_HOST=https://tator.example.org`.
+2. Restart the app after editing `.env`: it only reads `.env` when it starts (`docker compose down`, then `docker compose up`). **Settings → Connections** shows whether Tator is reachable.
+3. In Add footage, pick **New expedition…** in the **Expedition** dropdown, then **Tator**, and enter the **Tator project ID**: the number in the project's address in Tator (digits only, for example `123`).
+4. **Tator section** is the section in that project that holds the mission's videos: its name exactly as Tator shows it, or its numeric ID. **Leave it blank and every video in the project is queued.**
+
+`TATOR_PROJECT_ID` in `.env` is only for [Export to Tator](#tator-output-transfer); the source's project ID is the one you enter in the dialog.
+
+### Keyboard shortcuts (Review)
+
+| Key | Action |
+|---|---|
+| `A` | Confirm the label |
+| `R` | Reject the label and pick the right taxon |
+| `U` | Mark uncertain |
+| `Space` | Play or pause the video |
+| `←` / `→` | Previous / next video |
+
+Shortcuts don't fire while you're typing in a field. The **?** icon in the top bar lists them.
+
+## Connecting a different expedition
+
+An "expedition" (a *deployment* in the code and folders) is where mission videos come from: a Dropbox root folder, a Tator project, or videos uploaded from this computer — e.g. a different client, or a different expedition. Each expedition keeps its own missions, crops, and clustering results completely separate.
+
+- **Switching between expeditions already set up:** use the **Expedition** dropdown in the app's top bar. Everything below it — missions, review, export — scopes to whichever expedition is selected.
+- **Adding a brand-new expedition:** in **Add footage**, pick **New expedition…** in the Expedition dropdown (see [Adding footage](#adding-footage)). Give it a name, pick its source and root (e.g. the Dropbox root `/SomeClientFolder`), fill in Mission ID as usual, and click **Start detection**. The app creates the expedition's folder automatically the first time it runs — no manual setup needed.
 
 ## Exporting results
 
-In the **Cluster Review** tab, once a mission is initialized, two buttons in the header download the clustering results as CSV:
+For the mission open in **Review** (once it's initialized), two CSV files hold the clustering results. The app has no buttons for them, so open these addresses in your browser: `http://localhost:5001/api/export/tracks.csv` and `http://localhost:5001/api/export/summary.csv`.
 
 **Export tracks** — one row per track (every animal detected and tracked, whether it ended up in a named cluster, left unassigned, or was trashed):
 
@@ -290,7 +338,7 @@ In the **Cluster Review** tab, once a mission is initialized, two buttons in the
 
 ## Name suggestions
 
-After clustering, each cluster can show a **suggested genus or family**: on its card ("*Heterocarpus* 91% / Pandalidae [Accept]"), next to its row in the crop strip, and with the top 3 when you open the cluster. Hover over it for the top 3 anywhere.
+After clustering, each cluster can show a **suggested genus or family** with its confidence: next to its row in the clusters strip in Review, and as **Model suggestion** in the classification panel ("not yet verified" until a reviewer confirms it).
 
 Two logistic regressions (one for genus, one for family), trained on the team's labeled crops, make the suggestion from the cluster's BioCLIP embeddings: each track is classified and the probabilities are averaged. The first of these that reaches the cutoff (default 0.75) is shown, otherwise "No confident match":
 
@@ -298,7 +346,7 @@ Two logistic regressions (one for genus, one for family), trained on the team's 
 2. the top **family when the genus probabilities are added up per family** (*Plesionika* 0.4 + *Heterocarpus* 0.3 → Pandalidae 0.7);
 3. the top family from the **family model**, which covers families that were never labeled to genus. It goes first instead when it's sure about such a family and surer than the genus model, because the genus model can only answer with genera it knows.
 
-**It never changes a cluster on its own.** Clusters and names stay as they are until a reviewer clicks **Accept**, which renames the cluster. Suggestions update whenever tracks are moved, split off, trashed or restored.
+**It never changes a cluster on its own.** Clusters and names stay as they are until a reviewer clicks **Confirm Label** (or presses `A`), which names the cluster. Suggestions update whenever tracks are moved, split off, trashed or restored.
 
 **Setting it up:** the app looks for `checkpoints/cluster_classifier.json`, which is in the repo (0.8 MB, trained on the four LABELED_CROPS missions). With Docker, copy it into `model_cache/checkpoints/`, since that folder is mounted over `checkpoints/` in the container. Without it the app works as before, just without suggestions. To retrain it:
 
@@ -325,16 +373,16 @@ To change the cutoff for a mission: `POST /api/suggestions/refresh` with `{"min_
 
 ### Learning from reviewers' names
 
-Every name a reviewer gives a cluster, by clicking **Accept** or typing it, teaches the model, which retrains itself in the background:
+Every name a reviewer gives a cluster, by confirming the suggestion or picking a taxon, teaches the model, which retrains itself in the background:
 
 1. **The name is checked.** A genus or family the model already knows is used as is. Anything else is looked up in [WoRMS](https://www.marinespecies.org): a genus or species gives its genus and family, and a family gives just the family. Common names ("Shrimp", "Crabs"), "Shadows", and ranks above family ("Decapoda") stay as the cluster's name but aren't used for training. Use scientific names to teach the model. The cluster window says whether its name is being used.
 2. **Up to 20 of the cluster's tracks become examples**, chosen to cover all its looks: tracks far from all the others (likely mis-assigned) are dropped, the rest are split into 20 groups of similar tracks, and the most typical track of each group is kept. The examples are saved in `checkpoints/feedback/<deployment>__<mission>.json`.
-3. **A new model version is trained** about 5 s after the last change, on the original labeled crops plus every mission's current examples, starting from the current version's weights (a few seconds on a laptop). It's saved as the next version (`checkpoints/models/v0002.json`, `v0003.json`, …) and used from then on; v1 is the original `cluster_classifier.json`, which is never changed. A new genus or family becomes a class once it has 5+ examples. The header shows "Model v13 · retraining…" and then "Model v14 · learned from N labels", and every cluster's suggestion refreshes.
+3. **A new model version is trained** about 5 s after the last change, on the original labeled crops plus every mission's current examples, starting from the current version's weights (a few seconds on a laptop). It's saved as the next version (`checkpoints/models/v0002.json`, `v0003.json`, …) and used from then on; v1 is the original `cluster_classifier.json`, which is never changed. A new genus or family becomes a class once it has 5+ examples. **Settings → Model** shows "Retraining…" under **Current model** and then the new version number, and every cluster's suggestion refreshes.
 4. **Labels follow the cluster.** Moving tracks out, trashing them, renaming the cluster or restarting the mission updates its examples before the next version.
 
 **What teaches the model.** In Review, **Confirm** looks the suggested name up in WoRMS; if WoRMS knows it, the label is verified and teaches the model. **Reject** lets you pick the right taxon from the WoRMS search. Names WoRMS doesn't know ("Shrimp"), tentative IDs and **Mark uncertain** are saved but don't teach the model, and the message after saving says so.
 
-**Fixing mistakes.** After every Confirm, correction or Mark uncertain, the message in the corner has **Undo** for 10 s (undoing within 5 s means no new version is trained). The **Training** page (top bar, or "View training history" on the Homepage model card, or "Manage these labels in Training" in a Species record) shows everything in one place:
+**Fixing mistakes.** After every Confirm, correction or Mark uncertain, the message in the corner has **Undo** for 10 s (undoing within 5 s means no new version is trained). **Settings → Model** (the gear in the top bar, or "Manage these labels in Training" in a Species record) shows everything in one place:
 - **Timeline**: every label change, grouped under the model version that learned it, newest first. "Next version" on top holds changes the model hasn't been trained on yet. Every change has **Undo** (refused if the cluster was changed again since), and **Revert vN** undoes all the changes in a version at once.
 - **All labels**: one row per labeled cluster in every mission, with its taxon, tracks, status (*In model*, *Next version*, *Awaiting verification*, *Uncertain*, *Not in WoRMS*, *Removed from training*) and the crops the model learns from (▸). **Edit** opens the WoRMS search, **Remove from training** keeps the name but stops teaching it, **Go to cluster** opens it in Review.
 
@@ -342,7 +390,7 @@ Every version is trained on *all* current labels, so undoing or removing a label
 
 Endpoints: `GET /api/labels`, `POST /api/labels/rename`, `POST /api/labels/exclude`, `GET /api/labels/history`, `POST /api/labels/undo`, `GET /api/training/timeline`, `POST /api/training/revert`, `GET /api/classifier/versions`, `GET /api/classifier/status`, `POST /api/classifier/retrain` (retrain now), `POST /api/classifier/reset` (use v1).
 
-**Setting it up:** retraining needs the original training data next to the model: copy `image_labels.csv` and `images_embeddings.json` into `checkpoints/labeled_crops/` (or set `CLASSIFIER_BASE_LABELS` / `CLASSIFIER_BASE_EMBEDDINGS`). Without them names are still recorded, and the header says the model can't retrain yet. Looking up a new name needs internet the first time; names that couldn't be looked up are retried on the next retrain.
+**Setting it up:** retraining needs the original training data next to the model: copy `image_labels.csv` and `images_embeddings.json` into `checkpoints/labeled_crops/` (or set `CLASSIFIER_BASE_LABELS` / `CLASSIFIER_BASE_EMBEDDINGS`). Without them names are still recorded, but the model can't retrain yet. Looking up a new name needs internet the first time; names that couldn't be looked up are retried on the next retrain.
 
 To include reviewers' names in an offline training run (and get leave-one-mission-out accuracy that includes the reviewed missions), add `--feedback-dir checkpoints/feedback` to `train_cluster_classifier.py`.
 
@@ -356,8 +404,8 @@ To include reviewers' names in an offline training run (and get leave-one-missio
 - **Windows: `curl` behaves strangely** — in PowerShell, `curl` is an alias for a different command. Use `curl.exe` for the Dropbox token step.
 - **Code changes don't seem to take effect** — neither setup reloads code automatically. With Docker, the code is copied into the image at build time, so the running container keeps the old code until you rebuild: `docker compose up --build`. If you're running the app directly (`python application/app.py`), stop it (`Ctrl+C`) and start it again.
 - **Docker stopped partway through a run / `C:\` is full** — see [Disk space (Windows)](#disk-space-windows).
-- **A deployment/mission isn't showing up in the dropdowns** — confirm its folder has a `deployment.json` (for deployments) or an `*_embeddings.json` file (for missions to appear in Cluster Review); then restart the app so it picks up the new folder.
-- **A video won't play in Cluster Review** — the app downloads and transcodes a low-res proxy from Dropbox the first time you open a video, which can take a few seconds. If it stays stuck on "generating" or errors out, double-check the deployment's Dropbox root and credentials — that download happens in the background and fails silently if the path is wrong.
+- **An expedition/mission isn't showing up in the dropdowns** — confirm its folder has a `deployment.json` (for expeditions) or an `*_embeddings.json` file (for missions to appear in Cluster Review); then restart the app so it picks up the new folder.
+- **A video won't play in Cluster Review** — the app downloads and transcodes a low-res proxy from Dropbox the first time you open a video, which can take a few seconds. If it stays stuck on "generating" or errors out, double-check the expedition's Dropbox root and credentials — that download happens in the background and fails silently if the path is wrong.
 
 ---
 

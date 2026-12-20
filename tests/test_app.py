@@ -536,6 +536,38 @@ def test_trash_delete_removes_trashed_track(app_env):
     assert "vid__1" not in json.loads((m / "M1_embeddings.json").read_text())
     assert "vid__1" not in resp.get_json()["trash"]["track_keys"]
 
+
+def test_trash_restore_brings_back_a_cluster_the_trash_emptied(app_env):
+    """'Not an animal' trashes a whole cluster; Undo must bring back that same cluster."""
+    _initialized_mission_with_crop(app_env)
+    c = app_env.client
+    state = c.get("/api/state").get_json()
+    cid = state["track_assignments"]["vid__1"]
+    assert cid != "noise"
+    c.post("/api/rename", json={"cluster_id": cid, "name": "Munida"})
+    c.post("/api/classifications", json={"action": "uncertain", "cluster_id": cid, "scope": "cluster"})
+    before = c.get("/api/state").get_json()["clusters"][cid]
+    keys = before["track_keys"]
+
+    trashed = c.post("/api/trash/add", json={"track_keys": keys}).get_json()
+    assert cid not in trashed["clusters"]
+    saved = trashed["trash"]["metadata"]["clusters"][cid]
+    assert not {"centroid", "representative", "suggestion", "track_keys"} & set(saved)
+
+    restored = c.post("/api/trash/restore", json={"track_keys": keys}).get_json()
+    after = restored["clusters"][cid]
+    for field in ("id", "name", "color", "verification_status"):
+        assert after[field] == before[field], field
+    assert sorted(after["track_keys"]) == sorted(keys)
+    assert after["centroid"] is not None
+    assert "clusters" not in restored["trash"]["metadata"]
+
+    # Deleted for good: the saved copy goes too
+    c.post("/api/trash/add", json={"track_keys": keys})
+    deleted = c.post("/api/trash/delete", json={"track_keys": keys}).get_json()
+    assert "clusters" not in deleted["trash"]["metadata"]
+
+
 def test_detections_skip_black_intro_only_for_old_frame_numbers(app_env, monkeypatch):
     """Clips the pipeline numbered from frame 0 of the file need no black-intro offset in
     the player; clips from older runs (counted from the first non-black frame) still do."""

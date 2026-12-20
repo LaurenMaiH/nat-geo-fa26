@@ -663,10 +663,12 @@ def next_color(state):
 
 
 def next_cluster_num(state):
-    """Return the next unused cluster integer."""
+    """Return the next unused cluster integer. Ids of clusters waiting in the trash count as
+    used, so restoring their tracks can't land in a newer cluster that took the same id."""
+    trashed = state.get("trash", {}).get("metadata", {}).get("clusters", {})
     nums = [
         int(k.split("_")[1])
-        for k in state["clusters"]
+        for k in [*state["clusters"], *trashed]
         if k.startswith("cluster_") and k.split("_")[1].isdigit()
     ]
     return max(nums) + 1 if nums else 0
@@ -1422,12 +1424,36 @@ def api_trash_add():
         cluster["representative"] = find_representative(
             cluster["track_keys"], cluster["centroid"], emb_dict
         )
+        if not cluster["track_keys"]:
+            # Emptied, so about to be pruned: keep a small copy for restore to bring it back
+            state["trash"]["metadata"].setdefault("clusters", {})[cid] = _trashed_cluster_copy(cid, cluster)
 
     prune_empty_clusters(state)
     refresh_suggestions(state, emb_dict, affected)
     record_training_labels(state, emb_dict)
     save_state(state)
     return jsonify(state)
+
+
+def _trashed_cluster_copy(cid, cluster):
+    """What restore needs to recreate a cluster the trash emptied: its id, colour and
+    name/taxonomy/verification fields. Never centroid, representative, suggestion or
+    track_keys: those are recomputed from the restored tracks."""
+    fields = ("color", *_CLASSIFICATION_FIELDS, "original_prediction")
+    return {"id": cid, **{k: cluster[k] for k in fields if k in cluster}}
+
+
+def _drop_unused_cluster_copies(state):
+    """Remove saved cluster copies that no trashed track points at any more."""
+    metadata = state["trash"]["metadata"]
+    saved = metadata.get("clusters")
+    if saved is None:
+        return
+    pointed_at = {m.get("source_cluster_id") for k, m in metadata.items() if k != "clusters"}
+    for cid in [c for c in saved if c not in pointed_at]:
+        del saved[cid]
+    if not saved:
+        del metadata["clusters"]
 
 
 @app.route("/api/trash/restore", methods=["POST"])
@@ -1443,6 +1469,12 @@ def api_trash_restore():
             continue
         meta = state["trash"]["metadata"].get(key, {})
         src_cid = meta.get("source_cluster_id", "noise")
+        saved = state["trash"]["metadata"].get("clusters", {})
+        if src_cid not in state["clusters"] and src_cid in saved:
+            # The trash emptied this cluster: recreate it; centroid, representative and
+            # suggestion are recomputed below from its restored tracks
+            state["clusters"][src_cid] = {**saved.pop(src_cid), "track_keys": [],
+                                          "centroid": None, "representative": None}
         if src_cid not in state["clusters"]:
             src_cid = "noise"
         cluster = state["clusters"][src_cid]
@@ -1462,6 +1494,7 @@ def api_trash_restore():
             cluster["track_keys"], cluster["centroid"], emb_dict
         )
 
+    _drop_unused_cluster_copies(state)
     refresh_suggestions(state, emb_dict, affected)
     record_training_labels(state, emb_dict)
     save_state(state)
@@ -1533,6 +1566,7 @@ def api_trash_delete():
         emb_path, _ = _review_paths()
         emb_path.write_text(json.dumps(emb_dict))
 
+    _drop_unused_cluster_copies(state)   # gone for good, so their saved cluster copies go too
     save_state(state)
     return jsonify(state)
 
