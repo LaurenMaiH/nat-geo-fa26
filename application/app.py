@@ -3108,10 +3108,10 @@ def _pipeline_request_plan(config: dict) -> dict:
             "type": config.get("source_type") or "dropbox",
             "root": (config.get("source_root") or config.get("dropbox_root") or "").strip(),
         }
-    if source_cfg["type"] not in SOURCE_TYPES:
+        if source_cfg["type"] not in SOURCE_TYPES:
             raise ValueError(f"Unknown source type {source_cfg['type']!r}")
         if not source_cfg["root"]:
-        label = {"local": "folder", "tator": "Tator project ID"}.get(source_cfg["type"], "Dropbox root")
+            label = {"local": "folder", "tator": "Tator project ID"}.get(source_cfg["type"], "Dropbox root")
             raise ValueError(f"New deployment {deployment_id!r} needs a {label}")
     else:
         source_cfg = source_config(_load_deployment(deployment_id) or {})
