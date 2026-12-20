@@ -2,7 +2,7 @@ import pytest
 
 from video_sources import (
     Video, check_stem_collisions, completed_videos, has_completion_records, is_complete,
-    stem_collisions, video_stem,
+    resolve_local_root, stem_collisions, video_stem,
 )
 
 
@@ -28,6 +28,21 @@ def test_stem_collisions_names_the_files():
 
 def test_no_collisions():
     check_stem_collisions([Video(n, n) for n in ("a.mp4", "b.MOV")])
+
+
+def test_browser_upload_root_is_allowed_alongside_local_video_root(tmp_path, monkeypatch):
+    local_root = tmp_path / "mounted_videos"
+    upload_root = tmp_path / "browser_uploads"
+    local_root.mkdir()
+    upload_root.mkdir()
+    staged = upload_root / "session"
+    staged.mkdir()
+    monkeypatch.setenv("LOCAL_VIDEO_ROOT", str(local_root))
+    monkeypatch.setenv("LOCAL_UPLOAD_ROOT", str(upload_root))
+
+    assert resolve_local_root(str(staged)) == staged
+    with pytest.raises(ValueError, match="outside LOCAL_VIDEO_ROOT"):
+        resolve_local_root(str(tmp_path / "somewhere_else"))
 
 
 def test_completion_records():

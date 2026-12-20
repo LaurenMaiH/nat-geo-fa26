@@ -13,17 +13,24 @@ import hdbscan as hdbscan_lib
 import threading
 import subprocess
 import tempfile
+import uuid
 from urllib.parse import quote
 from datetime import datetime
 from dotenv import load_dotenv
+from werkzeug.utils import secure_filename
 
 from video_sources import (
     DropboxSource, Video, check_stem_collisions, completed_videos, connect_dropbox,
+    is_video_name, load_manifest, local_video_root, make_source, source_config, video_stem,
+    write_json_atomic,
     SOURCE_TYPES, load_manifest, local_video_root, make_source, source_config, video_stem,
 )
 from classifier import load_classifier, suggest_for_tracks
 import feedback
 from feedback import Retrainer, sync_feedback
+from tator_sync import (
+    TatorConfig, TatorRestClient, TatorSyncError, preview_mission, transfer_mission,
+)
 
 app = Flask(__name__)
 
@@ -85,6 +92,12 @@ def _reject_unsafe_path_args():
 
 def _deployments_root() -> Path:
     return BASE_DIR / "processed_missions"
+
+
+def _local_upload_root() -> Path:
+    root = Path(os.environ.get("LOCAL_UPLOAD_ROOT", _deployments_root() / ".local_uploads")).resolve()
+    os.environ.setdefault("LOCAL_UPLOAD_ROOT", str(root))
+    return root
 
 
 def _deployment_dir(deployment_id) -> Path:
@@ -2264,6 +2277,118 @@ def api_reset():
 
 # ── Export ─────────────────────────────────────────────────────────────────────
 
+_tator_transfer_lock = threading.Lock()
+_tator_transfer_state = {
+    "status": "idle", "started_at": None, "finished_at": None,
+    "deployment_id": None, "mission_id": None, "result": None, "error": None,
+}
+
+
+def _run_tator_transfer(mission_dir, deployment_id, mission_id):
+    try:
+        result = transfer_mission(Path(mission_dir), deployment_id, mission_id)
+        finished_at = datetime.now().isoformat()
+        history_path = Path(mission_dir) / "tator_export_history.json"
+        try:
+            history = json.loads(history_path.read_text()) if history_path.exists() else {"exports": []}
+        except (OSError, ValueError):
+            history = {"exports": []}
+        history.setdefault("exports", []).append({**result, "finished_at": finished_at})
+        write_json_atomic(history_path, history, indent=2)
+        with _tator_transfer_lock:
+            _tator_transfer_state.update({
+                "status": "complete", "finished_at": finished_at,
+                "result": result, "error": None,
+            })
+    except Exception as exc:
+        message = str(exc) if isinstance(exc, TatorSyncError) else f"{type(exc).__name__}: {exc}"
+        with _tator_transfer_lock:
+            _tator_transfer_state.update({
+                "status": "error", "finished_at": datetime.now().isoformat(),
+                "result": None, "error": message,
+            })
+
+
+@app.route("/api/tator/status")
+def api_tator_status():
+    try:
+        config = TatorConfig.from_env()
+        configured = True
+        host, project_id = config.host, config.project_id
+    except TatorSyncError:
+        configured, host, project_id = False, os.environ.get("TATOR_HOST", "https://cloud.tator.io"), None
+    with _tator_transfer_lock:
+        state = dict(_tator_transfer_state)
+    return jsonify({**state, "configured": configured, "host": host, "project_id": project_id})
+
+
+@app.route("/api/tator/test", methods=["POST"])
+def api_tator_test():
+    try:
+        client = TatorRestClient(TatorConfig.from_env())
+        project = client.get_project()
+    except TatorSyncError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    return jsonify({
+        "ok": True, "host": client.config.host, "project_id": client.config.project_id,
+        "project_name": project.get("name") or f"Project {client.config.project_id}",
+    })
+
+
+@app.route("/api/tator/preview", methods=["POST"])
+def api_tator_preview():
+    if not _current_deployment_id or not _review_mission_id:
+        return jsonify({"error": "Select a deployment and mission first."}), 400
+    mission_dir = _deployment_dir(_current_deployment_id) / _review_mission_id
+    if not mission_dir.is_dir():
+        return jsonify({"error": "The selected mission folder does not exist."}), 404
+    try:
+        preview = preview_mission(mission_dir, _current_deployment_id, _review_mission_id)
+    except TatorSyncError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify(preview)
+
+
+@app.route("/api/tator/history")
+def api_tator_history():
+    if not _current_deployment_id or not _review_mission_id:
+        return jsonify({"exports": []})
+    path = _deployment_dir(_current_deployment_id) / _review_mission_id / "tator_export_history.json"
+    if not path.exists():
+        return jsonify({"exports": []})
+    try:
+        history = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return jsonify({"exports": [], "warning": "Export history is unreadable."})
+    return jsonify(history)
+
+
+@app.route("/api/tator/transfer", methods=["POST"])
+def api_tator_transfer():
+    if not _current_deployment_id or not _review_mission_id:
+        return jsonify({"error": "Select a deployment and mission first."}), 400
+    try:
+        TatorConfig.from_env()
+    except TatorSyncError as exc:
+        return jsonify({"error": str(exc)}), 400
+    mission_dir = _deployment_dir(_current_deployment_id) / _review_mission_id
+    if not mission_dir.is_dir():
+        return jsonify({"error": "The selected mission folder does not exist."}), 404
+    with _tator_transfer_lock:
+        if _tator_transfer_state["status"] == "running":
+            return jsonify({"error": "A Tator transfer is already running."}), 409
+        _tator_transfer_state.update({
+            "status": "running", "started_at": datetime.now().isoformat(), "finished_at": None,
+            "deployment_id": _current_deployment_id, "mission_id": _review_mission_id,
+            "result": None, "error": None,
+        })
+    threading.Thread(
+        target=_run_tator_transfer,
+        args=(mission_dir, _current_deployment_id, _review_mission_id),
+        daemon=True, name="tator-transfer",
+    ).start()
+    return jsonify(dict(_tator_transfer_state)), 202
+
 def _export_detection_aggregates():
     """
     One pass over the current review mission's detections CSV.
@@ -2476,6 +2601,68 @@ def api_video_sources():
     })
 
 
+_connection_checks = {}
+
+
+@app.route("/api/connections/status")
+def api_connections_status():
+    dropbox_configured = all(os.environ.get(key) for key in
+                             ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"))
+    try:
+        tator_config = TatorConfig.from_env()
+        tator_configured = True
+        tator_project = tator_config.project_id
+    except TatorSyncError:
+        tator_configured = False
+        tator_project = None
+    return jsonify({
+        "backend": {"configured": True, "status": "connected", "label": "Backend"},
+        "dropbox": {
+            "configured": dropbox_configured,
+            "status": _connection_checks.get("dropbox", {}).get("status", "configured" if dropbox_configured else "not_configured"),
+            "last_checked": _connection_checks.get("dropbox", {}).get("last_checked"),
+            "label": "Dropbox",
+        },
+        "tator": {
+            "configured": tator_configured,
+            "status": _connection_checks.get("tator", {}).get("status", "configured" if tator_configured else "not_configured"),
+            "last_checked": _connection_checks.get("tator", {}).get("last_checked"),
+            "project_id": tator_project,
+            "label": "Tator",
+        },
+        "models": {
+            "configured": True,
+            "status": "ready" if (BASE_DIR / "checkpoints" / "best.pt").exists() else "download_required",
+            "label": "Models",
+        },
+    })
+
+
+@app.route("/api/connections/test", methods=["POST"])
+def api_connections_test():
+    integration = (request.get_json(silent=True) or {}).get("integration")
+    checked_at = datetime.now().isoformat()
+    try:
+        if integration == "dropbox":
+            connect_dropbox()
+            result = {"ok": True, "status": "connected", "label": "Dropbox"}
+        elif integration == "tator":
+            client = TatorRestClient(TatorConfig.from_env())
+            project = client.get_project()
+            result = {
+                "ok": True, "status": "connected", "label": "Tator",
+                "project_id": client.config.project_id,
+                "project_name": project.get("name") or f"Project {client.config.project_id}",
+            }
+        else:
+            return jsonify({"error": "integration must be 'dropbox' or 'tator'"}), 400
+    except (RuntimeError, TatorSyncError) as exc:
+        _connection_checks[integration] = {"status": "error", "last_checked": checked_at}
+        return jsonify({"ok": False, "status": "error", "error": str(exc), "last_checked": checked_at}), 400
+    _connection_checks[integration] = {"status": "connected", "last_checked": checked_at}
+    return jsonify({**result, "last_checked": checked_at})
+
+
 @app.route("/api/select-deployment", methods=["POST"])
 def api_select_deployment():
     global _current_deployment_id, _review_mission_id, DETECTIONS_CACHE
@@ -2632,6 +2819,8 @@ _pipeline_state = {
     "embeddings_total": 0,
     "embedding_weights": None,   # "finetuned" | "pretrained" | "placeholder", once loaded
     "errors":           [],
+    "queue":            [],
+    "plan":             None,
     "started_at":       None,
     "finished_at":      None,
 }
@@ -2661,6 +2850,9 @@ class PipelineReporter:
             _pipeline_state["videos_total"]   = total
             _pipeline_state["frame_progress"] = None
             _pipeline_state["video_stage_pct"] = 0.0
+            for item in _pipeline_state.get("queue", []):
+                if item["name"] == video_name:
+                    item["status"] = "processing"
         self.log(f"▶ [{idx}/{total}] {video_name}")
 
     def stage(self, stage: str):
@@ -2698,11 +2890,17 @@ class PipelineReporter:
             _pipeline_state["embeddings_total"]  = n_embeddings
             _pipeline_state["frame_progress"]    = None
             _pipeline_state["video_stage_pct"]   = 1.0
+            for item in _pipeline_state.get("queue", []):
+                if item["name"] == video_name:
+                    item.update({"status": "complete", "tracks": n_tracks})
         self.log(f"  ✓ done — {n_tracks} tracks, {n_embeddings} total embeddings")
 
     def video_error(self, video_name: str, error: str):
         with _pipeline_lock:
             _pipeline_state["errors"].append({"video": video_name, "error": error})
+            for item in _pipeline_state.get("queue", []):
+                if item["name"] == video_name:
+                    item.update({"status": "failed", "error": error})
         self.log(f"  ✗ ERROR: {error}")
 
     def pipeline_done(self, n_videos: int, n_embeddings: int):
@@ -2778,6 +2976,7 @@ def _run_pipeline(config: dict):
             "MISSION_PATH":    folder,
             "OUTPUT_DIR":      mission_dir,
             "START_FROM":      config.get("start_from") or None,
+            "END_AT":          config.get("end_at") or None,
             "SELECTED_VIDEOS": config.get("selected_videos") or None,
             "CONF_THRESHOLD":  float(config.get("conf_threshold",  0.15)),
             "IOU_THRESHOLD":   float(config.get("iou_threshold",   0.70)),
@@ -2826,22 +3025,82 @@ def api_pipeline_log():
     return jsonify({"lines": lines})
 
 
-@app.route("/api/pipeline/start", methods=["POST"])
-def api_pipeline_start():
-    # Everything is validated before anything is written; the deployment folder is
-    # only created once the run is actually starting.
+@app.route("/api/pipeline/local-upload", methods=["POST"])
+def api_pipeline_local_upload():
+    """Stage browser-selected videos as a LocalSource without exposing client paths."""
+    uploads = request.files.getlist("videos")
+    if not uploads or not any(item.filename for item in uploads):
+        return jsonify({"error": "Choose at least one .mp4 or .mov video."}), 400
+    if len(uploads) > 500:
+        return jsonify({"error": "Choose 500 videos or fewer at a time."}), 400
+
+    names = []
+    seen = set()
+    for item in uploads:
+        name = secure_filename(Path(item.filename or "").name)
+        if not name or not is_video_name(name):
+            return jsonify({"error": f"{item.filename!r} is not a supported .mp4 or .mov video."}), 400
+        folded = video_stem(name).casefold()
+        if folded in seen:
+            return jsonify({"error": f"More than one selected video uses the stem {video_stem(name)!r}."}), 400
+        seen.add(folded)
+        names.append(name)
+
+    upload_root = _local_upload_root() / uuid.uuid4().hex
+    video_dir = upload_root / "Video"
+    try:
+        video_dir.mkdir(parents=True)
+        for item, name in zip(uploads, names):
+            partial = video_dir / f".{name}.part"
+            item.save(partial)
+            partial.replace(video_dir / name)
+    except OSError as exc:
+        shutil.rmtree(upload_root, ignore_errors=True)
+        return jsonify({"error": f"Could not stage the selected videos: {exc}"}), 500
+
+    return jsonify({
+        "source_root": str(upload_root), "mission_path": "Video",
+        "videos": sorted(names, key=str.casefold), "n_videos": len(names),
+    })
+
+
+@app.route("/api/pipeline/source-videos", methods=["POST"])
+def api_pipeline_source_videos():
+    """List selectable start points for the pipeline setup panel."""
     config = request.get_json(silent=True) or {}
+    deployment_id = config.get("deployment_id")
+    if deployment_id in _list_deployments():
+        source_cfg = source_config(_load_deployment(deployment_id) or {})
+    else:
+        source_cfg = {
+            "type": config.get("source_type") or "dropbox",
+            "root": (config.get("source_root") or "").strip(),
+        }
+    mission_id = config.get("mission_id")
+    if not isinstance(mission_id, str) or not _ID_RE.match(mission_id):
+        return jsonify({"videos": []})
+    if source_cfg["type"] not in ("local", "dropbox") or not source_cfg["root"]:
+        return jsonify({"videos": []})
+    try:
+        source, folder = _pipeline_source(source_cfg, config)
+        videos = source.list_videos(folder)
+        check_stem_collisions(videos)
+    except (ValueError, OSError, RuntimeError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"videos": [video.name for video in videos]})
+
+
+def _pipeline_request_plan(config: dict) -> dict:
     mission_id = config.get("mission_id")
     if not mission_id:
-        return jsonify({"error": "mission_id required"}), 400
+        raise ValueError("mission_id required")
     if not isinstance(mission_id, str) or not _ID_RE.match(mission_id):
-        return jsonify({"error": f"Invalid mission ID {mission_id!r} (letters, digits, _ and - only)"}), 400
-
+        raise ValueError(f"Invalid mission ID {mission_id!r} (letters, digits, _ and - only)")
     deployment_id = config.get("deployment_id")
     if not deployment_id:
-        return jsonify({"error": "deployment_id required"}), 400
+        raise ValueError("deployment_id required")
     if not isinstance(deployment_id, str) or not _ID_RE.match(deployment_id):
-        return jsonify({"error": f"Invalid deployment name {deployment_id!r} (letters, digits, _ and - only)"}), 400
+        raise ValueError(f"Invalid deployment name {deployment_id!r} (letters, digits, _ and - only)")
 
     is_new = deployment_id not in _list_deployments()
     if is_new:
@@ -2850,29 +3109,116 @@ def api_pipeline_start():
             "root": (config.get("source_root") or config.get("dropbox_root") or "").strip(),
         }
         if source_cfg["type"] not in SOURCE_TYPES:
-            return jsonify({"error": f"Unknown source type {source_cfg['type']!r}"}), 400
+            raise ValueError(f"Unknown source type {source_cfg['type']!r}")
         if not source_cfg["root"]:
             label = {"local": "folder", "tator": "Tator project ID"}.get(source_cfg["type"], "Dropbox root")
-            return jsonify({"error": f"New deployment {deployment_id!r} needs a {label}"}), 400
+            raise ValueError(f"New deployment {deployment_id!r} needs a {label}")
     else:
         source_cfg = source_config(_load_deployment(deployment_id) or {})
 
-    # Local folders are checked up front so the form can show the problem;
-    # Dropbox paths and Tator sections are only checked when the run lists them.
-    if source_cfg["type"] == "tator":
-        try:
-            make_source(source_cfg)            # project ID must be a number
-        except ValueError as e:
-            return jsonify({"error": str(e)}), 400
-    if source_cfg["type"] == "local":
-        try:
-            source, folder = _pipeline_source(source_cfg, config)
+    try:
+        if source_cfg["type"] == "tator":
+            make_source(source_cfg)
+        source, folder = _pipeline_source(source_cfg, config)
+        if source_cfg["type"] == "local":
             if not source.root.is_dir():
                 raise FileNotFoundError(f"Folder not found: {source.root}")
             source.check_folder(folder)
-            check_stem_collisions(source.list_videos(folder))
-        except (ValueError, OSError) as e:
-            return jsonify({"error": str(e)}), 400
+        source_videos = source.list_videos(folder)
+        check_stem_collisions(source_videos)
+    except Exception as exc:
+        if isinstance(exc, ValueError):
+            raise
+        raise ValueError(f"Could not list source videos: {exc}") from exc
+    if not source_videos:
+        raise ValueError("The selected source folder contains no .mp4 or .mov videos.")
+
+    def canonical(field: str, label: str):
+        value = (config.get(field) or "").strip()
+        if not value:
+            return None
+        matches = [video for video in source_videos
+                   if value.casefold() in (video.name.casefold(), video.stem.casefold())]
+        if not matches:
+            raise ValueError(f"{label} {value!r} was not found in the selected mission.")
+        config[field] = matches[0].name
+        return matches[0].name
+
+    start_from = canonical("start_from", "Start video")
+    end_at = canonical("end_at", "End video")
+    names = [video.name for video in source_videos]
+    start_index = names.index(start_from) if start_from else 0
+    end_index = names.index(end_at) if end_at else len(names) - 1
+    if end_index < start_index:
+        raise ValueError("End video must come after the selected start video.")
+    selected = source_videos[start_index:end_index + 1]
+
+    mission_dir = _deployment_dir(deployment_id) / mission_id
+    manifest = load_manifest(mission_dir / f"{mission_id}_manifest.json")
+    complete = completed_videos(manifest)
+    queue = [
+        {"name": video.name, "status": "skipped" if video.stem in complete else "queued",
+         "tracks": complete.get(video.stem)}
+        for video in selected
+    ]
+    queued_count = sum(item["status"] == "queued" for item in queue)
+    free_gb = shutil.disk_usage(_deployments_root()).free / (1024 ** 3)
+    checkpoint = BASE_DIR / "checkpoints" / "best.pt"
+    state_path = mission_dir / "state.json"
+    annotations_preserved = state_path.exists()
+    checks = [
+        {"id": "backend", "label": "Application backend", "status": "ready",
+         "detail": "API and output storage are available."},
+        {"id": "source", "label": "Video source", "status": "ready",
+         "detail": f"{source.describe(folder)} is accessible."},
+        {"id": "videos", "label": "Video range", "status": "ready",
+         "detail": f"{len(selected)} selected; {queued_count} to process and {len(selected) - queued_count} already complete."},
+        {"id": "storage", "label": "Output storage", "status": "ready" if free_gb >= 5 else "warning",
+         "detail": f"{free_gb:.1f} GB free."},
+        {"id": "model", "label": "Fine-tuned BioCLIP model", "status": "ready" if checkpoint.exists() else "warning",
+         "detail": "Checkpoint is cached." if checkpoint.exists() else "Checkpoint is not cached and will be downloaded when processing starts."},
+        {"id": "annotations", "label": "Existing researcher work", "status": "ready",
+         "detail": "Existing state.json corrections will be preserved." if annotations_preserved else "No existing review annotations were found."},
+    ]
+    return {
+        "ok": True, "deployment_id": deployment_id, "mission_id": mission_id,
+        "is_new": is_new, "source_cfg": source_cfg, "source_type": source_cfg["type"],
+        "source_description": source.describe(folder), "folder": folder,
+        "video_count": len(source_videos), "selected_count": len(selected),
+        "queued_count": queued_count, "skipped_count": len(selected) - queued_count,
+        "start_from": start_from, "end_at": end_at, "queue": queue, "checks": checks,
+        "annotations_preserved": annotations_preserved,
+    }
+
+
+@app.route("/api/pipeline/preflight", methods=["POST"])
+def api_pipeline_preflight():
+    config = request.get_json(silent=True) or {}
+    try:
+        plan = _pipeline_request_plan(config)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc), "checks": [
+            {"id": "setup", "label": "Pipeline setup", "status": "blocked", "detail": str(exc)},
+        ]}), 400
+    return jsonify({key: value for key, value in plan.items() if key not in ("source_cfg", "folder")})
+
+
+@app.route("/api/pipeline/start", methods=["POST"])
+def api_pipeline_start():
+    # Everything is validated before anything is written; the deployment folder is
+    # only created once the run is actually starting.
+    with _pipeline_lock:
+        if _pipeline_state["running"]:
+            return jsonify({"error": "Pipeline already running"}), 409
+
+    config = request.get_json(silent=True) or {}
+    try:
+        plan = _pipeline_request_plan(config)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    deployment_id = plan["deployment_id"]
+    is_new = plan["is_new"]
+    source_cfg = plan["source_cfg"]
 
     with _pipeline_lock:
         if _pipeline_state["running"]:
@@ -2893,11 +3239,17 @@ def api_pipeline_start():
             "current_stage":    "starting",
             "frame_progress":   None,
             "videos_done":      0,
-            "videos_total":     0,
+            "videos_total":     plan["queued_count"],
             "tracks_found":     0,
             "embeddings_total": 0,
             "embedding_weights": None,
             "errors":           [],
+            "queue":            plan["queue"],
+            "plan":             {key: plan[key] for key in (
+                "deployment_id", "mission_id", "source_type", "source_description",
+                "selected_count", "queued_count", "skipped_count", "start_from", "end_at",
+                "annotations_preserved",
+            )},
             "started_at":       datetime.now().isoformat(),
             "finished_at":      None,
         })
@@ -2939,6 +3291,25 @@ def api_pipeline_missions():
             "emb_path":     str(emb_file) if emb_file else None,
         })
     return jsonify(missions)
+
+
+@app.route("/api/pipeline/runs")
+def api_pipeline_runs():
+    deployment_id = request.args.get("deployment_id") or _current_deployment_id
+    mission_id = request.args.get("mission_id") or _review_mission_id
+    if not deployment_id or not mission_id:
+        return jsonify({"runs": []})
+    if not _ID_RE.match(deployment_id) or not _ID_RE.match(mission_id):
+        return jsonify({"error": "Invalid deployment or mission ID."}), 400
+    mission_dir = _deployment_dir(deployment_id) / mission_id
+    path = mission_dir / f"{mission_id}_run_log.json"
+    if not path.exists():
+        return jsonify({"runs": []})
+    try:
+        runs = (json.loads(path.read_text()).get("runs") or [])[-20:]
+    except (OSError, ValueError):
+        return jsonify({"runs": [], "warning": "Run history is unreadable."})
+    return jsonify({"runs": list(reversed(runs))})
 
 
 # ── Startup cleanup ───────────────────────────────────────────────────────────

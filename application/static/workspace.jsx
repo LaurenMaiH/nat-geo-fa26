@@ -12,6 +12,7 @@ const API = {
   post(url, body) {
     return this.request(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   },
+  upload(url, body) { return this.request(url, {method:'POST', body}); },
 };
 
 const AUTO_NAME = /^(Cluster \d+|Unassigned)$/;
@@ -63,7 +64,7 @@ function Badge({tone = 'neutral', children, dot = false}) {
 }
 
 function Button({variant = 'secondary', icon, children, className = '', ...props}) {
-  return <button className={`button button-${variant} ${className}`} {...props}>{icon && <Icon name={icon} size={16}/>}<span>{children}</span></button>;
+  return <button type="button" className={`button button-${variant} ${className}`} {...props}>{icon && <Icon name={icon} size={16}/>}<span>{children}</span></button>;
 }
 
 function EmptyState({icon = 'species', title, body, action}) {
@@ -77,13 +78,28 @@ function Toast({toast, onClose, onUndo}) {
   return <div className={`toast ${toast.error ? 'toast-error' : ''} ${toast.warn ? 'toast-warn' : ''}`} role="status"><span className="toast-symbol"><Icon name={toast.error || toast.warn ? 'alert' : 'check'} size={16}/></span><div><strong>{toast.error ? 'Something went wrong' : (toast.title || 'Saved')}</strong><p>{toast.error || toast.text}</p>{toast.historyId && onUndo && <button className="text-button toast-undo" onClick={() => onUndo(toast.historyId)}>Undo</button>}</div><button className="icon-button" onClick={onClose} aria-label="Dismiss"><Icon name="close" size={15}/></button></div>;
 }
 
-function TopNav({view, setView, deployments, currentDeployment, onDeploymentChange, openSettings, openHelp}) {
+function ConnectionPills({connections}) {
+  if (!connections) return null;
+  return <div className="connection-pills" aria-label="Connection status">{['backend','dropbox','tator','models'].map(id => {
+    const item = connections[id] || {};
+    const ready = ['connected','ready'].includes(item.status);
+    const warning = ['configured','download_required'].includes(item.status);
+    return <span key={id} className={ready?'ready':warning?'warning':'offline'} title={`${item.label || pretty(id)}: ${pretty(item.status || 'unknown')}`}><i/>{item.label || pretty(id)}</span>;
+  })}</div>;
+}
+
+function TopNav({view, setView, deployments, currentDeployment, onDeploymentChange, openSettings, openHelp, connections}) {
   const tabs = [
-    ['home', 'Homepage', 'home'], ['pipeline', 'Pipeline', 'pipeline'], ['review', 'Review', 'review'], ['species', 'Species', 'species'], ['training', 'Training', 'history'],
+    ['home', 'Homepage', 'home'],
+['pipeline', 'Detection Pipeline', 'pipeline'],
+['review', 'Cluster Review', 'review'],
+['species', 'Species', 'species'],
+['training', 'Training', 'history'],
   ];
   return <header className="top-nav">
     <nav aria-label="Primary navigation">{tabs.map(([id, label, icon]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => setView(id)}><Icon name={icon} size={17}/>{label}</button>)}</nav>
     <div className="global-tools">
+      <ConnectionPills connections={connections}/>
       <label className="deployment-picker"><span>Deployment</span><select value={currentDeployment} onChange={e => onDeploymentChange(e.target.value)} aria-label="Deployment">{deployments.map(d => <option value={d.deployment_id} key={d.deployment_id}>{d.deployment_id}</option>)}</select><Icon name="down" size={13}/></label>
       <button className="icon-button" onClick={openHelp} aria-label="Keyboard shortcuts"><Icon name="help"/></button>
       <button className="icon-button" onClick={openSettings} aria-label="Settings"><Icon name="settings"/></button>
@@ -112,7 +128,7 @@ function PipelineStrip({pipeline, videos, expanded, setExpanded}) {
   ];
   const activeIndex = definitions.findIndex(([, stages]) => stages.includes(active));
   return <section className="surface pipeline-card">
-    <div className="section-heading"><div><span className="eyebrow">Processing</span><h2>Pipeline progress</h2></div><button className="text-button" onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide details' : 'View details'} <Icon name={expanded ? 'down' : 'chevron'} size={14}/></button></div>
+    <div className="section-heading"><div><span className="eyebrow">Processing</span><h2>Detection pipeline progress</h2></div><button className="text-button" onClick={() => setExpanded(!expanded)}>{expanded ? 'Hide details' : 'View details'} <Icon name={expanded ? 'down' : 'chevron'} size={14}/></button></div>
     <div className="pipeline-strip">{definitions.map(([name], i) => {
       let status = hasData && !pipeline?.running ? 'complete' : 'pending';
       if (pipeline?.running) status = i < activeIndex ? 'complete' : i === activeIndex ? 'active' : 'pending';
@@ -143,7 +159,7 @@ function HomePage({state, videos, species, classifier, versions, pipeline, missi
     <section className="surface overview-card">
       <div className="overview-copy"><span className="eyebrow">Deployment overview</span><h2>{mission || 'No mission selected'}</h2><p>Review progress is saved automatically across this deployment.</p></div>
       <div className="metric-row"><Metric label="Total videos" value={videos.length}/><Metric label="Videos processed" value={processed}/><Metric label="Videos reviewed" value={reviewed}/><Metric label="Confirmed taxa" value={confirmed.length}/></div>
-      <div className="overview-action"><Progress value={completion} label="Review completion"/><Button variant="primary" icon="arrow" disabled={!videos.length} onClick={onContinue}>Continue Review</Button></div>
+      <div className="overview-action"><Progress value={completion} label="Cluster review completion"/><Button variant="primary" icon="arrow" disabled={!videos.length} onClick={onContinue}>Continue Cluster Review</Button></div>
     </section>
     <PipelineStrip pipeline={pipeline} videos={videos} expanded={pipelineOpen} setExpanded={setPipelineOpen}/>
     <div className="home-grid">
@@ -163,14 +179,28 @@ function HomePage({state, videos, species, classifier, versions, pipeline, missi
 
 const PIPELINE_PHASES = ['starting', 'downloading', 'resizing', 'detecting', 'cropping', 'embedding', 'done'];
 
+function RunConfirmation({plan, busy, onClose, onConfirm}) {
+  if (!plan) return null;
+  return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&!busy&&onClose()}><div className="modal run-confirmation" role="dialog" aria-modal="true" aria-label="Confirm detection run"><div className="modal-header"><div><span className="eyebrow">Ready to process</span><h2>Confirm detection run</h2></div><button className="icon-button" disabled={busy} onClick={onClose}><Icon name="close"/></button></div><div className="run-confirm-grid"><div><span>Deployment</span><strong>{plan.deployment_id}</strong></div><div><span>Mission</span><strong>{plan.mission_id}</strong></div><div><span>Source</span><strong>{pretty(plan.source_type)}</strong></div><div><span>Video range</span><strong>{plan.selected_count} selected</strong></div><div><span>To process</span><strong>{plan.queued_count}</strong></div><div><span>Already complete</span><strong>{plan.skipped_count}</strong></div></div><div className="preflight-checks">{(plan.checks||[]).map(check=><div key={check.id} className={check.status}><span>{check.status==='ready'?<Icon name="check" size={14}/>:<Icon name="alert" size={14}/>}</span><div><strong>{check.label}</strong><small>{check.detail}</small></div></div>)}</div><div className="preservation-note"><Icon name="history" size={17}/><span>Existing classifications and researcher corrections remain in <span className="mono">state.json</span>. Completed videos are skipped.</span></div><div className="modal-footer"><span/><div><Button variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button><Button variant="primary" icon="play" disabled={busy||!plan.ok} onClick={onConfirm}>{busy?'Starting…':'Start detection'}</Button></div></div></div></div>;
+}
+
 function PipelinePage({deployments, currentDeployment, currentMission, videos, state, pipeline, setPipeline, onRefresh, onReviewResults, onToast}) {
   const [status, setStatus] = useState(pipeline);
   const [log, setLog] = useState([]);
   const [processedMissions, setProcessedMissions] = useState([]);
   const [sourceInfo, setSourceInfo] = useState({local_video_root:null, dropbox_configured:true});
+  const [sourceVideos, setSourceVideos] = useState([]);
+  const [sourceVideosLoading, setSourceVideosLoading] = useState(false);
+  const [uploadingVideos, setUploadingVideos] = useState(false);
+  const [uploadedVideoCount, setUploadedVideoCount] = useState(0);
+  const [preflight, setPreflight] = useState(null);
+  const [checkingSetup, setCheckingSetup] = useState(false);
+  const [confirmPlan, setConfirmPlan] = useState(null);
+  const [startingPipeline, setStartingPipeline] = useState(false);
+  const [runHistory, setRunHistory] = useState([]);
   const [config, setConfig] = useState({
     deployment_id: currentDeployment || '', new_deployment_id: '', source_type: 'dropbox', source_root: '',
-    mission_id: currentMission || '', mission_path: '', start_from: '', conf_threshold: .15,
+    mission_id: currentMission || '', mission_path: '', start_from: '', end_at: '', conf_threshold: .15,
     iou_threshold: .70, min_track_len: 3, crops_per_track: 3,
   });
   const [selectedPreview, setSelectedPreview] = useState(() => state?.current_video || videos.find(v=>v.status!=='pending')?.name || videos[0]?.name || '');
@@ -181,6 +211,7 @@ function PipelinePage({deployments, currentDeployment, currentMission, videos, s
   const [stopRequested, setStopRequested] = useState(false);
   const logRef = useRef(null);
   const completedRef = useRef(false);
+  const localPickerRef = useRef(null);
 
   useEffect(() => { setStatus(pipeline); }, [pipeline]);
   useEffect(() => { if (currentDeployment && !config.deployment_id) setConfig(p=>({...p,deployment_id:currentDeployment})); }, [currentDeployment]);
@@ -218,6 +249,35 @@ function PipelinePage({deployments, currentDeployment, currentMission, videos, s
     if (!effectiveDeploymentId) return setProcessedMissions([]);
     API.get(`/api/pipeline/missions?deployment_id=${encodeURIComponent(effectiveDeploymentId)}`).then(setProcessedMissions).catch(()=>setProcessedMissions([]));
   }, [effectiveDeploymentId, status?.current_stage]);
+  useEffect(() => {
+    if (!effectiveDeploymentId || !config.mission_id.trim()) return setRunHistory([]);
+    API.get(`/api/pipeline/runs?deployment_id=${encodeURIComponent(effectiveDeploymentId)}&mission_id=${encodeURIComponent(config.mission_id.trim())}`).then(data=>setRunHistory(data.runs||[])).catch(()=>setRunHistory([]));
+  }, [effectiveDeploymentId, config.mission_id, status?.current_stage]);
+  useEffect(() => { setPreflight(null); }, [effectiveDeploymentId, config.mission_id, config.mission_path, config.start_from, config.end_at, sourceType, sourceRoot, config.conf_threshold, config.iou_threshold, config.min_track_len, config.crops_per_track]);
+  useEffect(() => {
+    const missionId = config.mission_id.trim();
+    if (!missionId || !effectiveDeploymentId || (isNewDeployment && !sourceRoot)) {
+      if (!uploadedVideoCount) setSourceVideos([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setSourceVideosLoading(true);
+      try {
+        const result = await API.post('/api/pipeline/source-videos', {
+          deployment_id: effectiveDeploymentId, mission_id: missionId,
+          source_type: sourceType, source_root: sourceRoot, mission_path: config.mission_path,
+        });
+        setSourceVideos(result.videos || []);
+        setConfig(previous => ({
+          ...previous,
+          start_from: previous.start_from && !(result.videos || []).includes(previous.start_from) ? '' : previous.start_from,
+          end_at: previous.end_at && !(result.videos || []).includes(previous.end_at) ? '' : previous.end_at,
+        }));
+      } catch (_) { setSourceVideos([]); }
+      finally { setSourceVideosLoading(false); }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [effectiveDeploymentId, config.mission_id, config.mission_path, sourceType, sourceRoot, isNewDeployment, uploadedVideoCount]);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [log]);
   useEffect(() => {
     if (!selectedPreview) return setPreviewTracks([]);
@@ -227,15 +287,50 @@ function PipelinePage({deployments, currentDeployment, currentMission, videos, s
     if (!videos.some(v=>v.name===selectedPreview)) setSelectedPreview(state?.current_video || videos.find(v=>v.status!=='pending')?.name || videos[0]?.name || '');
   }, [videos, state]);
 
+  const checkSetup = async () => {
+    setCheckingSetup(true); setStartError('');
+    try {
+      const plan = await API.post('/api/pipeline/preflight', {...config, deployment_id:effectiveDeploymentId});
+      setPreflight(plan); return plan;
+    } catch(error) { setPreflight(null); setStartError(error.message); return null; }
+    finally { setCheckingSetup(false); }
+  };
+  const requestStart = async () => {
+    const plan = preflight || await checkSetup();
+    if (plan) setConfirmPlan(plan);
+  };
   const startPipeline = async () => {
     setStartError('');
     if (!effectiveDeploymentId || !config.mission_id.trim()) return;
+    setStartingPipeline(true);
     try {
       await API.post('/api/pipeline/start', {...config, deployment_id:effectiveDeploymentId});
       if (isNewDeployment) setConfig(p=>({...p,deployment_id:effectiveDeploymentId,new_deployment_id:''}));
+      setConfirmPlan(null); setPreflight(null);
       await onRefresh(); await refreshStatus();
       onToast({title:'Pipeline started',text:'Video ingestion and detection are running in the background.'});
     } catch(error) { setStartError(error.message); }
+    finally { setStartingPipeline(false); }
+  };
+  const changeSourceType = value => {
+    setSourceVideos([]); setUploadedVideoCount(0);
+    setConfig(previous => ({...previous, source_type:value, source_root:'', mission_path:'', start_from:'',end_at:''}));
+    if (value === 'local') requestAnimationFrame(() => localPickerRef.current?.click());
+  };
+  const uploadLocalVideos = async event => {
+    const files = [...(event.target.files || [])];
+    event.target.value = '';
+    if (!files.length) return;
+    setUploadingVideos(true); setStartError('');
+    try {
+      const body = new FormData(); files.forEach(file => body.append('videos', file, file.name));
+      const result = await API.upload('/api/pipeline/local-upload', body);
+      setSourceVideos(result.videos || []); setUploadedVideoCount(result.n_videos || files.length);
+      setConfig(previous => ({...previous, source_type:'local', source_root:result.source_root,
+        mission_path:result.mission_path, start_from:(result.videos || [])[0] || '',end_at:''}));
+      onToast({title:'Local videos ready', text:`${result.n_videos || files.length} video${(result.n_videos || files.length)===1?'':'s'} added to the detection pipeline.`});
+    } catch(error) { setStartError(error.message); }
+    finally { setUploadingVideos(false); }
   };
   const stopPipeline = async () => {
     setStopRequested(true);
@@ -248,11 +343,11 @@ function PipelinePage({deployments, currentDeployment, currentMission, videos, s
   const overallProgress = status?.videos_total ? status.videos_done/status.videos_total*100 : 0;
   const phaseIndex = PIPELINE_PHASES.indexOf(status?.current_stage);
   const stageDefinitions = [
-    {name:'Video ingestion', phases:['starting','downloading','resizing'], detail:'Source validation and proxy preparation'},
-    {name:'Detection & tracking', phases:['detecting'], detail:'YOLO-World with ByteTrack identities'},
-    {name:'Crop extraction', phases:['cropping'], detail:'Representative early, middle and late crops'},
-    {name:'Embedding', phases:['embedding'], detail:'BioCLIP track embeddings'},
-    {name:'Review ready', phases:['done'], detail:'Clustering and classification continue in Review'},
+    {name:'Video ingestion', phases:['starting','downloading','resizing']},
+    {name:'Detection & tracking', phases:['detecting']},
+    {name:'Crop extraction', phases:['cropping']},
+    {name:'Embedding', phases:['embedding']},
+    {name:'Cluster review ready', phases:['done']},
   ];
   const stageState = definition => {
     if (!status?.current_stage) return 'pending';
@@ -264,33 +359,42 @@ function PipelinePage({deployments, currentDeployment, currentMission, videos, s
   const clusterMap = state?.clusters || {};
   const previewStatus = videos.find(v=>v.name===selectedPreview);
   const canReview = !!(status?.mission_id || config.mission_id || currentMission);
+  const startIndex = config.start_from ? sourceVideos.indexOf(config.start_from) : 0;
+  const endIndex = config.end_at ? sourceVideos.indexOf(config.end_at) : sourceVideos.length-1;
+  const rangeCount = sourceVideos.length && startIndex >= 0 && endIndex >= startIndex ? endIndex-startIndex+1 : 0;
 
   return <main className="pipeline-page">
-    <aside className="pipeline-config-panel">
-      <div className="pipeline-panel-title"><span className="eyebrow">Pipeline setup</span><h1>Detection run</h1><p>Uses the existing YOLO-World, ByteTrack and BioCLIP processing stack.</p></div>
+    <aside className={`pipeline-config-panel ${running?'running':''}`}>
+      <div className="pipeline-panel-title"><span className="eyebrow">Detection pipeline</span><h1>Detection run</h1><p>Uses the existing YOLO-World, ByteTrack and BioCLIP processing stack.</p></div>
+      {running&&status?.plan&&<div className="active-run-plan"><span>Active run</span><strong>{status.plan.mission_id}</strong><small>{status.plan.queued_count} videos · {pretty(status.plan.source_type)}</small></div>}
       <div className="pipeline-config-scroll">
         <label className="field"><span>Deployment</span><select value={config.deployment_id} disabled={running} onChange={e=>setConfig(p=>({...p,deployment_id:e.target.value}))}><option value="" disabled>Select deployment…</option>{deployments.map(d=><option key={d.deployment_id} value={d.deployment_id}>{d.deployment_id} · {d.source_type==='local'?'Local':d.source_type==='tator'?'Tator':'Dropbox'}</option>)}<option value="__new__">New deployment…</option></select></label>
-        {isNewDeployment && <div className="pipeline-new-deployment"><label className="field"><span>Deployment name</span><input value={config.new_deployment_id} disabled={running} onChange={e=>setConfig(p=>({...p,new_deployment_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,'')}))} placeholder="e.g. Reef_Survey_2026"/></label><label className="field"><span>Video source</span><select value={config.source_type} disabled={running} onChange={e=>setConfig(p=>({...p,source_type:e.target.value}))}><option value="dropbox">Dropbox</option><option value="local">Local folder</option></select></label><label className="field"><span>{config.source_type==='local'?'Source folder':'Dropbox root'}</span><input value={config.source_root} disabled={running} onChange={e=>setConfig(p=>({...p,source_root:e.target.value}))} placeholder={config.source_type==='local'?(sourceInfo.local_video_root||'/absolute/path'):'/DeploymentRoot'}/></label>{config.source_type==='dropbox'&&!sourceInfo.dropbox_configured&&<div className="inline-alert"><Icon name="alert" size={16}/><span>Dropbox credentials are not configured on this machine.</span></div>}</div>}
-        <label className="field"><span>Mission ID</span><input value={config.mission_id} disabled={running} onChange={e=>setConfig(p=>({...p,mission_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,'')}))} placeholder="e.g. PLW_dscm_33"/></label>
-        <label className="field"><span>Results video</span><select value={selectedPreview} onChange={e=>setSelectedPreview(e.target.value)} disabled={!videos.length}><option value="">No processed videos</option>{videos.map(v=><option key={v.name} value={v.name}>{v.name} · {v.track_count} tracks</option>)}</select></label>
-        <details className="pipeline-settings" open={false}><summary>Advanced pipeline settings <Icon name="down" size={15}/></summary><div className="pipeline-settings-body"><label className="field"><span>{sourceType==='local'?'Video folder':'Dropbox path'} <small>optional</small></span><input value={config.mission_path} disabled={running} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value}))} placeholder={sourceType==='local'?'{mission_id}/Video':`${sourceRoot||'/DeploymentRoot'}/{mission_id}/Video`}/></label><label className="field"><span>Start from filename <small>optional</small></span><input value={config.start_from} disabled={running} onChange={e=>setConfig(p=>({...p,start_from:e.target.value}))} placeholder="PLW_dscm_33_c007.mp4"/></label><div className="pipeline-range"><label><span>Detection confidence</span><output>{config.conf_threshold.toFixed(2)}</output></label><input type="range" min=".01" max=".9" step=".01" value={config.conf_threshold} disabled={running} onChange={e=>setConfig(p=>({...p,conf_threshold:+e.target.value}))}/></div><div className="pipeline-range"><label><span>Tracking IoU threshold</span><output>{config.iou_threshold.toFixed(2)}</output></label><input type="range" min=".1" max=".9" step=".05" value={config.iou_threshold} disabled={running} onChange={e=>setConfig(p=>({...p,iou_threshold:+e.target.value}))}/></div><div className="pipeline-number-grid"><label className="field"><span>Minimum track length</span><input type="number" min="1" max="20" value={config.min_track_len} disabled={running} onChange={e=>setConfig(p=>({...p,min_track_len:+e.target.value}))}/></label><label className="field"><span>Crops per track</span><input type="number" min="1" max="5" value={config.crops_per_track} disabled={running} onChange={e=>setConfig(p=>({...p,crops_per_track:+e.target.value}))}/></label></div></div></details>
+        {isNewDeployment && <div className="pipeline-new-deployment"><label className="field"><span>Deployment name</span><input value={config.new_deployment_id} disabled={running} onChange={e=>setConfig(p=>({...p,new_deployment_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,'')}))} placeholder="e.g. Reef_Survey_2026"/></label><div className="field"><span>Video source</span><div className="source-choice"><button className={config.source_type==='dropbox'?'active':''} disabled={running} onClick={()=>changeSourceType('dropbox')}><Icon name="upload" size={16}/><span><strong>Dropbox</strong><small>Connected mission folder</small></span></button><button className={config.source_type==='local'?'active':''} disabled={running} onClick={()=>changeSourceType('local')}><Icon name="review" size={16}/><span><strong>Local computer</strong><small>Choose videos now</small></span></button></div></div>{config.source_type==='local'?<div className="local-video-picker"><input ref={localPickerRef} type="file" accept="video/mp4,video/quicktime,.mp4,.mov" multiple onChange={uploadLocalVideos}/><Button variant="secondary" icon="upload" onClick={()=>localPickerRef.current?.click()} disabled={running||uploadingVideos}>{uploadingVideos?'Uploading…':uploadedVideoCount?'Change videos':'Choose videos'}</Button><span>{uploadedVideoCount?`${uploadedVideoCount} video${uploadedVideoCount===1?'':'s'} selected`:'Select one or more videos from this computer'}</span></div>:<label className="field"><span>Dropbox root</span><input value={config.source_root} disabled={running} onChange={e=>setConfig(p=>({...p,source_root:e.target.value,start_from:'',end_at:''}))} placeholder="/DeploymentRoot"/></label>}{config.source_type==='dropbox'&&!sourceInfo.dropbox_configured&&<div className="inline-alert"><Icon name="alert" size={16}/><span>Dropbox credentials are not configured on this machine.</span></div>}</div>}
+        <label className="field"><span>Mission ID</span><input list="pipeline-mission-ids" value={config.mission_id} disabled={running} onChange={e=>setConfig(p=>({...p,mission_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,''),start_from:'',end_at:''}))} placeholder="Type or choose a mission ID"/><datalist id="pipeline-mission-ids">{processedMissions.map(m=><option key={m.mission_id} value={m.mission_id}/>)}</datalist></label>
+        <div className="pipeline-video-range"><label className="field"><span>Start video</span><select value={config.start_from} disabled={running||sourceVideosLoading||!sourceVideos.length} onChange={e=>setConfig(p=>({...p,start_from:e.target.value,end_at:p.end_at&&sourceVideos.indexOf(p.end_at)<sourceVideos.indexOf(e.target.value)?'':p.end_at}))}><option value="">{sourceVideosLoading?'Loading videos…':'First video'}</option>{sourceVideos.map(name=><option key={name} value={name}>{name}</option>)}</select></label><label className="field"><span>End video <small>optional</small></span><select value={config.end_at} disabled={running||sourceVideosLoading||!sourceVideos.length} onChange={e=>setConfig(p=>({...p,end_at:e.target.value}))}><option value="">Last video</option>{sourceVideos.map((name,index)=><option key={name} value={name} disabled={index<Math.max(startIndex,0)}>{name}</option>)}</select></label>{rangeCount>0&&<div className="range-summary"><strong>{rangeCount}</strong><span>of {sourceVideos.length} videos selected</span></div>}</div>
+        <label className="field"><span>Preview video</span><select value={selectedPreview} onChange={e=>setSelectedPreview(e.target.value)} disabled={!videos.length}><option value="">No processed videos</option>{videos.map(v=><option key={v.name} value={v.name}>{v.name} · {v.track_count} tracks</option>)}</select></label>
+        <details className="pipeline-settings" open={false}><summary>Advanced settings <Icon name="down" size={15}/></summary><div className="pipeline-settings-body"><label className="field"><span>{sourceType==='local'?'Video folder':'Dropbox path'} <small>optional</small></span><input value={config.mission_path} disabled={running||uploadedVideoCount>0} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value,start_from:''}))} placeholder={sourceType==='local'?'{mission_id}/Video':`${sourceRoot||'/DeploymentRoot'}/{mission_id}/Video`}/></label><div className="pipeline-range"><label><span>Detection confidence</span><output>{config.conf_threshold.toFixed(2)}</output></label><input type="range" min=".01" max=".9" step=".01" value={config.conf_threshold} disabled={running} onChange={e=>setConfig(p=>({...p,conf_threshold:+e.target.value}))}/></div><div className="pipeline-range"><label><span>Tracking IoU threshold</span><output>{config.iou_threshold.toFixed(2)}</output></label><input type="range" min=".1" max=".9" step=".05" value={config.iou_threshold} disabled={running} onChange={e=>setConfig(p=>({...p,iou_threshold:+e.target.value}))}/></div><div className="pipeline-number-grid"><label className="field"><span>Minimum track length</span><input type="number" min="1" max="20" value={config.min_track_len} disabled={running} onChange={e=>setConfig(p=>({...p,min_track_len:+e.target.value}))}/></label><label className="field"><span>Crops per track</span><input type="number" min="1" max="5" value={config.crops_per_track} disabled={running} onChange={e=>setConfig(p=>({...p,crops_per_track:+e.target.value}))}/></label></div></div></details>
+        {preflight&&<div className="preflight-summary"><div><Icon name="check" size={15}/><span><strong>Setup ready</strong><small>{preflight.queued_count} videos will run; {preflight.skipped_count} complete videos will be skipped.</small></span></div><button className="text-button" onClick={checkSetup}>Check again</button></div>}
         {startError&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{startError}</span></div>}
       </div>
-      <div className="pipeline-run-actions">{running?<Button variant="danger" onClick={stopPipeline} disabled={stopRequested}>{stopRequested?'Stopping after current video…':'Stop after current video'}</Button>:<Button variant="primary" icon="play" onClick={startPipeline} disabled={!effectiveDeploymentId||!config.mission_id.trim()}>Run Pipeline</Button>}<small>Completed videos are skipped automatically; saved review annotations remain in state.json.</small></div>
+      <div className="pipeline-run-actions">{running?<Button variant="danger" onClick={stopPipeline} disabled={stopRequested}>{stopRequested?'Stopping after current video…':'Stop after current video'}</Button>:<><Button variant="secondary" onClick={checkSetup} disabled={!effectiveDeploymentId||!config.mission_id.trim()||uploadingVideos||checkingSetup}>{checkingSetup?'Checking…':'Check setup'}</Button><Button variant="primary" icon="play" onClick={requestStart} disabled={!effectiveDeploymentId||!config.mission_id.trim()||uploadingVideos||checkingSetup}>Review &amp; Run</Button></>}<small>Completed videos are skipped automatically; saved cluster-review annotations remain in state.json.</small></div>
     </aside>
 
     <section className="pipeline-workspace">
-      <header className="pipeline-workspace-header"><div><span className="eyebrow">Automated processing</span><h1>{status?.mission_id || config.mission_id || 'Pipeline monitor'}</h1></div><div><Badge dot tone={running?'info':done?'success':status?.errors?.length?'error':'neutral'}>{running?'Running':done?'Complete':status?.errors?.length?'Needs attention':'Idle'}</Badge><Button variant="secondary" icon="review" disabled={!canReview} onClick={()=>onReviewResults(effectiveDeploymentId||currentDeployment,status?.mission_id||config.mission_id||currentMission,selectedPreview)}>Review Results</Button></div></header>
+      <header className="pipeline-workspace-header"><div><span className="eyebrow">Automated processing</span><h1>{status?.mission_id || config.mission_id || 'Detection pipeline monitor'}</h1></div><div><Badge dot tone={running?'info':done?'success':status?.errors?.length?'error':'neutral'}>{running?'Running':done?'Complete':status?.errors?.length?'Needs attention':'Idle'}</Badge><Button variant="secondary" icon="review" disabled={!canReview} onClick={()=>onReviewResults(effectiveDeploymentId||currentDeployment,status?.mission_id||config.mission_id||currentMission,selectedPreview)}>Cluster Review</Button></div></header>
       <div className="pipeline-workspace-scroll">
-        <section className="surface pipeline-stage-card"><div className="pipeline-stage-header"><div><span className="eyebrow">Live workflow</span><h2>Processing progress</h2></div><Progress value={overallProgress} label={`${status?.videos_done||0} of ${status?.videos_total||0} videos`}/></div><div className="pipeline-stage-list">{stageDefinitions.map((definition,index)=>{const phase=stageState(definition);return <React.Fragment key={definition.name}><div className={`pipeline-stage-item ${phase}`}><span>{phase==='complete'?<Icon name="check" size={14}/>:phase==='failed'?<Icon name="alert" size={14}/>:index+1}</span><div><strong>{definition.name}</strong><small>{definition.detail}</small></div></div>{index<stageDefinitions.length-1&&<i className={`pipeline-stage-connector ${phase==='complete'?'complete':''}`}/>}</React.Fragment>})}</div>{status?.current_video&&<div className="pipeline-current-video"><div><span>Currently processing</span><strong className="mono">{status.current_video}</strong></div>{status.frame_progress&&<div><span>Frame progress</span><strong className="mono">{status.frame_progress.current.toLocaleString()} / {status.frame_progress.total.toLocaleString()}</strong></div>}<div><span>Active stage</span><strong>{pretty(status.current_stage)}</strong></div></div>}</section>
+        <section className="surface pipeline-stage-card"><div className="pipeline-stage-header"><div><span className="eyebrow">Live workflow</span><h2>Processing progress</h2></div><Progress value={overallProgress} label={`${status?.videos_done||0} of ${status?.videos_total||0} videos`}/></div><div className="pipeline-stage-list">{stageDefinitions.map((definition,index)=>{const phase=stageState(definition);return <React.Fragment key={definition.name}><div className={`pipeline-stage-item ${phase}`}><span>{phase==='complete'?<Icon name="check" size={14}/>:phase==='failed'?<Icon name="alert" size={14}/>:index+1}</span><div><strong>{definition.name}</strong></div></div>{index<stageDefinitions.length-1&&<i className={`pipeline-stage-connector ${phase==='complete'?'complete':''}`}/>}</React.Fragment>})}</div>{status?.current_video&&<div className="pipeline-current-video"><div><span>Currently processing</span><strong className="mono">{status.current_video}</strong></div>{status.frame_progress&&<div><span>Frame progress</span><strong className="mono">{status.frame_progress.current.toLocaleString()} / {status.frame_progress.total.toLocaleString()}</strong></div>}<div><span>Active stage</span><strong>{pretty(status.current_stage)}</strong></div></div>}</section>
         <div className="pipeline-main-grid">
           <section className="surface pipeline-preview-card"><div className="pipeline-card-heading"><div><span className="eyebrow">Detection results</span><h2>{selectedPreview||'Video preview'}</h2></div><div>{previewStatus&&<Badge tone={previewStatus.status==='approved'?'success':previewStatus.status==='processed'?'info':'neutral'}>{pretty(previewStatus.status)}</Badge>}<button className={`icon-button ${showOverlay?'active':''}`} onClick={()=>setShowOverlay(!showOverlay)} aria-label="Toggle bounding boxes"><Icon name={showOverlay?'eye':'eyeOff'}/></button></div></div>{selectedPreview?<VideoPlayer video={selectedPreview} showOverlay={showOverlay} clusters={clusterMap} tracks={previewTracks} seekFrame={null} speed={speed} onSpeed={setSpeed}/>:<EmptyState icon="review" title="No processed video selected" body="Run the pipeline or choose an existing results video to inspect detections."/>}<div className="pipeline-preview-summary"><div><span>Detected tracks</span><strong>{previewStatus?.track_count||0}</strong></div><div><span>Assigned clusters</span><strong>{new Set(previewTracks.map(t=>t.cluster_id).filter(id=>id&&id!=='noise')).size}</strong></div><div><span>Unassigned tracks</span><strong>{previewTracks.filter(t=>t.cluster_id==='noise').length}</strong></div></div></section>
-          <aside className="pipeline-results-column"><section className="surface pipeline-stats-card"><span className="eyebrow">Run summary</span><div className="pipeline-stat-grid"><Metric label="Videos processed" value={status?.videos_done||0}/><Metric label="Tracks generated" value={status?.tracks_found||0}/><Metric label="Embeddings" value={status?.embeddings_total||0}/><Metric label="Errors" value={status?.errors?.length||0} accent={status?.errors?.length?'warning':undefined}/></div>{status?.embedding_weights&&status.embedding_weights!=='finetuned'&&<div className="inline-alert"><Icon name="alert" size={16}/><span>{status.embedding_weights==='placeholder'?'No embedding model loaded; processing stopped safely.':'Pretrained BioCLIP weights were used instead of the fine-tuned checkpoint.'}</span></div>}</section><section className="surface processed-missions"><div className="pipeline-card-heading"><div><span className="eyebrow">Deployment output</span><h2>Processed missions</h2></div></div>{processedMissions.length?processedMissions.map(m=><div className="processed-mission-row" key={m.mission_id}><span><strong>{m.mission_id}</strong><small>{m.n_embeddings} track embeddings</small></span><Button variant="ghost" onClick={()=>onReviewResults(effectiveDeploymentId||currentDeployment,m.mission_id,null)}>Review</Button></div>):<p>No processed missions for this deployment.</p>}</section></aside>
+          <aside className="pipeline-results-column"><section className="surface pipeline-stats-card"><span className="eyebrow">Run summary</span><div className="pipeline-stat-grid"><Metric label="Videos processed" value={status?.videos_done||0}/><Metric label="Tracks generated" value={status?.tracks_found||0}/><Metric label="Embeddings" value={status?.embeddings_total||0}/><Metric label="Errors" value={status?.errors?.length||0} accent={status?.errors?.length?'warning':undefined}/></div>{status?.embedding_weights&&status.embedding_weights!=='finetuned'&&<div className="inline-alert"><Icon name="alert" size={16}/><span>{status.embedding_weights==='placeholder'?'No embedding model loaded; processing stopped safely.':'Pretrained BioCLIP weights were used instead of the fine-tuned checkpoint.'}</span></div>}</section><section className="surface processed-missions"><div className="pipeline-card-heading"><div><span className="eyebrow">Deployment output</span><h2>Processed missions</h2></div></div>{processedMissions.length?processedMissions.map(m=><div className="processed-mission-row" key={m.mission_id}><span><strong>{m.mission_id}</strong><small>{m.n_embeddings} track embeddings</small></span><Button variant="ghost" onClick={()=>onReviewResults(effectiveDeploymentId||currentDeployment,m.mission_id,null)}>Cluster Review</Button></div>):<p>No processed missions for this deployment.</p>}</section></aside>
         </div>
+        {status?.queue?.length>0&&<section className="surface pipeline-queue-card"><div className="pipeline-card-heading"><div><span className="eyebrow">Per-video status</span><h2>Processing queue</h2></div><Badge tone="info">{status.queue.length} videos</Badge></div><div className="pipeline-queue-list">{status.queue.map((item,index)=><div key={item.name} className={item.status}><span>{item.status==='complete'?<Icon name="check" size={13}/>:item.status==='failed'?<Icon name="alert" size={13}/>:String(index+1).padStart(2,'0')}</span><strong className="mono">{item.name}</strong><Badge tone={item.status==='complete'?'success':item.status==='processing'?'info':item.status==='failed'?'error':'neutral'}>{pretty(item.status)}</Badge>{item.tracks!=null&&<small>{item.tracks} tracks</small>}</div>)}</div></section>}
         {status?.errors?.length>0&&<section className="surface pipeline-errors"><div className="pipeline-card-heading"><div><span className="eyebrow">Needs attention</span><h2>Processing errors</h2></div><Badge tone="error">{status.errors.length} errors</Badge></div>{status.errors.map((error,index)=><div key={`${error.video}-${index}`}><strong className="mono">{error.video}</strong><span>{error.error}</span></div>)}</section>}
+        {runHistory.length>0&&<details className="surface pipeline-history"><summary><div><span className="eyebrow">Reproducibility</span><h2>Run history</h2></div><span>{runHistory.length} recent runs <Icon name="down" size={15}/></span></summary><div className="run-history-list">{runHistory.map((run,index)=><div key={`${run.started_at||index}`}><span><strong>{formatDate(run.started_at)}</strong><small>{run.finished_at?'Complete':'Interrupted'} · {run.videos?.length||0} videos</small></span><span><small>Device</small><strong>{run.machine?.device||'Unknown'}</strong></span><span><small>Threshold</small><strong>{run.settings?.conf_threshold??'Default'}</strong></span><span><small>Weights</small><strong>{run.embedding_weights||'Unknown'}</strong></span></div>)}</div></details>}
         <details className="surface pipeline-log" open={false}><summary><div><span className="eyebrow">Technical details</span><h2>Processing log</h2></div><span>{log.length} entries <Icon name="down" size={15}/></span></summary><div ref={logRef} className="pipeline-log-window">{log.length?log.map((line,index)=><div key={index} className={line.includes('FATAL')||line.includes('ERROR')?'error':line.includes('✓')?'success':line.includes('→')?'active':''}>{line}</div>):<span>No output yet. Run the pipeline to begin.</span>}</div></details>
       </div>
     </section>
+    <RunConfirmation plan={confirmPlan} busy={startingPipeline} onClose={()=>setConfirmPlan(null)} onConfirm={startPipeline}/>
   </main>;
 }
 
@@ -443,6 +547,44 @@ function ClusterBrowser({open, onClose, clusters, onSelect}) {
   return <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="modal cluster-browser" role="dialog" aria-modal="true" aria-label="Deployment clusters"><div className="modal-header"><div><span className="eyebrow">Deployment-wide</span><h2>Cluster browser</h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><label className="search-field"><Icon name="search" size={15}/><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="Search clusters"/></label><div className="browser-grid">{visible.map(c => <button key={c.id} onClick={() => {onSelect(c.id); onClose();}}><span className="browser-image">{c.representative ? <img src={cropUrl(c.representative)}/> : <Icon name="species"/>}</span><span><strong><i>{c.name}</i></strong><small>{c.track_keys?.length || 0} tracks · {c.verification_status === 'verified' ? 'Verified' : 'Needs review'}</small></span><i className="swatch" style={{background:c.color}}/></button>)}</div></div></div>;
 }
 
+function TatorExportModal({open, onClose, onToast}) {
+  const [preview, setPreview] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState('');
+  const loadPreview = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const [plan, prior] = await Promise.all([API.post('/api/tator/preview',{}),API.get('/api/tator/history')]);
+      setPreview(plan); setHistory(prior.exports||[]);
+    } catch(e) { setPreview(null); setError(e.message); }
+    finally { setLoading(false); }
+  }, []);
+  useEffect(() => { if (open) loadPreview(); }, [open, loadPreview]);
+  if (!open) return null;
+  const startExport = async () => {
+    setExporting(true); setError('');
+    try {
+      await API.post('/api/tator/transfer',{});
+      while (true) {
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        const next = await API.get('/api/tator/status');
+        if (next.status==='running') continue;
+        if (next.status==='error') throw new Error(next.error||'Tator export failed.');
+        const result = next.result||{};
+        setHistory((await API.get('/api/tator/history')).exports||[]);
+        onToast({title:result.already_present?'Tator is up to date':'Exported to Tator',text:result.already_present?'The matching immutable version already contains these annotations.':`${result.created_localizations||0} boxes and ${result.created_tracks||0} tracks were created.`});
+        setPreview(p=>p?{...p,version:{...p.version,id:result.version_id,action:'reuse'}}:p);
+        break;
+      }
+    } catch(e) { setError(e.message); }
+    finally { setExporting(false); }
+  };
+  const testConnection = async () => {setLoading(true);setError('');try{await API.post('/api/tator/test',{});await loadPreview();}catch(e){setError(e.message);setLoading(false);}};
+  return <div className="modal-backdrop"><div className="modal tator-export-modal" role="dialog" aria-modal="true" aria-label="Export annotations to Tator"><div className="modal-header"><div><span className="eyebrow">External annotation layer</span><h2>Export to Tator</h2></div><button type="button" className="icon-button" disabled={exporting} onClick={onClose}><Icon name="close"/></button></div>{loading?<div className="modal-loading"><span className="loading-orb"/><strong>Checking project, media, and annotation schema…</strong></div>:preview?<div className="tator-export-body"><section className="tator-destination"><div><span>Destination</span><strong>{preview.project_name}</strong><small>{preview.project_id} · {preview.media_count} of {preview.media_total} media matched</small></div><Badge dot tone={preview.ok?'success':'error'}>{preview.ok?'Ready':'Blocked'}</Badge></section><div className="tator-counts"><Metric label="Detections" value={preview.detection_count}/><Metric label="Tracks" value={preview.track_count}/><Metric label="Clusters" value={preview.cluster_count}/><Metric label="Species labels" value={preview.species_count}/></div><section><span className="eyebrow">Annotation mapping</span><div className="mapping-table">{preview.mapping.map(row=><div key={row.source}><strong>{row.source}</strong><Icon name="arrow" size={14}/><span><strong>{row.target}</strong><small>{row.detail}</small></span></div>)}</div></section><section className="tator-schema"><div><span>Localization type</span><strong>{preview.localization_type.name}</strong><Badge tone={preview.localization_type.action==='reuse'?'info':'warning'}>{preview.localization_type.action}</Badge></div><div><span>Track state type</span><strong>{preview.track_type.name}</strong><Badge tone={preview.track_type.action==='reuse'?'info':'warning'}>{preview.track_type.action}</Badge></div><div><span>Version</span><strong>{preview.version.name}</strong><Badge tone={preview.version.action==='reuse'?'info':'warning'}>{preview.version.action}</Badge></div></section>{preview.missing_media?.length>0&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{preview.missing_media.length} processed videos do not have a unique Tator media match: {preview.missing_media.slice(0,5).join(', ')}{preview.missing_media.length>5?'…':''}</span></div>}<div className="preservation-note"><Icon name="history" size={17}/><span>Each output fingerprint uses an immutable Tator Version. Stable elemental IDs relate variants across versions; existing marks, edits, and deleted variants are preserved rather than patched.</span></div>{history.length>0&&<details className="tator-history"><summary>Previous exports ({history.length}) <Icon name="down" size={14}/></summary>{history.slice().reverse().slice(0,5).map((item,index)=><div key={`${item.finished_at}-${index}`}><span><strong>{formatDate(item.finished_at)}</strong><small>Version {item.version_id}</small></span><span>{item.created_localizations||0} boxes · {item.created_tracks||0} tracks</span></div>)}</details>}</div>:<div className="modal-loading error"><Icon name="alert" size={24}/><strong>Export preview unavailable</strong><p>{error||'Tator is not configured.'}</p></div>}{error&&preview&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{error}</span></div>}<div className="modal-footer"><Button variant="secondary" onClick={testConnection} disabled={loading||exporting}>Test connection</Button><div><Button variant="ghost" onClick={onClose} disabled={exporting}>Close</Button><Button variant="primary" icon="upload" onClick={startExport} disabled={!preview?.ok||exporting||loading}>{exporting?'Exporting…':'Export annotations'}</Button></div></div></div></div>;
+}
+
 function ReviewPage({state, setState, videos, setVideos, mission, missions, onMission, onToast, onSpeciesRefresh}) {
   const [video, setVideo] = useState(() => {
     const target = localStorage.getItem('natgeo.targetVideo');
@@ -458,6 +600,7 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
   const [speed, setSpeed] = useState(1);
   const [seekFrame, setSeekFrame] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [tatorOpen, setTatorOpen] = useState(false);
   const [correcting, setCorrecting] = useState(false);
   const [browser, setBrowser] = useState(false);
   const [leftWidth, setLeftWidth] = useState(260);
@@ -533,13 +676,14 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
     <VideoQueue videos={videos} selected={video} onSelect={selectVideo} missions={missions} mission={mission} onMission={onMission} state={state} collapsed={queueCollapsed} setCollapsed={setQueueCollapsed}/>
     {!queueCollapsed && <div className="resize-handle left" onPointerDown={e => startResize('left',e)}/>}
     <section className="review-center">
-      <div className="review-toolbar"><div><span className="mono">{video || 'Select a video'}</span>{video && <Badge tone={videos.find(v=>v.name===video)?.status === 'approved' ? 'success' : 'info'}>{pretty(videos.find(v=>v.name===video)?.status)}</Badge>}</div><div><button className={`icon-button ${showOverlay?'active':''}`} onClick={() => setShowOverlay(!showOverlay)} title="Toggle detection overlays"><Icon name={showOverlay?'eye':'eyeOff'}/></button><Button variant="ghost" onClick={previous}>Previous</Button><Button variant="primary" onClick={approveNext} disabled={!video || loading}>Approve &amp; Next</Button></div></div>
+      <div className="review-toolbar"><div><span className="mono">{video || 'Select a video'}</span>{video && <Badge tone={videos.find(v=>v.name===video)?.status === 'approved' ? 'success' : 'info'}>{pretty(videos.find(v=>v.name===video)?.status)}</Badge>}</div><div><Button variant="secondary" icon="upload" onClick={()=>setTatorOpen(true)}>Export to Tator</Button><button className={`icon-button ${showOverlay?'active':''}`} onClick={() => setShowOverlay(!showOverlay)} title="Toggle detection overlays"><Icon name={showOverlay?'eye':'eyeOff'}/></button><Button variant="ghost" onClick={previous}>Previous</Button><Button variant="primary" onClick={approveNext} disabled={!video || loading}>Approve &amp; Next</Button></div></div>
       <div className="review-scroll">{video ? <><VideoPlayer video={video} showOverlay={showOverlay} clusters={clusterMap} tracks={tracks} seekFrame={seekFrame} speed={speed} onSpeed={setSpeed}/><ClusterStrip clusters={clusters} tracks={tracks} selected={selectedCluster} onSelect={setSelectedCluster} onSeek={frame => {setSeekFrame(null); requestAnimationFrame(()=>setSeekFrame(frame));}} onTrackSelect={key => setSelectedTracks(prev => {const next=new Set(prev);next.has(key)?next.delete(key):next.add(key);return next;})} selectedTracks={selectedTracks} onExpand={() => setBrowser(true)}/></> : <EmptyState icon="review" title="Select a video" body="Choose a video from the queue to begin reviewing footage."/>}</div>
     </section>
     {!classCollapsed && <div className="resize-handle right" onPointerDown={e => startResize('right',e)}/>}
     <ClassificationPanel cluster={cluster} tracks={tracks} selectedTracks={selectedTracks} onConfirm={() => classify('confirm')} onReject={() => setCorrecting(true)} onUncertain={() => classify('uncertain')} onMove={moveTracks} clusters={clusters} collapsed={classCollapsed} setCollapsed={setClassCollapsed}/>
     <ClusterBrowser open={browser} onClose={() => setBrowser(false)} clusters={clusters} onSelect={setSelectedCluster}/>
     {correcting && <TaxonomyModal title="Correct Identification" cluster={cluster} selectedTracks={selectedTracks} onClose={() => setCorrecting(false)} onSave={payload => classify('correct', payload)}/>}
+    <TatorExportModal open={tatorOpen} onClose={()=>setTatorOpen(false)} onToast={onToast}/>
   </main>;
 }
 
@@ -782,23 +926,12 @@ function TrainingPage({classifier, reloadKey, query, setQuery, onToast, onUndo, 
 function HelpDialog({open, onClose}) {
   if (!open) return null;
   const shortcuts = [['A','Confirm label'],['R','Reject label'],['U','Mark uncertain'],['Space','Play or pause footage'],['← / →','Previous or next video']];
-  return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal small-modal"><div className="modal-header"><div><span className="eyebrow">Review productivity</span><h2>Keyboard shortcuts</h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><div className="shortcut-list">{shortcuts.map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div><p className="hint">Shortcuts are disabled while typing in a field.</p></div></div>;
+  return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal small-modal"><div className="modal-header"><div><span className="eyebrow">Cluster review productivity</span><h2>Keyboard shortcuts</h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><div className="shortcut-list">{shortcuts.map(([key,label])=><div key={key}><kbd>{key}</kbd><span>{label}</span></div>)}</div><p className="hint">Shortcuts are disabled while typing in a field.</p></div></div>;
 }
 
 function SettingsDialog({open, onClose, onReset, onRetrain}) {
   if (!open) return null;
   return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal small-modal"><div className="modal-header"><div><span className="eyebrow">Advanced</span><h2>Workspace settings</h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><div className="settings-list"><div><span><strong>Retrain classifier</strong><small>Use accumulated verified feedback in the next model version.</small></span><Button variant="secondary" onClick={onRetrain}>Retrain</Button></div><div><span><strong>Restart clustering</strong><small>Clears the current mission’s clustering state. Existing exports are not changed.</small></span><Button variant="danger" onClick={onReset}>Restart</Button></div></div></div></div>;
-}
-
-function ImportDialog({open, onClose, deployment, onStarted}) {
-  const [mission, setMission] = useState('');
-  const [sourceType, setSourceType] = useState('dropbox');
-  const [sourceRoot, setSourceRoot] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  if (!open) return null;
-  const start = async () => {setBusy(true);setError('');try{await API.post('/api/pipeline/start',{deployment_id:deployment,mission_id:mission.trim(),source_type:sourceType,source_root:sourceRoot.trim()});onStarted();onClose();}catch(e){setError(e.message);}finally{setBusy(false);}};
-  return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal import-modal"><div className="modal-header"><div><span className="eyebrow">New footage</span><h2>Import mission</h2></div><button className="icon-button" onClick={onClose}><Icon name="close"/></button></div><p className="modal-lead">Start the existing ingestion, detection, tracking, clustering, and classification pipeline for a mission.</p><div className="form-grid"><label className="field"><span>Deployment</span><input value={deployment} disabled/></label><label className="field"><span>Mission ID</span><input autoFocus value={mission} onChange={e=>setMission(e.target.value.replace(/[^A-Za-z0-9_-]/g,''))} placeholder="e.g. PLW_dscm_12"/></label><label className="field"><span>Source type</span><select value={sourceType} onChange={e=>setSourceType(e.target.value)}><option value="dropbox">Dropbox</option><option value="local">Local folder</option></select></label><label className="field"><span>{sourceType==='dropbox'?'Dropbox root':'Local source root'}</span><input value={sourceRoot} onChange={e=>setSourceRoot(e.target.value)} placeholder={sourceType==='dropbox'?'/NatGeo/Expedition':'/absolute/path/to/videos'}/></label></div><details className="disclosure"><summary>Advanced pipeline settings <Icon name="down" size={14}/></summary><p>Detection thresholds and restart stages use backend defaults. Adjust them only when a specific research protocol requires it.</p></details>{error&&<div className="inline-alert"><Icon name="alert" size={16}/><span>{error}</span></div>}<div className="modal-footer"><span/><div><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" icon="upload" onClick={start} disabled={busy||!mission.trim()}>{busy?'Starting…':'Start import'}</Button></div></div></div></div>;
 }
 
 function App() {
@@ -813,10 +946,10 @@ function App() {
   const [classifier, setClassifier] = useState(null);
   const [versions, setVersions] = useState(null);
   const [pipeline, setPipeline] = useState(null);
+  const [connections, setConnections] = useState(null);
   const [toast, setToast] = useState(null);
   const [settings, setSettings] = useState(false);
   const [help, setHelp] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
   const [speciesOpenId, setSpeciesOpenId] = useState(null);
   const [trainingQuery, setTrainingQuery] = useState('');
   const [trainingReload, setTrainingReload] = useState(0);
@@ -825,12 +958,13 @@ function App() {
 
   useEffect(() => { localStorage.setItem('natgeo.view', view); }, [view]);
   const refreshCore = useCallback(async () => {
-    const [nextState, nextVideos, nextDeps, nextMissions, nextSpecies, nextClassifier, nextVersions, nextPipeline] = await Promise.all([
+    const [nextState, nextVideos, nextDeps, nextMissions, nextSpecies, nextClassifier, nextVersions, nextPipeline, nextConnections] = await Promise.all([
       API.get('/api/state'), API.get('/api/videos'), API.get('/api/deployments'), API.get('/api/review/missions'),
-      API.get('/api/species'), API.get('/api/classifier/status'), API.get('/api/classifier/versions'), API.get('/api/pipeline/status'),
+      API.get('/api/species'), API.get('/api/classifier/status'), API.get('/api/classifier/versions'), API.get('/api/pipeline/status'), API.get('/api/connections/status'),
     ]);
     setState(nextState); setVideos(nextVideos); setDeployments(nextDeps); setMissions(nextMissions);
     setSpecies(nextSpecies.species || []); setClassifier(nextClassifier); setVersions(nextVersions); setPipeline(nextPipeline);
+    setConnections(nextConnections);
     setDeployment(nextDeps.find(d=>d.is_current)?.deployment_id || nextDeps[0]?.deployment_id || '');
     setMission(nextMissions.find(m=>m.is_current)?.mission_id || nextMissions[0]?.mission_id || '');
   }, []);
@@ -872,7 +1006,7 @@ function App() {
   if (loading) return <div className="app-loading"><span className="natgeo-mark"/><strong>Loading research workspace</strong><i/></div>;
   if (fatal) return <div className="app-error"><Icon name="alert" size={28}/><h1>Workspace unavailable</h1><p>{fatal}</p><Button variant="primary" onClick={()=>location.reload()}>Try again</Button></div>;
   return <div className="app-shell">
-    <TopNav view={view} setView={setView} deployments={deployments} currentDeployment={deployment} onDeploymentChange={switchDeployment} openSettings={()=>setSettings(true)} openHelp={()=>setHelp(true)}/>
+   <TopNav view={view} setView={setView} deployments={deployments} currentDeployment={deployment} onDeploymentChange={switchDeployment} openSettings={()=>setSettings(true)} openHelp={()=>setHelp(true)} connections={connections}/>
     {view==='home' && <HomePage state={state} videos={videos} species={species} classifier={classifier} versions={versions} pipeline={pipeline} mission={mission} onContinue={()=>setView('review')} onImport={()=>setImportOpen(true)} onSpecies={openSpecies} onRetrain={retrain} onTraining={openTraining}/>}
     {view==='pipeline' && <PipelinePage deployments={deployments} currentDeployment={deployment} currentMission={mission} videos={videos} state={state} pipeline={pipeline} setPipeline={setPipeline} onRefresh={refreshCore} onReviewResults={reviewPipelineResults} onToast={setToast}/>}
     {view==='review' && <ReviewPage key={`${deployment}-${mission}`} state={state} setState={setState} videos={videos} setVideos={setVideos} mission={mission} missions={missions} onMission={switchMission} onToast={setToast} onSpeciesRefresh={setSpecies}/>}

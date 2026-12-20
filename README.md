@@ -385,3 +385,31 @@ To include reviewers' names in an offline training run (and get leave-one-missio
 5. Stage and commit: `git commit -a -m "<message>"`
 6. Push: `git push`
 7. On GitHub, open the **Pull requests** tab → **New pull request**, select your branch, describe your changes, and request reviews from your teammates.
+
+## Tator output transfer
+
+Completed detections, tracks, clusters, and species labels can be published to
+the corresponding videos in Tator from **Cluster Review → Export to Tator**.
+Configure the connection in `.env` (see `.env.example`):
+
+```dotenv
+TATOR_HOST=https://cloud.tator.io
+TATOR_TOKEN=your_api_token
+TATOR_PROJECT_ID=123
+```
+
+The export dialog performs a read-only preflight first. It shows the destination
+project, matched and missing media, annotation counts, type/version actions, and
+the exact mapping from detections to box localizations and tracks to
+localization-associated states. Export remains disabled until every processed
+video has a unique media match.
+
+The first successful transfer creates the `NatGeo Organism Detection` box type
+and `NatGeo Organism Track` state type if they do not already exist. Each unique
+set of local outputs is written to its own Tator Version. Stable `elemental_id`
+values connect the same boxes and tracks across versions; an unchanged rerun is
+idempotent and never overwrites researcher-created marks or deleted variants.
+
+Tator media must already exist in the selected project. Matching uses the
+mission manifest and detections CSV filenames, including a case-insensitive
+fallback for `.mp4`/`.MP4` and camera marker differences.
