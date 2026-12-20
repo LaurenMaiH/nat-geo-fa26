@@ -104,8 +104,11 @@ def resolve_local_root(root: str) -> Path:
     if base is not None:
         base = base.resolve()
         path = (base / root).resolve()
-        if not path.is_relative_to(base):
-            raise ValueError(f"{root!r} is outside LOCAL_VIDEO_ROOT ({base})")
+        upload_root_value = os.environ.get("LOCAL_UPLOAD_ROOT", "").strip()
+        upload_root = Path(upload_root_value).resolve() if upload_root_value else None
+        if not path.is_relative_to(base) and not (upload_root and path.is_relative_to(upload_root)):
+            allowed = f" or LOCAL_UPLOAD_ROOT ({upload_root})" if upload_root else ""
+            raise ValueError(f"{root!r} is outside LOCAL_VIDEO_ROOT ({base}){allowed}")
         return path
     path = Path(root).expanduser()
     if not path.is_absolute():

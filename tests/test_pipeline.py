@@ -92,6 +92,16 @@ def test_plan_with_start_from(pipeline):
     assert plan.start_found is False and _names(plan.todo) == _names(ENTRIES)
 
 
+def test_plan_with_inclusive_end_range(pipeline):
+    plan = pipeline.plan_videos(ENTRIES, {}, start_from="b.MP4", end_at="c.mov")
+    assert plan.start_found and plan.end_found and plan.range_valid
+    assert _names(plan.todo) == ["b.MP4", "c.mov"]
+
+    reverse = pipeline.plan_videos(ENTRIES, {}, start_from="c.mov", end_at="b.MP4")
+    assert reverse.start_found and reverse.end_found
+    assert reverse.range_valid is False and reverse.todo == []
+
+
 def test_legacy_completion_uses_last_csv_row(pipeline, tmp_path, monkeypatch):
     monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
     source = LocalSource(str(tmp_path))
@@ -136,6 +146,7 @@ def fake_run(pipeline, tmp_path, monkeypatch):
     pipeline.SOURCE       = LocalSource(str(videos))
     pipeline.MISSION_PATH = "."
     pipeline.START_FROM   = None
+    pipeline.END_AT       = None
     pipeline.SELECTED_VIDEOS = None
     monkeypatch.setattr(pipeline, "load_model_and_config", lambda *a, **k: (None, None))
     monkeypatch.setattr(pipeline, "load_embedding_model", lambda: ("finetuned", None, None))

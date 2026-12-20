@@ -72,6 +72,7 @@ OUTPUT_DIR = None
 
 SELECTED_VIDEOS = None  # set to a list of filenames, or None for all
 START_FROM      = "PLW_dscm_03_c011.mp4"  # set to a filename to start from that video (inclusive)
+END_AT          = None  # optional inclusive final filename
 
 CHECKPOINT_PATH = Path(__file__).parent / "checkpoints" / "best.pt"
 # Google Drive file IDs (download by ID works on gdown 4.x–6.x; 6.0 dropped fuzzy URLs)
@@ -447,8 +448,8 @@ def _video_record(entry, status: str, stats: dict, stages: dict, started: float,
 # Each finished video (including ones with zero tracks) is marked "complete" in the
 # mission manifest; a rerun skips those and redoes everything else from scratch.
 
-def plan_videos(all_entries, manifest: dict, selected=None, start_from=None) -> SimpleNamespace:
-    """Which videos this run processes: SELECTED_VIDEOS / START_FROM narrow the
+def plan_videos(all_entries, manifest: dict, selected=None, start_from=None, end_at=None) -> SimpleNamespace:
+    """Which videos this run processes: SELECTED_VIDEOS / START_FROM / END_AT narrow the
     listing, then videos already marked complete are skipped."""
     entries = all_entries
     missing = set()
@@ -456,16 +457,18 @@ def plan_videos(all_entries, manifest: dict, selected=None, start_from=None) -> 
         sel     = set(selected)
         entries = [e for e in entries if e.name in sel]
         missing = sel - {e.name for e in entries}
-    start_found = None
-    if start_from:
-        names = [e.name for e in entries]
-        start_found = start_from in names
-        if start_found:
-            entries = entries[names.index(start_from):]
+    names = [e.name for e in entries]
+    start_found = start_from in names if start_from else None
+    end_found = end_at in names if end_at else None
+    start_index = names.index(start_from) if start_found else 0
+    end_index = names.index(end_at) + 1 if end_found else len(entries)
+    range_valid = start_index < end_index
+    entries = entries[start_index:end_index] if range_valid else []
     done = [e for e in entries if is_complete(manifest.get(e.stem))]
     return SimpleNamespace(
         todo=[e for e in entries if not is_complete(manifest.get(e.stem))],
         done=done, missing=missing, start_found=start_found,
+        end_found=end_found, range_valid=range_valid,
     )
 
 
@@ -842,7 +845,7 @@ def main(reporter=None, options: SpeedOptions = None):
         print(f"No completion records yet: treating {len(legacy)} videos up to "
               f"'{max(e['filename'] for e in legacy.values())}' (last in the detections CSV) as done")
 
-    plan = plan_videos(all_entries, manifest, SELECTED_VIDEOS, START_FROM)
+    plan = plan_videos(all_entries, manifest, SELECTED_VIDEOS, START_FROM, END_AT)
     if SELECTED_VIDEOS is not None:
         if plan.missing:
             print(f"Warning: not found in source folder: {plan.missing}")
@@ -851,6 +854,10 @@ def main(reporter=None, options: SpeedOptions = None):
         print(f"Starting from '{START_FROM}'")
     elif START_FROM:
         print(f"Start video '{START_FROM}' not in the list, starting from the beginning")
+    if plan.end_found:
+        print(f"Ending at '{END_AT}'")
+    elif END_AT:
+        print(f"End video '{END_AT}' not in the list, processing to the end")
     if plan.done:
         print(f"Skipping {len(plan.done)} video(s) already marked complete")
     entries = plan.todo

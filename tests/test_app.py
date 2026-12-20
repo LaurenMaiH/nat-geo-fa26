@@ -53,6 +53,66 @@ def test_select_review_mission_refreshes_pipeline_detections(app_env):
     assert app_env.app.DETECTIONS_CACHE["clip"][12][0]["track_id"] == 1
 
 
+def test_tator_transfer_starts_for_selected_mission(app_env, monkeypatch):
+    mission = app_env.make_mission("dep", "M1")
+    app_env.select("dep", "M1")
+    monkeypatch.setenv("TATOR_TOKEN", "secret")
+    monkeypatch.setenv("TATOR_PROJECT_ID", "42")
+    started = []
+    monkeypatch.setattr(app_env.app.threading, "Thread", lambda **kwargs: type(
+        "Thread", (), {"start": lambda self: started.append(kwargs)})())
+    monkeypatch.setitem(app_env.app._tator_transfer_state, "status", "idle")
+
+    response = app_env.client.post("/api/tator/transfer", json={})
+
+    assert response.status_code == 202
+    assert started[0]["args"] == (mission, "dep", "M1")
+    status = app_env.client.get("/api/tator/status").get_json()
+    assert status["configured"] and status["project_id"] == 42
+
+
+def test_tator_transfer_requires_configuration(app_env, monkeypatch):
+    app_env.make_mission("dep", "M1")
+    app_env.select("dep", "M1")
+    monkeypatch.delenv("TATOR_TOKEN", raising=False)
+    monkeypatch.delenv("TATOR_PROJECT_ID", raising=False)
+    response = app_env.client.post("/api/tator/transfer", json={})
+    assert response.status_code == 400
+    assert "TATOR_TOKEN" in response.get_json()["error"]
+
+
+def test_tator_preview_uses_selected_mission(app_env, monkeypatch):
+    mission = app_env.make_mission("dep", "M1")
+    app_env.select("dep", "M1")
+    seen = []
+    monkeypatch.setattr(app_env.app, "preview_mission", lambda *args: (
+        seen.append(args) or {"ok": True, "detection_count": 9, "mapping": []}
+    ))
+
+    response = app_env.client.post("/api/tator/preview", json={})
+
+    assert response.status_code == 200
+    assert response.get_json()["detection_count"] == 9
+    assert seen == [(mission, "dep", "M1")]
+
+
+def test_connection_status_never_exposes_credentials(app_env, monkeypatch):
+    monkeypatch.setenv("TATOR_TOKEN", "do-not-return-this")
+    monkeypatch.setenv("TATOR_PROJECT_ID", "42")
+    monkeypatch.setenv("DROPBOX_APP_KEY", "dropbox-key")
+    monkeypatch.setenv("DROPBOX_APP_SECRET", "dropbox-secret")
+    monkeypatch.setenv("DROPBOX_REFRESH_TOKEN", "dropbox-refresh")
+
+    response = app_env.client.get("/api/connections/status")
+    payload = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert response.get_json()["tator"]["project_id"] == 42
+    assert "do-not-return-this" not in payload
+    assert "dropbox-secret" not in payload
+    assert "dropbox-refresh" not in payload
+
+
 def test_pipeline_missions_rejects_bad_deployment(app_env):
     assert app_env.client.get("/api/pipeline/missions?deployment_id=../x").status_code == 400
 
@@ -247,6 +307,69 @@ def _start_body(root, deployment_id="newdep"):
             "source_type": "local", "source_root": str(root)}
 
 
+def test_local_upload_stages_browser_selected_videos(app_env, tmp_path, monkeypatch):
+    upload_root = tmp_path / "browser_uploads"
+    monkeypatch.setenv("LOCAL_UPLOAD_ROOT", str(upload_root))
+    response = app_env.client.post("/api/pipeline/local-upload", data={
+        "videos": [
+            (io.BytesIO(b"first"), "reef-a.mp4"),
+            (io.BytesIO(b"second"), "reef-b.MOV"),
+        ],
+    }, content_type="multipart/form-data")
+
+    assert response.status_code == 200
+    data = response.get_json()
+    staged = os.path.realpath(data["source_root"])
+    assert os.path.commonpath([staged, str(upload_root)]) == str(upload_root)
+    assert data["mission_path"] == "Video"
+    assert data["videos"] == ["reef-a.mp4", "reef-b.MOV"]
+    assert (upload_root / os.path.basename(staged) / "Video" / "reef-a.mp4").read_bytes() == b"first"
+    assert (upload_root / os.path.basename(staged) / "Video" / "reef-b.MOV").read_bytes() == b"second"
+
+
+@pytest.mark.parametrize("files, message", [
+    ([(b"x", "notes.txt")], "not a supported"),
+    ([(b"x", "clip.mp4"), (b"y", "clip.MOV")], "uses the stem"),
+])
+def test_local_upload_rejects_invalid_selection(app_env, tmp_path, monkeypatch, files, message):
+    monkeypatch.setenv("LOCAL_UPLOAD_ROOT", str(tmp_path / "browser_uploads"))
+    response = app_env.client.post("/api/pipeline/local-upload", data={
+        "videos": [(io.BytesIO(contents), name) for contents, name in files],
+    }, content_type="multipart/form-data")
+    assert response.status_code == 400
+    assert message in response.get_json()["error"]
+
+
+def test_pipeline_source_videos_lists_start_points(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["b.MOV", "a.mp4"])
+    response = app_env.client.post("/api/pipeline/source-videos", json=_start_body(root))
+    assert response.status_code == 200
+    assert response.get_json()["videos"] == ["a.mp4", "b.MOV"]
+
+
+def test_pipeline_preflight_reports_inclusive_range_and_resume(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4", "b.MOV", "c.mp4"])
+    mission = app_env.make_mission("dep", "M1", source={"type": "local", "root": str(root)})
+    (mission / "M1_manifest.json").write_text(json.dumps({
+        "b": {"filename": "b.MOV", "status": "complete", "n_tracks": 4},
+    }))
+
+    response = app_env.client.post("/api/pipeline/preflight", json={
+        **_start_body(root, deployment_id="dep"), "start_from": "b", "end_at": "c",
+    })
+    plan = response.get_json()
+
+    assert response.status_code == 200
+    assert (plan["start_from"], plan["end_at"]) == ("b.MOV", "c.mp4")
+    assert (plan["selected_count"], plan["queued_count"], plan["skipped_count"]) == (2, 1, 1)
+    assert plan["queue"] == [
+        {"name": "b.MOV", "status": "skipped", "tracks": 4},
+        {"name": "c.mp4", "status": "queued", "tracks": None},
+    ]
+
+
 def test_start_while_running_returns_409_and_creates_no_deployment(app_env, tmp_path, monkeypatch):
     monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
     root = _local_videos(tmp_path, ["a.mp4"])
@@ -278,6 +401,40 @@ def test_start_rejects_stem_collisions(app_env, tmp_path, monkeypatch):
     assert resp.status_code == 400
     assert "a.MOV and a.mp4" in resp.get_json()["error"]
     assert not (app_env.root / "newdep").exists()
+
+
+def test_start_from_is_validated_and_forwarded(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    started = []
+    monkeypatch.setattr(app_env.app.threading, "Thread",
+                        lambda target, args, daemon: type("T", (), {"start": lambda self: started.append(args)})())
+    root = _local_videos(tmp_path, ["a.mp4", "b.MOV", "c.mp4"])
+
+    missing = app_env.client.post("/api/pipeline/start", json={
+        **_start_body(root), "start_from": "missing.mp4",
+    })
+    assert missing.status_code == 400
+    assert "was not found" in missing.get_json()["error"]
+    assert not (app_env.root / "newdep").exists()
+
+    response = app_env.client.post("/api/pipeline/start", json={
+        **_start_body(root), "start_from": "b", "end_at": "c",
+    })
+    assert response.status_code == 200
+    assert started[0][0]["start_from"] == "b.MOV"
+    assert started[0][0]["end_at"] == "c.mp4"
+
+
+def test_pipeline_rejects_reversed_video_range(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4", "b.MOV", "c.mp4"])
+
+    response = app_env.client.post("/api/pipeline/preflight", json={
+        **_start_body(root), "start_from": "c", "end_at": "a",
+    })
+
+    assert response.status_code == 400
+    assert "after the selected start" in response.get_json()["error"]
 
 
 # ── Proxy status per deployment ───────────────────────────────────────────────

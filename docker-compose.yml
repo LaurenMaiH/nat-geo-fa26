@@ -14,6 +14,8 @@ services:
       TMPDIR: /data/scratch
       # Local copies of mission videos (read-only).
       LOCAL_VIDEO_ROOT: /data/videos
+      # Browser-selected local videos are staged here inside processed_missions.
+      LOCAL_UPLOAD_ROOT: /app/processed_missions/.local_uploads
       # BioCLIP-2 weights (Hugging Face cache).
       HF_HOME: /data/models/huggingface
     # Every large file goes to a host folder, never into Docker's internal disk.
