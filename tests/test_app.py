@@ -66,7 +66,7 @@ def test_tator_transfer_starts_for_selected_mission(app_env, monkeypatch):
     response = app_env.client.post("/api/tator/transfer", json={})
 
     assert response.status_code == 202
-    assert started[0]["args"] == (mission, "dep", "M1")
+    assert started[0]["args"] == (mission, "dep", "M1", False)   # reviewed_only off by default
     status = app_env.client.get("/api/tator/status").get_json()
     assert status["configured"] and status["project_id"] == 42
 
@@ -85,15 +85,17 @@ def test_tator_preview_uses_selected_mission(app_env, monkeypatch):
     mission = app_env.make_mission("dep", "M1")
     app_env.select("dep", "M1")
     seen = []
-    monkeypatch.setattr(app_env.app, "preview_mission", lambda *args: (
-        seen.append(args) or {"ok": True, "detection_count": 9, "mapping": []}
+    monkeypatch.setattr(app_env.app, "preview_mission", lambda *args, **kwargs: (
+        seen.append((args, kwargs)) or {"ok": True, "detection_count": 9, "mapping": []}
     ))
 
     response = app_env.client.post("/api/tator/preview", json={})
+    reviewed = app_env.client.post("/api/tator/preview", json={"reviewed_only": True})
 
-    assert response.status_code == 200
+    assert response.status_code == 200 and reviewed.status_code == 200
     assert response.get_json()["detection_count"] == 9
-    assert seen == [(mission, "dep", "M1")]
+    assert seen == [((mission, "dep", "M1"), {"reviewed_only": False}),
+                    ((mission, "dep", "M1"), {"reviewed_only": True})]
 
 
 def test_connection_status_never_exposes_credentials(app_env, monkeypatch):
@@ -340,6 +342,91 @@ def test_local_upload_rejects_invalid_selection(app_env, tmp_path, monkeypatch, 
     assert message in response.get_json()["error"]
 
 
+# ── A mission's own video source: any source can feed any expedition ─────────
+
+def test_existing_expedition_accepts_another_source_for_a_new_mission(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    app_env.make_mission("dep", "M0")                        # a Dropbox expedition
+    root = _local_videos(tmp_path, ["a.mp4"])
+    resp = app_env.client.post("/api/pipeline/preflight", json=_start_body(root, deployment_id="dep"))
+    assert resp.status_code == 200
+    assert resp.get_json()["source_type"] == "local"
+
+
+def test_run_saves_the_missions_source_and_later_lookups_use_it(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    app_env.make_mission("dep", "M0")
+    root = _local_videos(tmp_path, ["a.mp4"])
+    started = []
+    monkeypatch.setattr(app_env.app.threading, "Thread",
+                        lambda target, args, daemon: type("T", (), {"start": lambda self: started.append(args)})())
+    assert app_env.client.post("/api/pipeline/start", json=_start_body(root, deployment_id="dep")).status_code == 200
+    config = started[0][0]
+    local = {"type": "local", "root": str(root)}
+    assert config["_source"] == local
+
+    # Run the thread's code with a stand-in pipeline script
+    stub = tmp_path / "stub"
+    stub.mkdir()
+    (stub / "overnight_pipeline_optimized.py").write_text("def main(reporter=None):\n    pass\n")
+    monkeypatch.setattr(app_env.app, "BASE_DIR", stub)
+    app_env.app._run_pipeline(config)
+
+    assert json.loads((app_env.root / "dep" / "M1" / "mission.json").read_text()) == {"source": local}
+    assert app_env.app._mission_source_config("dep", "M1") == local
+    assert app_env.app._mission_source_config("dep", "M0") == {"type": "dropbox", "root": "/dep"}   # no mission.json
+
+
+def test_a_mission_keeps_the_source_it_was_first_run_with(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4"])
+    m = app_env.make_mission("dep", "M1")
+    (m / "mission.json").write_text(json.dumps({"source": {"type": "local", "root": str(root)}}))
+    other = {"mission_id": "M1", "deployment_id": "dep", "source_type": "dropbox", "source_root": "/elsewhere"}
+
+    resp = app_env.client.post("/api/pipeline/preflight", json=other)
+    assert resp.status_code == 400
+    assert "use a new Mission ID" in resp.get_json()["error"]
+    # Its own source, named or not, is fine
+    assert app_env.client.post("/api/pipeline/preflight", json=_start_body(root, deployment_id="dep")).status_code == 200
+    assert app_env.client.post("/api/pipeline/preflight", json={"mission_id": "M1", "deployment_id": "dep"}).status_code == 200
+    # A mission processed before mission.json existed keeps the expedition's source
+    app_env.make_mission("dep", "M2", manifest={"x": {"filename": "x.mp4", "status": "complete", "n_tracks": 0}})
+    resp = app_env.client.post("/api/pipeline/preflight", json={**_start_body(root, deployment_id="dep"), "mission_id": "M2"})
+    assert resp.status_code == 400 and "Dropbox /dep" in resp.get_json()["error"]
+
+
+def test_review_finds_videos_through_the_missions_source(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4"])
+    m = app_env.make_mission("dep", "M1", manifest={
+        "a": {"filename": "a.mp4", "path": "M1/Video/a.mp4", "status": "complete", "n_tracks": 0}})
+    (m / "mission.json").write_text(json.dumps({"source": {"type": "local", "root": str(root)}}))
+
+    source, video = app_env.app._proxy_source_video("a", "dep", "M1", "M1")
+    assert source.type == "local"                            # not the expedition's Dropbox
+    assert os.path.realpath(source.root) == os.path.realpath(root)
+    assert video.rel_path == "M1/Video/a.mp4"
+
+
+def test_local_upload_for_a_mission_collects_in_its_own_folder(app_env, tmp_path, monkeypatch):
+    upload_root = tmp_path / "browser_uploads"
+    monkeypatch.setenv("LOCAL_UPLOAD_ROOT", str(upload_root))
+
+    def upload(name, deployment_id="dep"):
+        return app_env.client.post("/api/pipeline/local-upload", data={
+            "deployment_id": deployment_id, "mission_id": "M2", "videos": [(io.BytesIO(b"x"), name)],
+        }, content_type="multipart/form-data")
+
+    first, second = upload("a.mp4"), upload("b.mp4")
+    assert first.status_code == second.status_code == 200
+    data = second.get_json()
+    assert os.path.realpath(data["source_root"]) == os.path.realpath(upload_root / "dep")   # one root per expedition
+    assert data["mission_path"] == "M2/Video"
+    assert sorted(p.name for p in (upload_root / "dep" / "M2" / "Video").iterdir()) == ["a.mp4", "b.mp4"]   # joined the first
+    assert upload("c.mp4", deployment_id="../escape").status_code == 400
+
+
 def test_pipeline_source_videos_lists_start_points(app_env, tmp_path, monkeypatch):
     monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
     root = _local_videos(tmp_path, ["b.MOV", "a.mp4"])
@@ -536,6 +623,38 @@ def test_trash_delete_removes_trashed_track(app_env):
     assert "vid__1" not in json.loads((m / "M1_embeddings.json").read_text())
     assert "vid__1" not in resp.get_json()["trash"]["track_keys"]
 
+
+def test_trash_restore_brings_back_a_cluster_the_trash_emptied(app_env):
+    """'Not an animal' trashes a whole cluster; Undo must bring back that same cluster."""
+    _initialized_mission_with_crop(app_env)
+    c = app_env.client
+    state = c.get("/api/state").get_json()
+    cid = state["track_assignments"]["vid__1"]
+    assert cid != "noise"
+    c.post("/api/rename", json={"cluster_id": cid, "name": "Munida"})
+    c.post("/api/classifications", json={"action": "uncertain", "cluster_id": cid, "scope": "cluster"})
+    before = c.get("/api/state").get_json()["clusters"][cid]
+    keys = before["track_keys"]
+
+    trashed = c.post("/api/trash/add", json={"track_keys": keys}).get_json()
+    assert cid not in trashed["clusters"]
+    saved = trashed["trash"]["metadata"]["clusters"][cid]
+    assert not {"centroid", "representative", "suggestion", "track_keys"} & set(saved)
+
+    restored = c.post("/api/trash/restore", json={"track_keys": keys}).get_json()
+    after = restored["clusters"][cid]
+    for field in ("id", "name", "color", "verification_status"):
+        assert after[field] == before[field], field
+    assert sorted(after["track_keys"]) == sorted(keys)
+    assert after["centroid"] is not None
+    assert "clusters" not in restored["trash"]["metadata"]
+
+    # Deleted for good: the saved copy goes too
+    c.post("/api/trash/add", json={"track_keys": keys})
+    deleted = c.post("/api/trash/delete", json={"track_keys": keys}).get_json()
+    assert "clusters" not in deleted["trash"]["metadata"]
+
+
 def test_detections_skip_black_intro_only_for_old_frame_numbers(app_env, monkeypatch):
     """Clips the pipeline numbered from frame 0 of the file need no black-intro offset in
     the player; clips from older runs (counted from the first non-black frame) still do."""
@@ -639,3 +758,95 @@ def test_standalone_species_deduplicates_by_aphia_id(app_env):
                          "aphiaId": 107576}}
     assert app_env.client.post("/api/species", json=body).status_code == 201
     assert app_env.client.post("/api/species", json=body).status_code == 409
+
+
+def _fake_tator(monkeypatch, media, sections=()):
+    import video_sources
+    from test_tator_source import FakeTatorApi
+    api = FakeTatorApi(media, sections)
+    monkeypatch.setattr(video_sources, "connect_tator", lambda: api)
+    return api
+
+
+def test_source_videos_lists_a_tator_project_and_its_sections(app_env, monkeypatch):
+    from types import SimpleNamespace as NS
+    from test_tator_source import _video
+    _fake_tator(monkeypatch, [_video(2, "b.mp4", section=10), _video(1, "a.mp4", section=11)],
+                sections=[NS(id=10, name="Dive 1"), NS(id=11, name="Dive 2")])
+    body = {"deployment_id": "newdep", "source_type": "tator", "source_root": "284"}
+
+    response = app_env.client.post("/api/pipeline/source-videos", json=body)   # no Mission ID needed
+    data = response.get_json()
+    assert response.status_code == 200
+    assert data["videos"] == ["a.mp4", "b.mp4"]
+    assert data["sections"] == [{"id": 10, "name": "Dive 1"}, {"id": 11, "name": "Dive 2"}]
+    assert data["done"] == []
+
+    one = app_env.client.post("/api/pipeline/source-videos", json={**body, "mission_path": "Dive 1"})
+    assert one.get_json()["videos"] == ["b.mp4"]
+    unknown = app_env.client.post("/api/pipeline/source-videos", json={**body, "mission_path": "Dive 9"})
+    assert unknown.status_code == 400 and "No section named" in unknown.get_json()["error"]
+
+
+def test_source_videos_marks_what_the_mission_already_finished(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4", "b.MOV"])
+    app_env.make_mission("dep", "M1", source={"type": "local", "root": str(root)},
+                         manifest={"b": {"filename": "b.MOV", "status": "complete", "n_tracks": 2}})
+
+    data = app_env.client.post("/api/pipeline/source-videos", json={"deployment_id": "dep", "mission_id": "M1"}).get_json()
+    assert data["videos"] == ["a.mp4", "b.MOV"] and data["done"] == ["b.MOV"]
+    # Without a Mission ID: the expedition's source, nothing marked done
+    data = app_env.client.post("/api/pipeline/source-videos", json={
+        "deployment_id": "dep", "source_type": "local", "source_root": str(root), "mission_path": "M1/Video"}).get_json()
+    assert data["videos"] == ["a.mp4", "b.MOV"] and data["done"] == []
+
+
+def test_preflight_queues_only_the_selected_videos(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4", "b.MOV", "c.mp4", "d.mp4"])
+    mission = app_env.make_mission("dep", "M1", source={"type": "local", "root": str(root)})
+    (mission / "M1_manifest.json").write_text(json.dumps({
+        "c": {"filename": "c.mp4", "status": "complete", "n_tracks": 1},
+    }))
+    body = {**_start_body(root, deployment_id="dep"), "selected_videos": ["d.mp4", "b", "c.mp4"]}
+
+    plan = app_env.client.post("/api/pipeline/preflight", json=body).get_json()
+    assert (plan["video_count"], plan["selected_count"], plan["queued_count"], plan["skipped_count"]) == (4, 3, 2, 1)
+    assert [item["name"] for item in plan["queue"]] == ["b.MOV", "c.mp4", "d.mp4"]
+
+    missing = app_env.client.post("/api/pipeline/preflight", json={**body, "selected_videos": ["a.mp4", "z.mp4"]})
+    assert missing.status_code == 400 and "was not found" in missing.get_json()["error"]
+
+
+def test_start_passes_the_selected_videos_on_by_exact_name(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    started = []
+    monkeypatch.setattr(app_env.app.threading, "Thread",
+                        lambda target, args, daemon: type("T", (), {"start": lambda self: started.append(args)})())
+    root = _local_videos(tmp_path, ["a.mp4", "b.MOV", "c.mp4"])
+
+    empty = app_env.client.post("/api/pipeline/start", json={**_start_body(root), "selected_videos": []})
+    assert empty.status_code == 400 and "at least one video" in empty.get_json()["error"]
+    assert not started
+
+    resp = app_env.client.post("/api/pipeline/start", json={**_start_body(root), "selected_videos": ["c", "B.mov"]})
+    assert resp.status_code == 200
+    assert started[0][0]["selected_videos"] == ["b.MOV", "c.mp4"]
+
+
+def test_seed_checkpoints_copies_only_what_is_missing(app_env, tmp_path):
+    bundled, target = tmp_path / "bundled", tmp_path / "checkpoints"
+    (bundled / "labeled_crops").mkdir(parents=True)
+    (bundled / "cluster_classifier.json").write_text("bundled model")
+    (bundled / "labeled_crops" / "image_labels.csv").write_text("bundled labels")
+    (target / "labeled_crops").mkdir(parents=True)
+    (target / "labeled_crops" / "image_labels.csv").write_text("my labels")   # already there: kept
+
+    copied = app_env.app.seed_checkpoints(bundled, target)
+
+    assert copied == ["cluster_classifier.json"]
+    assert (target / "cluster_classifier.json").read_text() == "bundled model"
+    assert (target / "labeled_crops" / "image_labels.csv").read_text() == "my labels"
+    assert app_env.app.seed_checkpoints(bundled, target) == []                 # nothing left to copy
+    assert app_env.app.seed_checkpoints(tmp_path / "missing", target) == []   # no bundle (not Docker)

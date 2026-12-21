@@ -12,10 +12,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 import csv
 import json
 import os
+import uuid
 
 import requests
 
@@ -321,8 +322,9 @@ def ensure_annotation_types(client: TatorRestClient, media_type_id: int) -> tupl
             track_type_id = _response_id(client.create_state_type({
                 "name": TRACK_TYPE_NAME,
                 "description": "Tracked organisms with cluster and expert species labels from the NatGeo pipeline.",
-                "association": "Localization", "media_types": [media_type_id],
-                "default_localization": localization_type_id, "visible": True,
+                # No "default_localization": some Tator versions reject it on create ("must be a
+                # LocalizationType instance"), and each track links its own boxes anyway
+                "association": "Localization", "media_types": [media_type_id], "visible": True,
                 "attribute_types": _attribute_types(TRACK_ATTRIBUTES),
             }), "track state type")
     return localization_type_id, track_type_id
@@ -346,9 +348,14 @@ def _load_manifest_names(mission_dir: Path, mission_id: str) -> dict[str, list[s
     return result
 
 
-def _source_fingerprint(csv_path: Path, state: dict[str, Any]) -> str:
+def _source_fingerprint(csv_path: Path, state: dict[str, Any], reviewed_only: bool = False) -> str:
     """Hash only fields exported to Tator, not UI navigation/review cursor state."""
     digest = sha256()
+    # 2: attributes nested, as Tator requires. 3: trashed and unclustered tracks left out.
+    digest.update(b"export-format:3")
+    if reviewed_only:   # a different set of tracks, so its own version
+        digest.update(b"reviewed-only")
+    digest.update(json.dumps(sorted((state.get("trash") or {}).get("track_keys") or [])).encode())
     digest.update(csv_path.name.encode())
     digest.update(csv_path.read_bytes())
     assignments = state.get("track_assignments") or {}
@@ -392,7 +399,26 @@ def _label_for_track(state: dict[str, Any], track_key: str) -> dict[str, Any]:
     }
 
 
-def _read_detections(csv_path: Path, state: dict[str, Any], deployment_id: str, mission_id: str):
+def _skip_reason(state: dict[str, Any], track_key: str, trashed: set[str]) -> str | None:
+    """Why a track is left out of the export: deleted in Review, or in no cluster."""
+    if track_key in trashed:
+        return "trashed"
+    cluster_id = (state.get("track_assignments") or {}).get(track_key)
+    if not cluster_id or cluster_id == "noise" or cluster_id not in (state.get("clusters") or {}):
+        return "noise"
+    return None
+
+
+def _read_detections(
+    csv_path: Path, state: dict[str, Any], deployment_id: str, mission_id: str,
+    reviewed_only: bool = False, skipped: dict[str, set[str]] | None = None,
+):
+    """Detections to export. skipped, if given, collects left-out track keys by reason:
+    trashed, noise and not_reviewed (the last counted even when they're exported)."""
+    skipped = skipped if skipped is not None else {}
+    for reason in ("trashed", "noise", "not_reviewed"):
+        skipped.setdefault(reason, set())
+    trashed = set((state.get("trash") or {}).get("track_keys") or [])
     detections: list[dict[str, Any]] = []
     per_track: dict[str, list[dict[str, Any]]] = {}
     ordinals: dict[tuple[str, str, int], int] = {}
@@ -414,6 +440,15 @@ def _read_detections(csv_path: Path, state: dict[str, Any], deployment_id: str, 
             if width <= 0 or height <= 0:
                 continue
             track_key = f"{video}__{track_id}"
+            reason = _skip_reason(state, track_key, trashed)
+            if reason:
+                skipped[reason].add(track_key)
+                continue
+            cluster = state["clusters"][state["track_assignments"][track_key]]
+            if not cluster.get("verification_status"):
+                skipped["not_reviewed"].add(track_key)
+                if reviewed_only:
+                    continue
             label = _label_for_track(state, track_key)
             ordinal_key = (video, track_id, frame)
             ordinal = ordinals.get(ordinal_key, 0)
@@ -421,8 +456,8 @@ def _read_detections(csv_path: Path, state: dict[str, Any], deployment_id: str, 
             suffix = f":{ordinal}" if ordinal else ""
             item = {
                 "video": video, "raw_media": raw_media, "frame": frame, "track_id": track_id,
-                "track_key": track_key, "elemental_id":
-                    f"natgeo:{deployment_id}:{mission_id}:{video}:track:{track_id}:frame:{frame}{suffix}",
+                "track_key": track_key, "elemental_id": elemental_id(
+                    f"natgeo:{deployment_id}:{mission_id}:{video}:track:{track_id}:frame:{frame}{suffix}"),
                 "x": x, "y": y, "width": width, "height": height,
                 "confidence": confidence, "detector_class": row.get("class") or "", **label,
             }
@@ -431,22 +466,31 @@ def _read_detections(csv_path: Path, state: dict[str, Any], deployment_id: str, 
     return detections, per_track
 
 
+# Tator requires elemental IDs to be UUIDs. Each one is derived from a readable key (name-based
+# UUID5), so the same detection, track or version always gets the same ID across exports.
+_ELEMENTAL_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "natgeo-pipeline")
+
+
+def elemental_id(key: str) -> str:
+    return str(uuid.uuid5(_ELEMENTAL_NAMESPACE, key))
+
+
 def _version(client: TatorRestClient, deployment_id: str, mission_id: str, fingerprint: str) -> int:
-    elemental_id = f"natgeo-pipeline:{deployment_id}:{mission_id}:{fingerprint}"
+    elemental_id_ = elemental_id(f"natgeo-pipeline:{deployment_id}:{mission_id}:{fingerprint}")
     versions = client.list_versions()
-    existing = next((v for v in versions if v.get("elemental_id") == elemental_id), None)
+    existing = next((v for v in versions if v.get("elemental_id") == elemental_id_), None)
     if existing:
         return int(existing["id"])
     bases = [client.config.base_version_id] if client.config.base_version_id is not None else []
     response = client.create_version({
-        "name": f"NatGeo {mission_id} {fingerprint[:8]}", "elemental_id": elemental_id,
+        "name": f"NatGeo {mission_id} {fingerprint[:8]}", "elemental_id": elemental_id_,
         "description": f"Automated detections, tracks, clusters, and classifications for {deployment_id}/{mission_id}.",
         "bases": bases, "show_empty": False,
     })
     return _response_id(response, "version")
 
 
-def _mission_export_data(mission_dir: Path, deployment_id: str, mission_id: str):
+def _mission_export_data(mission_dir: Path, deployment_id: str, mission_id: str, reviewed_only: bool = False):
     csv_path = next(mission_dir.glob("*_detections.csv"), None)
     state_path = mission_dir / "state.json"
     if csv_path is None or not csv_path.exists():
@@ -459,10 +503,19 @@ def _mission_export_data(mission_dir: Path, deployment_id: str, mission_id: str)
         raise TatorSyncError(f"Mission {mission_id} has an unreadable review state.") from exc
     if not state.get("initialized"):
         raise TatorSyncError(f"Mission {mission_id} has not been clustered and labeled yet.")
-    detections, per_track = _read_detections(csv_path, state, deployment_id, mission_id)
+    skipped: dict[str, set[str]] = {}
+    detections, per_track = _read_detections(
+        csv_path, state, deployment_id, mission_id, reviewed_only=reviewed_only, skipped=skipped,
+    )
+    if not detections and reviewed_only and skipped["not_reviewed"]:
+        raise TatorSyncError(
+            f"Mission {mission_id} has no reviewed clusters yet. Confirm, reject or mark clusters "
+            "uncertain in Review, or untick Only reviewed clusters."
+        )
     if not detections:
         raise TatorSyncError(f"Mission {mission_id} contains no valid detections to transfer.")
-    return csv_path, state, detections, per_track
+    counts = {reason: len(keys) for reason, keys in skipped.items()}
+    return csv_path, state, detections, per_track, counts
 
 
 def _match_media(
@@ -495,18 +548,18 @@ def _media_type_id(client: TatorRestClient, media_by_video: dict[str, dict[str, 
 
 def preview_mission(
     mission_dir: Path, deployment_id: str, mission_id: str,
-    client: TatorRestClient | None = None,
+    client: TatorRestClient | None = None, reviewed_only: bool = False,
 ) -> dict[str, Any]:
     """Read-only export plan used by the UI before publishing anything."""
     client = client or TatorRestClient(TatorConfig.from_env())
     project = client.get_project()
-    csv_path, state, detections, per_track = _mission_export_data(
-        mission_dir, deployment_id, mission_id,
+    csv_path, state, detections, per_track, skipped = _mission_export_data(
+        mission_dir, deployment_id, mission_id, reviewed_only,
     )
     media_by_video, missing = _match_media(client, mission_dir, mission_id, detections)
-    fingerprint = _source_fingerprint(csv_path, state)
+    fingerprint = _source_fingerprint(csv_path, state, reviewed_only)
     versions = client.list_versions()
-    version_elemental = f"natgeo-pipeline:{deployment_id}:{mission_id}:{fingerprint}"
+    version_elemental = elemental_id(f"natgeo-pipeline:{deployment_id}:{mission_id}:{fingerprint}")
     existing_version = next((item for item in versions if item.get("elemental_id") == version_elemental), None)
     localization_types = client.list_localization_types()
     state_types = client.list_state_types()
@@ -562,6 +615,8 @@ def preview_mission(
         "missing_media": missing,
         "detection_count": len(detections),
         "track_count": len(per_track),
+        "reviewed_only": reviewed_only,
+        "skipped_tracks": skipped,
         "cluster_count": len(cluster_ids),
         "species_count": len(species),
         "species_labels": sorted(species),
@@ -595,11 +650,30 @@ def preview_mission(
 def transfer_mission(
     mission_dir: Path, deployment_id: str, mission_id: str,
     client: TatorRestClient | None = None,
+    on_progress: Callable[[dict[str, Any]], None] | None = None,
+    reviewed_only: bool = False,
 ) -> dict[str, Any]:
-    """Transfer one completed mission and return a serializable summary."""
+    """Transfer one completed mission and return a serializable summary.
+
+    on_progress, if given, receives {"step": "preparing" | "boxes" | "tracks", "done", "total"}
+    after each upload batch, so a caller can show how far the export has got.
+    """
     client = client or TatorRestClient(TatorConfig.from_env())
-    csv_path, state, detections, per_track = _mission_export_data(
-        mission_dir, deployment_id, mission_id,
+
+    def report(step: str, done: int = 0, total: int = 0):
+        if on_progress:
+            on_progress({"step": step, "done": done, "total": total})
+
+    def create_in_batches(create, specs, step, done, total):
+        ids = []
+        for offset in range(0, len(specs), CREATE_CHUNK_SIZE):
+            ids.extend(create(specs[offset:offset + CREATE_CHUNK_SIZE]))
+            report(step, done + len(ids), total)
+        return ids
+
+    report("preparing")
+    csv_path, state, detections, per_track, skipped = _mission_export_data(
+        mission_dir, deployment_id, mission_id, reviewed_only,
     )
     media_by_video, missing = _match_media(client, mission_dir, mission_id, detections)
     if missing:
@@ -610,10 +684,12 @@ def transfer_mission(
 
     media_type_id = _media_type_id(client, media_by_video)
     localization_type_id, track_type_id = ensure_annotation_types(client, media_type_id)
-    fingerprint = _source_fingerprint(csv_path, state)
+    fingerprint = _source_fingerprint(csv_path, state, reviewed_only)
     version_id = _version(client, deployment_id, mission_id, fingerprint)
 
     loc_ids_by_elemental: dict[str, int] = {}
+    boxes_done = 0
+    report("boxes", 0, len(detections))
     created_localizations = 0
     preserved_localizations = 0
     preserved_deleted = 0
@@ -630,24 +706,32 @@ def transfer_mission(
             if existing_by_elemental[item["elemental_id"]].get("variant_deleted")
         )
         pending_items = [d for d in detections if d["video"] == video and d["elemental_id"] not in loc_ids_by_elemental]
+        boxes_done += sum(1 for d in detections if d["video"] == video) - len(pending_items)
+        report("boxes", boxes_done, len(detections))
         specs = []
         for item in pending_items:
             specs.append({
                 "media_id": int(media["id"]), "type": localization_type_id, "version": version_id,
                 "elemental_id": item["elemental_id"], "frame": item["frame"],
                 "x": item["x"], "y": item["y"], "width": item["width"], "height": item["height"],
-                "Track ID": item["track_id"], "Detector Class": item["detector_class"],
-                "Detection Confidence": item["confidence"], "Cluster ID": item["cluster_id"],
-                "Scientific Name": item["scientific_name"], "Label Source": item["label_source"],
-                "Verification Status": item["verification_status"],
-                "Deployment ID": deployment_id, "Mission ID": mission_id,
+                # Tator stores only what's inside "attributes"; top-level keys are ignored.
+                "attributes": {
+                    "Track ID": item["track_id"], "Detector Class": item["detector_class"],
+                    "Detection Confidence": item["confidence"], "Cluster ID": item["cluster_id"],
+                    "Scientific Name": item["scientific_name"], "Label Source": item["label_source"],
+                    "Verification Status": item["verification_status"],
+                    "Deployment ID": deployment_id, "Mission ID": mission_id,
+                },
             })
-        new_ids = client.create_localizations(specs) if specs else []
+        new_ids = create_in_batches(client.create_localizations, specs, "boxes", boxes_done, len(detections))
+        boxes_done += len(new_ids)
         for item, localization_id in zip(pending_items, new_ids):
             loc_ids_by_elemental[item["elemental_id"]] = localization_id
         created_localizations += len(new_ids)
 
     created_states = 0
+    tracks_done = 0
+    report("tracks", 0, len(per_track))
     preserved_tracks = 0
     preserved_track_conflicts = 0
     for video, media in media_by_video.items():
@@ -660,9 +744,9 @@ def transfer_mission(
             if items[0]["video"] != video:
                 continue
             track_id = items[0]["track_id"]
-            elemental_id = f"natgeo:{deployment_id}:{mission_id}:{video}:track:{track_id}"
+            track_elemental = elemental_id(f"natgeo:{deployment_id}:{mission_id}:{video}:track:{track_id}")
             localization_ids = [loc_ids_by_elemental[item["elemental_id"]] for item in items]
-            existing = state_by_elemental.get(elemental_id)
+            existing = state_by_elemental.get(track_elemental)
             if existing:
                 missing_ids = sorted(set(localization_ids) - set(existing.get("localizations") or []))
                 if missing_ids:
@@ -674,19 +758,25 @@ def transfer_mission(
             label = items[0]
             taxonomy = label["taxonomy"]
             new_specs.append({
-                "type": track_type_id, "version": version_id, "elemental_id": elemental_id,
+                "type": track_type_id, "version": version_id, "elemental_id": track_elemental,
                 "media_ids": [int(media["id"])], "localization_ids": localization_ids,
-                "Track ID": track_id, "Cluster ID": label["cluster_id"],
-                "Scientific Name": label["scientific_name"],
-                "Taxon Rank": taxonomy.get("taxonRank") or "",
-                "WoRMS AphiaID": str(taxonomy.get("aphiaId") or ""),
-                "Family": taxonomy.get("family") or "", "Genus": taxonomy.get("genus") or "",
-                "Species": taxonomy.get("species") or "", "Label Source": label["label_source"],
-                "Verification Status": label["verification_status"], "Detection Count": len(items),
-                "Mean Confidence": sum(item["confidence"] for item in items) / len(items),
-                "Deployment ID": deployment_id, "Mission ID": mission_id,
+                "attributes": {
+                    "Track ID": track_id, "Cluster ID": label["cluster_id"],
+                    "Scientific Name": label["scientific_name"],
+                    "Taxon Rank": taxonomy.get("taxonRank") or "",
+                    "WoRMS AphiaID": str(taxonomy.get("aphiaId") or ""),
+                    "Family": taxonomy.get("family") or "", "Genus": taxonomy.get("genus") or "",
+                    "Species": taxonomy.get("species") or "", "Label Source": label["label_source"],
+                    "Verification Status": label["verification_status"], "Detection Count": len(items),
+                    "Mean Confidence": sum(item["confidence"] for item in items) / len(items),
+                    "Deployment ID": deployment_id, "Mission ID": mission_id,
+                },
             })
-        created_states += len(client.create_states(new_specs)) if new_specs else 0
+        tracks_done += sum(1 for items in per_track.values() if items[0]["video"] == video) - len(new_specs)
+        created = len(create_in_batches(client.create_states, new_specs, "tracks", tracks_done, len(per_track)))
+        created_states += created
+        tracks_done += created
+        report("tracks", tracks_done, len(per_track))
 
     return {
         "ok": True, "deployment_id": deployment_id, "mission_id": mission_id,
@@ -694,6 +784,7 @@ def transfer_mission(
         "localization_type_id": localization_type_id, "track_state_type_id": track_type_id,
         "media_count": len(media_by_video), "detection_count": len(detections),
         "track_count": len(per_track), "created_localizations": created_localizations,
+        "reviewed_only": reviewed_only, "skipped_tracks": skipped,
         "cluster_count": len({item["cluster_id"] for item in detections if item["cluster_id"] != "noise"}),
         "species_count": len({item["scientific_name"] for item in detections if item["scientific_name"]}),
         "created_tracks": created_states,
