@@ -258,7 +258,7 @@ The first command deletes old, untagged images; the second deletes Docker's cach
 The top bar has three tabs, **Missions**, **Review** and **Species**, and on the right the **Expedition** picker, the **?** icon (keyboard shortcuts) and the gear (**Settings**). While detection is running, a **Processing** pill also appears there with the mission and how many videos are done; click it to follow the run.
 
 - **Missions**: every mission folder in the current expedition, with its status and one button: **View progress** while it's processing, **Run detection** if it hasn't been processed yet, **Review** or **Continue** for the mission open in Review (with how many of its videos are reviewed), and **Open** for any other processed mission.
-- **Review**: Cluster Review for the open mission: the video queue, the player, the clusters in the current video and the classification panel. **Approve video & next** marks the video reviewed and moves on. **Not an animal** on a cluster moves all its tracks to the trash; the message that follows has **Undo**, which brings the cluster back with its name and tracks. **Export to Tator** is at the top of this tab (see [Tator output transfer](#tator-output-transfer)).
+- **Review**: Cluster Review for the open mission: the video queue, the player, the clusters in the current video and the classification panel. **Approve video & next** marks the video reviewed and moves on; on a video that's already approved it becomes **Next unreviewed video**, and once every video is approved it reads **Mission reviewed**. Each cluster shows up to three crops; **+N more** shows the rest. Click crops to select them, then use the bar above the list: **Move to…** another cluster, **New cluster** to split them out, **Remove** to send them to the trash, or **Clear**. You can also drag a crop (or the whole selection) onto another cluster, or onto the **New cluster** zone that appears while dragging. When the model has no confident suggestion (below 75%), the panel shows its best family guess marked **low confidence**, with **Use** to accept it and **Name this cluster** (R) to type or search a name instead. A cluster's **…** menu has **Rename…** (the same naming dialog) and **Delete cluster**, which moves all its tracks in the mission to the trash. After Remove or Delete cluster, the message that follows has **Undo**, which puts the tracks back where they were (a removed cluster comes back with its name). **Export to Tator** is at the top of this tab (see [Tator output transfer](#tator-output-transfer)).
 - **Species**: the library of names confirmed in Review, with search, filters and CSV/JSON export.
 - **Settings** (gear): **Model** (every label change and model version, with Undo, Revert and **Retrain now**; see [Learning from reviewers' names](#learning-from-reviewers-names)), **Connections** (whether the back end, model weights, Dropbox and Tator are reachable, and what each is needed for) and **Reset clustering**, which restarts clustering for the open mission after you confirm.
 
@@ -266,9 +266,9 @@ The top bar has three tabs, **Missions**, **Review** and **Species**, and on the
 
 **Add footage** on the Missions page opens one dialog in three steps:
 
-1. **Where is the footage?** **Dropbox** (a mission folder), **This computer** (opens your file explorer to pick the videos) or **Tator** (a project section). An existing expedition always uses the source it was created with, so only that card can be picked.
-2. **Which videos?** The source's own fields (the Dropbox path, or the Tator section), then **Expedition** and **Mission ID**. **Video range** limits the run to part of the mission (not for Tator) and **Advanced settings** holds the detection settings; the defaults suit most runs.
-3. **Start detection** checks the setup first and shows what it found: videos found, videos already processed (skipped), or what's wrong. Then it starts.
+1. **Where is the footage?** **Dropbox** (a mission folder), **This computer** (opens your file explorer to pick the videos) or **Tator** (a project section). Any source works for any expedition: a dive in a Dropbox expedition and clips from a field laptop can sit side by side. Each **mission** keeps the source it was first run with; for footage from another source, use a new Mission ID.
+2. **Which videos?** The source's own fields (the Dropbox root and path, the Tator project ID and section, or the files you picked), then **Expedition** and **Mission ID**. For Dropbox and Tator, **Videos** lists what the source holds, all ticked to start with: untick to leave videos out, shift-click a second box to tick or clear everything in between, or type part of a name and use **Select shown** / **Clear shown**. Videos this mission already finished are marked **Done** and skipped. **Advanced settings** holds the detection settings; the defaults suit most runs.
+3. **Start detection** uploads the files you picked from this computer (into `processed_missions/.local_uploads/<expedition>/<mission>/Video/`), checks the setup and shows what it found: videos found, videos already processed (skipped), or what's wrong. Then it starts. Closing the dialog before that uploads nothing.
 
 Videos already processed for a mission are skipped, so running a mission again only processes the new ones. **Run detection** on a "Not processed yet" row in Missions opens the dialog with that expedition and mission filled in.
 
@@ -284,8 +284,8 @@ During the run, the **Processing** pill and the Missions page show progress; **V
    ```
    If your Tator isn't `https://cloud.tator.io`, also add its address, again without quotes: `TATOR_HOST=https://tator.example.org`.
 2. Restart the app after editing `.env`: it only reads `.env` when it starts (`docker compose down`, then `docker compose up`). **Settings → Connections** shows whether Tator is reachable.
-3. In Add footage, pick **New expedition…** in the **Expedition** dropdown, then **Tator**, and enter the **Tator project ID**: the number in the project's address in Tator (digits only, for example `123`).
-4. **Tator section** is the section in that project that holds the mission's videos: its name exactly as Tator shows it, or its numeric ID. **Leave it blank and every video in the project is queued.**
+3. In Add footage, pick **Tator** (in any expedition, or under **New expedition…**) and enter the **Tator project ID**: the number in the project's address in Tator (digits only, for example `123`).
+4. The **Videos** list then shows every video in the project; tick the ones to process. To narrow it to a folder (section) or saved search in that project, choose it under **Tator section**. A run uses one section at a time: to combine videos from two sections in one mission, run twice with the same Mission ID (videos already done are skipped).
 
 `TATOR_PROJECT_ID` in `.env` is only for [Export to Tator](#tator-output-transfer); the source's project ID is the one you enter in the dialog.
 
@@ -348,7 +348,7 @@ Two logistic regressions (one for genus, one for family), trained on the team's 
 
 **It never changes a cluster on its own.** Clusters and names stay as they are until a reviewer clicks **Confirm Label** (or presses `A`), which names the cluster. Suggestions update whenever tracks are moved, split off, trashed or restored.
 
-**Setting it up:** the app looks for `checkpoints/cluster_classifier.json`, which is in the repo (0.8 MB, trained on the four LABELED_CROPS missions). With Docker, copy it into `model_cache/checkpoints/`, since that folder is mounted over `checkpoints/` in the container. Without it the app works as before, just without suggestions. To retrain it:
+**Setting it up:** the app looks for `checkpoints/cluster_classifier.json`, which is in the repo (0.8 MB, trained on the four LABELED_CROPS missions). With Docker there's nothing to copy: the image carries it, with `checkpoints/labeled_crops/`, and the app copies both into `model_cache/checkpoints/` (mounted over `checkpoints/` in the container) on startup if they're missing there. It never overwrites files already in that folder. Without it the app works as before, just without suggestions. To retrain it:
 
 1. Embed the labeled crops with the fine-tuned BioCLIP (the `labeled_crops_eval` Colab notebook, cells 0–4), which writes `image_labels.csv` and `images_embeddings.json`.
 2. Run
@@ -390,7 +390,7 @@ Every version is trained on *all* current labels, so undoing or removing a label
 
 Endpoints: `GET /api/labels`, `POST /api/labels/rename`, `POST /api/labels/exclude`, `GET /api/labels/history`, `POST /api/labels/undo`, `GET /api/training/timeline`, `POST /api/training/revert`, `GET /api/classifier/versions`, `GET /api/classifier/status`, `POST /api/classifier/retrain` (retrain now), `POST /api/classifier/reset` (use v1).
 
-**Setting it up:** retraining needs the original training data next to the model: copy `image_labels.csv` and `images_embeddings.json` into `checkpoints/labeled_crops/` (or set `CLASSIFIER_BASE_LABELS` / `CLASSIFIER_BASE_EMBEDDINGS`). Without them names are still recorded, but the model can't retrain yet. Looking up a new name needs internet the first time; names that couldn't be looked up are retried on the next retrain.
+**Setting it up:** retraining needs the original training data next to the model: `image_labels.csv` and `images_embeddings.json` in `checkpoints/labeled_crops/` (or set `CLASSIFIER_BASE_LABELS` / `CLASSIFIER_BASE_EMBEDDINGS`). The repo has them, and with Docker the app copies them into place on startup. Without them names are still recorded, but the model can't retrain yet. Looking up a new name needs internet the first time; names that couldn't be looked up are retried on the next retrain.
 
 To include reviewers' names in an offline training run (and get leave-one-mission-out accuracy that includes the reviewed missions), add `--feedback-dir checkpoints/feedback` to `train_cluster_classifier.py`.
 
@@ -451,6 +451,11 @@ project, matched and missing media, annotation counts, type/version actions, and
 the exact mapping from detections to box localizations and tracks to
 localization-associated states. Export remains disabled until every processed
 video has a unique media match.
+
+Tracks you deleted in Review and tracks that aren't in any cluster are never
+exported. **Only reviewed clusters** is ticked by default: it exports just the
+clusters someone confirmed, rejected or marked uncertain. Untick it to include
+unreviewed clusters with their model suggestion. A progress bar shows the upload.
 
 The first successful transfer creates the `NatGeo Organism Detection` box type
 and `NatGeo Organism Track` state type if they do not already exist. Each unique

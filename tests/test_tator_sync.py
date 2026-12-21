@@ -1,6 +1,9 @@
 import json
+import uuid
 
 import pytest
+
+import tator_sync
 
 from tator_sync import TatorConfig, TatorRestClient, TatorSyncError, preview_mission, transfer_mission
 
@@ -138,6 +141,77 @@ def make_mission(tmp_path):
     return mission
 
 
+def _mission_with_skippable_tracks(tmp_path):
+    """Track 1 is reviewed, 2 was deleted in Review, 3 is in no cluster, 4 is in an unreviewed cluster."""
+    mission = make_mission(tmp_path)
+    with (mission / "M1_detections.csv").open("a") as handle:
+        handle.write("clip.mp4,12,2,fish,0.1,0.2,0.3,0.4,0.9\n"
+                     "clip.mp4,13,3,fish,0.1,0.2,0.3,0.4,0.9\n"
+                     "clip.mp4,14,4,fish,0.1,0.2,0.3,0.4,0.9\n")
+    state = json.loads((mission / "state.json").read_text())
+    state["track_assignments"]["clip__4"] = "cluster_2"
+    state["clusters"]["cluster_2"] = {"id": "cluster_2", "name": "Cluster 2", "taxonomy": {}}
+    state["trash"] = {"track_keys": ["clip__2"], "metadata": {}}
+    (mission / "state.json").write_text(json.dumps(state))
+    return mission
+
+
+def test_transfer_leaves_out_trashed_and_unclustered_tracks(tmp_path):
+    mission = _mission_with_skippable_tracks(tmp_path)
+    client = FakeTator()
+
+    result = transfer_mission(mission, "dep", "M1", client)
+
+    assert sorted(spec["attributes"]["Track ID"] for spec in client.created_state_specs) == ["1", "4"]
+    assert {box["attributes"]["Track ID"] for box in client.created_localization_specs} == {"1", "4"}
+    assert result["skipped_tracks"] == {"trashed": 1, "noise": 1, "not_reviewed": 1}
+    assert result["reviewed_only"] is False
+
+
+def test_reviewed_only_export_keeps_reviewed_clusters_in_its_own_version(tmp_path):
+    mission = _mission_with_skippable_tracks(tmp_path)
+    client = FakeTator()
+
+    preview = preview_mission(mission, "dep", "M1", client, reviewed_only=True)
+    assert preview["track_count"] == 1 and preview["detection_count"] == 2
+    assert preview["skipped_tracks"]["not_reviewed"] == 1
+
+    reviewed = transfer_mission(mission, "dep", "M1", client, reviewed_only=True)
+    assert [spec["attributes"]["Track ID"] for spec in client.created_state_specs] == ["1"]
+    transfer_mission(mission, "dep", "M1", client)
+    assert len(client.versions) == 2   # the full export didn't reuse the reviewed-only version
+    assert client.versions[0]["elemental_id"] != client.versions[1]["elemental_id"]
+
+
+def test_reviewed_only_with_nothing_reviewed_explains_what_to_do(tmp_path):
+    mission = _mission_with_skippable_tracks(tmp_path)
+    state = json.loads((mission / "state.json").read_text())
+    state["clusters"]["cluster_1"].pop("verification_status")
+    (mission / "state.json").write_text(json.dumps(state))
+
+    with pytest.raises(TatorSyncError, match="no reviewed clusters"):
+        transfer_mission(mission, "dep", "M1", FakeTator(), reviewed_only=True)
+
+def test_transfer_reports_progress_per_step_and_on_a_repeat(tmp_path):
+    mission = make_mission(tmp_path)
+    client = FakeTator()
+    events = []
+
+    transfer_mission(mission, "dep", "M1", client, on_progress=events.append)
+
+    assert events[0] == {"step": "preparing", "done": 0, "total": 0}
+    boxes = [e for e in events if e["step"] == "boxes"]
+    tracks = [e for e in events if e["step"] == "tracks"]
+    assert boxes[-1] == {"step": "boxes", "done": 2, "total": 2}
+    assert tracks[-1] == {"step": "tracks", "done": 1, "total": 1}
+    assert all(0 <= e["done"] <= e["total"] for e in boxes + tracks)
+    assert events.index(boxes[-1]) < events.index(tracks[0])
+
+    repeat = []   # nothing new to upload: everything counts as done straight away
+    transfer_mission(mission, "dep", "M1", client, on_progress=repeat.append)
+    assert repeat[-1] == {"step": "tracks", "done": 1, "total": 1}
+    assert {"step": "boxes", "done": 2, "total": 2} in repeat
+
 def test_transfer_creates_boxes_track_types_and_version(tmp_path):
     mission = make_mission(tmp_path)
     client = FakeTator()
@@ -150,18 +224,20 @@ def test_transfer_creates_boxes_track_types_and_version(tmp_path):
     assert result["created_tracks"] == 1
     assert client.localization_types[0]["dtype"] == "box"
     assert client.state_types[0]["association"] == "Localization"
-    assert client.state_types[0]["default_localization"] == 11
-    assert client.versions[0]["elemental_id"].startswith("natgeo-pipeline:dep:M1:")
+    assert "default_localization" not in client.state_types[0]   # Tator can reject it on create
+    assert uuid.UUID(client.versions[0]["elemental_id"])   # Tator requires UUIDs
 
     box = client.created_localization_specs[0]
     assert (box["frame"], box["x"], box["y"], box["width"], box["height"]) == (10, .1, .2, .3, .4)
-    assert box["Scientific Name"] == "Aetobatus narinari"
-    assert box["elemental_id"] == "natgeo:dep:M1:clip:track:1:frame:10"
+    assert box["attributes"]["Scientific Name"] == "Aetobatus narinari"
+    assert box["elemental_id"] == tator_sync.elemental_id("natgeo:dep:M1:clip:track:1:frame:10")
+    assert uuid.UUID(box["elemental_id"]) and uuid.UUID(client.states[0]["elemental_id"])
 
     track = client.created_state_specs[0]
-    assert track["Scientific Name"] == "Aetobatus narinari"
-    assert track["WoRMS AphiaID"] == "217425"
-    assert track["Detection Count"] == 2
+    assert track["attributes"]["Scientific Name"] == "Aetobatus narinari"
+    assert track["attributes"]["WoRMS AphiaID"] == "217425"
+    assert "Scientific Name" not in track and "Scientific Name" not in box   # Tator ignores top-level keys
+    assert track["attributes"]["Detection Count"] == 2
     assert track["localization_ids"] == [100, 101]
 
 

@@ -33,6 +33,11 @@ COPY application/ ./application/
 COPY overnight_pipeline_optimized.py .
 COPY worms_taxonomy.py .
 COPY bytetrack_custom.yaml .
+# Name suggestions: the base classifier and the labeled crops it retrains on. They go outside
+# checkpoints/, which docker-compose mounts from model_cache; app.py copies them in on startup
+# when the mounted folder lacks them, without overwriting anything there.
+COPY checkpoints/cluster_classifier.json ./bundled_checkpoints/
+COPY checkpoints/labeled_crops/ ./bundled_checkpoints/labeled_crops/
 
 EXPOSE 5000
 

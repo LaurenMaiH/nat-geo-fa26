@@ -13,6 +13,10 @@ scratch/
 videos/
 model_cache/
 checkpoints/
+# ...except the name-suggestion classifier and its training data, which the image carries
+# (Dockerfile: bundled_checkpoints/) because docker-compose mounts model_cache over checkpoints/
+!checkpoints/cluster_classifier.json
+!checkpoints/labeled_crops/
 crops*/
 overnight_crops/
 three_crop_output*/

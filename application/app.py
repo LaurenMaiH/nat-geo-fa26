@@ -48,6 +48,31 @@ BIOCLIP_CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "best.pt"
 # Base data defaults to checkpoints/labeled_crops/ (files from embed_csv_images.py).
 CLASSIFIER_BASE_LABELS = os.environ.get("CLASSIFIER_BASE_LABELS")
 CLASSIFIER_BASE_EMBEDDINGS = os.environ.get("CLASSIFIER_BASE_EMBEDDINGS")
+# The Docker image carries the classifier and its labeled crops here, because docker-compose
+# mounts model_cache over checkpoints/ and would otherwise hide the repo's copies (Dockerfile)
+BUNDLED_CHECKPOINTS_DIR = BASE_DIR / "bundled_checkpoints"
+
+
+def seed_checkpoints(bundled=BUNDLED_CHECKPOINTS_DIR, target=None) -> list:
+    """Copy each bundled file the checkpoints folder lacks; never overwrites (retrained
+    versions and anyone's own files stay). Returns the copied paths, relative to `target`."""
+    bundled, target = Path(bundled), Path(target or CLUSTER_CLASSIFIER_PATH.parent)
+    copied = []
+    for src in sorted(p for p in bundled.rglob("*") if p.is_file()) if bundled.is_dir() else []:
+        dest = target / src.relative_to(bundled)
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+            copied.append(dest.relative_to(target).as_posix())
+    return copied
+
+
+try:
+    _seeded = seed_checkpoints()
+    if _seeded:
+        print(f"Copied the bundled name-suggestion files into {CLUSTER_CLASSIFIER_PATH.parent}: {', '.join(_seeded)}")
+except OSError as e:
+    print(f"Warning: could not copy the bundled name-suggestion files ({e}); suggestions may be off")
 
 # Deployment and mission ids become folder names under processed_missions/
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -561,6 +586,24 @@ def _load_mission_manifest(deployment_id, mission_id) -> dict:
         return {}
 
 
+def _mission_source_config(deployment_id, mission_id) -> dict:
+    """The mission's video source {"type", "root"}: saved in its mission.json when a run
+    started it, else the deployment's (every mission processed before mission.json existed)."""
+    path = _deployment_dir(deployment_id) / (mission_id or "") / "mission.json"
+    if mission_id and path.exists():
+        try:
+            src = json.loads(path.read_text()).get("source") or {}
+            if src.get("type") in SOURCE_TYPES and src.get("root"):
+                return {"type": src["type"], "root": src["root"]}
+        except (OSError, ValueError) as e:
+            print(f"Warning: could not read {path}: {e}")
+    return source_config(_load_deployment(deployment_id) or {})
+
+
+def _same_source(a: dict, b: dict) -> bool:
+    return a["type"] == b["type"] and str(a["root"]).strip().rstrip("/\\") == str(b["root"]).strip().rstrip("/\\")
+
+
 def mission_track_counts(emb_dict):
     """{video: n_tracks} for the review mission, sorted by video. Includes clips the
     pipeline finished with zero tracks (from the manifest's completion records); a
@@ -771,11 +814,12 @@ def _proxy_source_video(video_name: str, deployment_id, mission_id, review_missi
     """(source, Video) to build this clip's proxy from.
 
     Uses the mission manifest written by the pipeline; the path in it is relative
-    to the source root, so it is resolved against the deployment's *current*
-    source. Missions processed before manifests existed (e.g. the Palau sample)
-    fall back to rebuilding the Dropbox path from the video name.
+    to the source root, so it is resolved against the mission's source (its
+    mission.json, else the deployment's). Missions processed before manifests
+    existed (e.g. the Palau sample) fall back to rebuilding the Dropbox path from
+    the video name.
     """
-    cfg = source_config(_load_deployment(deployment_id) or {})
+    cfg = _mission_source_config(deployment_id, mission_id)
     manifest = _load_mission_manifest(deployment_id, mission_id)
     entry = manifest.get(video_name)
     if cfg["type"] == "dropbox":
@@ -2314,13 +2358,19 @@ def api_reset():
 _tator_transfer_lock = threading.Lock()
 _tator_transfer_state = {
     "status": "idle", "started_at": None, "finished_at": None,
-    "deployment_id": None, "mission_id": None, "result": None, "error": None,
+    "deployment_id": None, "mission_id": None, "result": None, "error": None, "progress": None,
 }
 
 
-def _run_tator_transfer(mission_dir, deployment_id, mission_id):
+def _run_tator_transfer(mission_dir, deployment_id, mission_id, reviewed_only=False):
     try:
-        result = transfer_mission(Path(mission_dir), deployment_id, mission_id)
+        def on_progress(progress):
+            with _tator_transfer_lock:
+                _tator_transfer_state["progress"] = progress
+
+        result = transfer_mission(
+            Path(mission_dir), deployment_id, mission_id, on_progress=on_progress, reviewed_only=reviewed_only,
+        )
         finished_at = datetime.now().isoformat()
         history_path = Path(mission_dir) / "tator_export_history.json"
         try:
@@ -2377,7 +2427,8 @@ def api_tator_preview():
     if not mission_dir.is_dir():
         return jsonify({"error": "The selected mission folder does not exist."}), 404
     try:
-        preview = preview_mission(mission_dir, _current_deployment_id, _review_mission_id)
+        reviewed_only = bool((request.get_json(silent=True) or {}).get("reviewed_only"))
+        preview = preview_mission(mission_dir, _current_deployment_id, _review_mission_id, reviewed_only=reviewed_only)
     except TatorSyncError as exc:
         return jsonify({"error": str(exc)}), 400
     return jsonify(preview)
@@ -2414,11 +2465,12 @@ def api_tator_transfer():
         _tator_transfer_state.update({
             "status": "running", "started_at": datetime.now().isoformat(), "finished_at": None,
             "deployment_id": _current_deployment_id, "mission_id": _review_mission_id,
-            "result": None, "error": None,
+            "result": None, "error": None, "progress": None,
         })
     threading.Thread(
         target=_run_tator_transfer,
-        args=(mission_dir, _current_deployment_id, _review_mission_id),
+        args=(mission_dir, _current_deployment_id, _review_mission_id,
+              bool((request.get_json(silent=True) or {}).get("reviewed_only"))),
         daemon=True, name="tator-transfer",
     ).start()
     return jsonify(dict(_tator_transfer_state)), 202
@@ -3001,9 +3053,12 @@ def _run_pipeline(config: dict):
         spec = importlib.util.spec_from_file_location("pipeline", pipeline_path)
         mod  = importlib.util.module_from_spec(spec)
 
-        deployment = _load_deployment(config["deployment_id"]) or {}
-        source, folder = _pipeline_source(source_config(deployment), config)
+        source_cfg = config.get("_source") or _mission_source_config(config["deployment_id"], config["mission_id"])
         mission_dir = _deployment_dir(config["deployment_id"]) / config["mission_id"]
+        # The mission remembers its source, so later runs and Review find its videos again
+        if not (mission_dir / "mission.json").exists():
+            write_json_atomic(mission_dir / "mission.json", {"source": source_cfg}, indent=2)
+        source, folder = _pipeline_source(source_cfg, config)
         overrides = {
             "MISSION_ID":      config["mission_id"],
             "SOURCE":          source,
@@ -3080,48 +3135,69 @@ def api_pipeline_local_upload():
         seen.add(folded)
         names.append(name)
 
-    upload_root = _local_upload_root() / uuid.uuid4().hex
-    video_dir = upload_root / "Video"
+    # With an expedition and mission, files go to <upload root>/<deployment>/<mission>/Video,
+    # so every local mission of a deployment shares one root and the default mission folder
+    # finds them; a later batch for the same mission joins the first. Without: a new folder.
+    deployment_id, mission_id = request.form.get("deployment_id"), request.form.get("mission_id")
+    if deployment_id or mission_id:
+        if not all(isinstance(v, str) and _ID_RE.match(v) for v in (deployment_id, mission_id)):
+            return jsonify({"error": "Expedition and mission IDs may use letters, digits, _ and - only."}), 400
+        upload_root, mission_path = _local_upload_root() / deployment_id, f"{mission_id}/Video"
+    else:
+        upload_root, mission_path = _local_upload_root() / uuid.uuid4().hex, "Video"
+    video_dir = upload_root / mission_path
+    cleanup = None if video_dir.exists() else (upload_root if mission_path == "Video" else video_dir.parent)
     try:
-        video_dir.mkdir(parents=True)
+        video_dir.mkdir(parents=True, exist_ok=True)
         for item, name in zip(uploads, names):
             partial = video_dir / f".{name}.part"
             item.save(partial)
             partial.replace(video_dir / name)
     except OSError as exc:
-        shutil.rmtree(upload_root, ignore_errors=True)
+        if cleanup:
+            shutil.rmtree(cleanup, ignore_errors=True)
         return jsonify({"error": f"Could not stage the selected videos: {exc}"}), 500
 
     return jsonify({
-        "source_root": str(upload_root), "mission_path": "Video",
+        "source_root": str(upload_root), "mission_path": mission_path,
         "videos": sorted(names, key=str.casefold), "n_videos": len(names),
     })
 
 
 @app.route("/api/pipeline/source-videos", methods=["POST"])
 def api_pipeline_source_videos():
-    """List selectable start points for the pipeline setup panel."""
+    """Videos a run can pick from, the ones this mission already finished ("done"), and
+    a Tator project's sections. The Mission ID is optional: without it there is no "done"."""
     config = request.get_json(silent=True) or {}
     deployment_id = config.get("deployment_id")
-    if deployment_id in _list_deployments():
-        source_cfg = source_config(_load_deployment(deployment_id) or {})
+    mission_id = config.get("mission_id")
+    if not isinstance(mission_id, str) or not _ID_RE.match(mission_id):
+        mission_id = None
+    if deployment_id in _list_deployments() and not (config.get("source_root") or "").strip():
+        source_cfg = _mission_source_config(deployment_id, mission_id)
     else:
         source_cfg = {
             "type": config.get("source_type") or "dropbox",
             "root": (config.get("source_root") or "").strip(),
         }
-    mission_id = config.get("mission_id")
-    if not isinstance(mission_id, str) or not _ID_RE.match(mission_id):
+    if source_cfg["type"] not in SOURCE_TYPES or not source_cfg["root"]:
         return jsonify({"videos": []})
-    if source_cfg["type"] not in ("local", "dropbox") or not source_cfg["root"]:
-        return jsonify({"videos": []})
+    if not mission_id and not (config.get("mission_path") or "").strip() and source_cfg["type"] != "tator":
+        return jsonify({"videos": []})          # the default folder is named after the mission
     try:
-        source, folder = _pipeline_source(source_cfg, config)
+        source, folder = _pipeline_source(source_cfg, {**config, "mission_id": mission_id or ""})
         videos = source.list_videos(folder)
         check_stem_collisions(videos)
-    except (ValueError, OSError, RuntimeError) as exc:
+        sections = ([{"id": s.id, "name": s.name} for s in source.api.get_section_list(source.project)]
+                    if source_cfg["type"] == "tator" else [])
+    except Exception as exc:
         return jsonify({"error": str(exc)}), 400
-    return jsonify({"videos": [video.name for video in videos]})
+    done = []
+    if mission_id and deployment_id in _list_deployments():
+        mission_dir = _deployment_dir(deployment_id) / mission_id
+        complete = completed_videos(load_manifest(mission_dir / f"{mission_id}_manifest.json"))
+        done = [video.name for video in videos if video.stem in complete]
+    return jsonify({"videos": [video.name for video in videos], "done": done, "sections": sections})
 
 
 def _pipeline_request_plan(config: dict) -> dict:
@@ -3137,18 +3213,31 @@ def _pipeline_request_plan(config: dict) -> dict:
         raise ValueError(f"Invalid deployment name {deployment_id!r} (letters, digits, _ and - only)")
 
     is_new = deployment_id not in _list_deployments()
-    if is_new:
-        source_cfg = {
-            "type": config.get("source_type") or "dropbox",
-            "root": (config.get("source_root") or config.get("dropbox_root") or "").strip(),
-        }
+    requested_root = (config.get("source_root") or config.get("dropbox_root") or "").strip()
+    if is_new or requested_root:
+        # A new deployment needs a source; an existing one may take a different source
+        # for this mission (saved with the mission when the run starts)
+        source_cfg = {"type": config.get("source_type") or "dropbox", "root": requested_root}
         if source_cfg["type"] not in SOURCE_TYPES:
             raise ValueError(f"Unknown source type {source_cfg['type']!r}")
         if not source_cfg["root"]:
             label = {"local": "folder", "tator": "Tator project ID"}.get(source_cfg["type"], "Dropbox root")
             raise ValueError(f"New deployment {deployment_id!r} needs a {label}")
     else:
-        source_cfg = source_config(_load_deployment(deployment_id) or {})
+        source_cfg = _mission_source_config(deployment_id, mission_id)
+
+    # One source per mission: its videos are found again (e.g. to play them in Review)
+    # through the source it was first run with
+    if not is_new:
+        mission_dir = _deployment_dir(deployment_id) / mission_id
+        has_source = (mission_dir / "mission.json").exists() or completed_videos(
+            load_manifest(mission_dir / f"{mission_id}_manifest.json"))
+        current = _mission_source_config(deployment_id, mission_id)
+        if has_source and not _same_source(source_cfg, current):
+            where = {"dropbox": f"Dropbox {current['root']}", "local": "this computer",
+                     "tator": f"Tator project {current['root']}"}.get(current["type"], current["type"])
+            raise ValueError(f"Mission {mission_id} gets its videos from {where}; "
+                             "use a new Mission ID for footage from another source.")
 
     try:
         if source_cfg["type"] == "tator":
@@ -3166,6 +3255,28 @@ def _pipeline_request_plan(config: dict) -> dict:
         raise ValueError(f"Could not list source videos: {exc}") from exc
     if not source_videos:
         raise ValueError("The selected source folder contains no .mp4 or .mov videos.")
+    video_count = len(source_videos)
+
+    # Videos picked one by one; matched like start/end, and passed on by their exact
+    # names because the pipeline's SELECTED_VIDEOS compares names exactly
+    requested = config.get("selected_videos")
+    if requested is not None:
+        if not isinstance(requested, list) or not all(isinstance(name, str) for name in requested):
+            raise ValueError("selected_videos must be a list of video names.")
+        if not requested:
+            raise ValueError("Select at least one video.")
+        by_key = {}
+        for video in source_videos:
+            by_key.setdefault(video.name.casefold(), video)
+            by_key.setdefault(video.stem.casefold(), video)
+        chosen = set()
+        for name in requested:
+            video = by_key.get(name.strip().casefold())
+            if video is None:
+                raise ValueError(f"Video {name!r} was not found in the selected source.")
+            chosen.add(video.name)
+        source_videos = [video for video in source_videos if video.name in chosen]
+        config["selected_videos"] = [video.name for video in source_videos]
 
     def canonical(field: str, label: str):
         value = (config.get(field) or "").strip()
@@ -3205,7 +3316,7 @@ def _pipeline_request_plan(config: dict) -> dict:
          "detail": "API and output storage are available."},
         {"id": "source", "label": "Video source", "status": "ready",
          "detail": f"{source.describe(folder)} is accessible."},
-        {"id": "videos", "label": "Video range", "status": "ready",
+        {"id": "videos", "label": "Videos", "status": "ready",
          "detail": f"{len(selected)} selected; {queued_count} to process and {len(selected) - queued_count} already complete."},
         {"id": "storage", "label": "Output storage", "status": "ready" if free_gb >= 5 else "warning",
          "detail": f"{free_gb:.1f} GB free."},
@@ -3218,7 +3329,7 @@ def _pipeline_request_plan(config: dict) -> dict:
         "ok": True, "deployment_id": deployment_id, "mission_id": mission_id,
         "is_new": is_new, "source_cfg": source_cfg, "source_type": source_cfg["type"],
         "source_description": source.describe(folder), "folder": folder,
-        "video_count": len(source_videos), "selected_count": len(selected),
+        "video_count": video_count, "selected_count": len(selected),
         "queued_count": queued_count, "skipped_count": len(selected) - queued_count,
         "start_from": start_from, "end_at": end_at, "queue": queue, "checks": checks,
         "annotations_preserved": annotations_preserved,
@@ -3288,7 +3399,8 @@ def api_pipeline_start():
             "finished_at":      None,
         })
 
-    threading.Thread(target=_run_pipeline, args=(config,), daemon=True).start()
+    # The run's source (possibly not the deployment's) goes to the thread, which saves it with the mission
+    threading.Thread(target=_run_pipeline, args=({**config, "_source": source_cfg},), daemon=True).start()
     return jsonify({"ok": True, "started": True})
 
 
@@ -3323,6 +3435,7 @@ def api_pipeline_missions():
             "has_crops":    crop_dir is not None and crop_dir.exists(),
             "n_embeddings": n_emb,
             "emb_path":     str(emb_file) if emb_file else None,
+            "source":       _mission_source_config(deployment_id, d.name),
         })
     return jsonify(missions)
 

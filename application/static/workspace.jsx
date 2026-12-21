@@ -16,6 +16,18 @@ const API = {
 };
 
 const AUTO_NAME = /^(Cluster \d+|Unassigned)$/;
+// The classifier answers "unknown" when no guess reaches its confidence threshold: that's no suggestion
+const suggestedName = suggestion => suggestion?.label && suggestion.label !== 'unknown' ? suggestion.label : null;
+// Below that threshold it still ranks families and genera ([[name, probability], ...]): its best
+// broad guess, family first (a family is always at least as likely as any genus in it)
+const lowConfidenceGuess = suggestion => {
+  if (!suggestion || suggestedName(suggestion)) return null;
+  for (const level of ['family', 'genus']) {
+    const ranked = Array.isArray(suggestion[level]) ? suggestion[level] : [];
+    if (ranked.length) return {name:ranked[0][0], prob:ranked[0][1], level, others:ranked.slice(1).filter(([, q]) => q >= .05)};
+  }
+  return null;
+};
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 const pretty = value => (value || '').replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
 const trackParts = key => {
@@ -134,16 +146,17 @@ function HomePage({deployment, mission, videos, pipeline, onAddFootage, onViewPr
   const rowState = row => {
     const noAnimals = row.has_crops && !row.n_embeddings;
     if (runningHere && row.mission_id === plan.mission_id) return [<span className="mission-status processing"><i/>Processing{pipeline.videos_total > 0 && <small>{pipeline.videos_done || 0} of {pipeline.videos_total}</small>}</span>, <Button variant="secondary" onClick={onViewProgress}>View progress</Button>];
-    if (!row.has_crops) return [<span className="mission-status muted">Not processed yet</span>, <Button variant="secondary" icon="play" onClick={() => onAddFootage(row.mission_id)}>Run detection</Button>];
+    // The crops folder appears when a run starts; the embeddings file only once a video finishes
+    if (!row.has_crops || !row.emb_path) return [<span className="mission-status muted">Not processed yet</span>, <Button variant="secondary" icon="play" onClick={() => onAddFootage(row.mission_id)}>Run detection</Button>];
     if (row.mission_id === mission) return [noAnimals ? <span className="mission-status muted">No animals detected</span> : <span className="mission-status"><span>{reviewed} of {videos.length} reviewed</span><span className="progress"><i style={{width: `${videos.length ? reviewed / videos.length * 100 : 0}%`}}/></span></span>, <Button variant="primary" onClick={onReview}>{reviewed ? 'Continue' : 'Review'}</Button>];
     return [<span className={`mission-status ${noAnimals ? 'muted' : ''}`}>{noAnimals ? 'No animals detected' : 'Processed'}</span>, <Button variant="secondary" onClick={() => onOpenMission(row.mission_id)}>Open</Button>];
   };
   const addFootage = <Button variant="primary" icon="plus" onClick={() => onAddFootage()}>Add footage</Button>;
   return <main className="page missions-page">
-    <div className="page-intro"><div><h1>Missions</h1><p>{deployment || 'No expedition'} · {rows.length} mission{rows.length === 1 ? '' : 's'}</p></div>{addFootage}</div>
+    <div className="page-intro"><div><h1>Missions</h1><p>{deployment || 'No expedition'} · {rows.length} mission{rows.length === 1 ? '' : 's'}</p></div>{rows.length > 0 && addFootage}</div>
     {missionRows === null ? null : rows.length ? <div className="surface missions-table-wrap"><table className="missions-table">
       <thead><tr><th>Mission</th><th>Status</th><th aria-label="Action"></th></tr></thead>
-      <tbody>{rows.map(row => { const [status, action] = rowState(row); return <tr key={row.mission_id}><td><strong className="mono">{row.mission_id}</strong>{row.has_crops && <small>{row.n_embeddings} track{row.n_embeddings === 1 ? '' : 's'}</small>}</td><td>{status}</td><td>{action}</td></tr>; })}</tbody>
+      <tbody>{rows.map(row => { const [status, action] = rowState(row); return <tr key={row.mission_id}><td><strong className="mono">{row.mission_id}</strong>{row.has_crops && row.emb_path && <small>{row.n_embeddings} track{row.n_embeddings === 1 ? '' : 's'}</small>}</td><td>{status}</td><td>{action}</td></tr>; })}</tbody>
     </table></div> : <EmptyState icon="pipeline" title="No missions yet" body="" action={addFootage}/>}
   </main>;
 }
@@ -163,21 +176,62 @@ const FOOTAGE_SOURCES = [
 ];
 const SOURCE_ROOT_LABEL = {dropbox: 'Dropbox root', local: 'Folder', tator: 'Tator project ID'};
 
-// Add footage: pick a source, a deployment and a mission, then preflight and start a detection run.
+// Which videos a run processes: tick them one by one, shift-click for a range, or filter by name and
+// select what's shown. Videos the mission already finished are marked and can't be ticked (the run skips them).
+function VideoPicker({videos, done, selected, onChange, disabled}) {
+  const [filter, setFilter] = useState('');
+  const lastClicked = useRef(null);
+  const doneSet = useMemo(() => new Set(done), [done]);
+  const query = filter.trim().toLowerCase();
+  const shown = query ? videos.filter(name => name.toLowerCase().includes(query)) : videos;
+  const update = (names, on) => {
+    const next = new Set(selected);
+    names.filter(name => !doneSet.has(name)).forEach(name => on ? next.add(name) : next.delete(name));
+    onChange(next);
+  };
+  const toggle = (name, shift) => {
+    const from = shift && lastClicked.current !== null ? shown.indexOf(lastClicked.current) : -1;
+    const to = shown.indexOf(name);
+    lastClicked.current = name;
+    update(from >= 0 ? shown.slice(Math.min(from, to), Math.max(from, to) + 1) : [name], !selected.has(name));
+  };
+  return <div className="video-picker">
+    <div className="video-picker-head">
+      <span><strong>{selected.size} of {videos.length} selected</strong>{doneSet.size>0&&` · ${doneSet.size} already done`}</span>
+      <input type="search" value={filter} disabled={disabled} onChange={e=>setFilter(e.target.value)} placeholder="Filter by name" aria-label="Filter videos by name"/>
+      <Button variant="ghost" disabled={disabled} onClick={()=>update(shown, true)}>{query?'Select shown':'Select all'}</Button>
+      <Button variant="ghost" disabled={disabled} onClick={()=>update(shown, false)}>{query?'Clear shown':'Clear'}</Button>
+    </div>
+    <ul className="video-picker-list">{shown.map(name => {
+      const isDone = doneSet.has(name);
+      // A checkbox's change event comes from its click, so the click's Shift key is there
+      return <li key={name}><label className={isDone?'done':''}><input type="checkbox" checked={!isDone && selected.has(name)} disabled={disabled||isDone} onChange={e=>toggle(name, e.nativeEvent.shiftKey)}/><span>{name}</span>{isDone&&<Badge tone="success">Done</Badge>}</label></li>;
+    })}{!shown.length&&<li className="video-picker-empty">No videos match “{filter.trim()}”</li>}</ul>
+    <small className="video-picker-hint">Shift-click to select a range</small>
+  </div>;
+}
+
+// Add footage: pick a source, an expedition and a mission, then preflight and start a detection run.
+// Any source works for any expedition; a mission keeps the source it was first run with.
 // The form state, effects and handlers moved here from PipelinePage.
-function AddFootageDialog({deployments, currentDeployment, currentMission, pipeline, onClose, onStarted, onToast}) {
+function AddFootageDialog({deployments, currentDeployment, currentMission, pipeline, onClose, onStarted}) {
   const [processedMissions, setProcessedMissions] = useState([]);
   const [sourceInfo, setSourceInfo] = useState({local_video_root:null, dropbox_configured:true, tator_configured:true});
   const [sourceVideos, setSourceVideos] = useState([]);
+  const [doneVideos, setDoneVideos] = useState([]);                // already finished in this mission
+  const [selectedVideos, setSelectedVideos] = useState(() => new Set());
+  const [sections, setSections] = useState(null);                  // Tator sections; null until loaded
   const [sourceVideosLoading, setSourceVideosLoading] = useState(false);
+  const [sourceVideosError, setSourceVideosError] = useState('');
   const [uploadingVideos, setUploadingVideos] = useState(false);
+  const [pickedFiles, setPickedFiles] = useState([]);              // chosen on this computer; uploaded on Start
   const [uploadedVideoCount, setUploadedVideoCount] = useState(0);
   const [preflight, setPreflight] = useState(null);
   const [checkingSetup, setCheckingSetup] = useState(false);
   const [startingPipeline, setStartingPipeline] = useState(false);
   const [config, setConfig] = useState({
-    deployment_id: currentDeployment || '__new__', new_deployment_id: '', source_type: 'dropbox', source_root: '',
-    mission_id: currentMission || '', mission_path: '', start_from: '', end_at: '', conf_threshold: .15,
+    deployment_id: currentDeployment || '__new__', new_deployment_id: '', source_type: currentDeployment ? null : 'dropbox', source_root: '',
+    mission_id: currentMission || '', mission_path: '', conf_threshold: .15,
     iou_threshold: .70, min_track_len: 3, crops_per_track: 3,
   });
   const [startError, setStartError] = useState('');
@@ -188,8 +242,13 @@ function AddFootageDialog({deployments, currentDeployment, currentMission, pipel
   const isNewDeployment = config.deployment_id === '__new__';
   const effectiveDeploymentId = isNewDeployment ? config.new_deployment_id.trim() : config.deployment_id;
   const selectedDeployment = deployments.find(d=>d.deployment_id===config.deployment_id);
-  const sourceType = isNewDeployment ? config.source_type : (selectedDeployment?.source_type || 'dropbox');
-  const sourceRoot = isNewDeployment ? config.source_root : (selectedDeployment?.source_root || '');
+  // Each mission keeps the source it was first run with; a new mission starts from the expedition's
+  const missionRow = processedMissions.find(m => m.mission_id === config.mission_id.trim());
+  const baseSource = isNewDeployment ? null
+    : missionRow?.source || {type: selectedDeployment?.source_type || 'dropbox', root: selectedDeployment?.source_root || ''};
+  const sourceType = config.source_type || baseSource?.type || 'dropbox';
+  const usesBase = !!baseSource && sourceType === baseSource.type;   // the back end fills in the root
+  const sourceRoot = usesBase ? baseSource.root : config.source_root;
   const running = !!pipeline?.running;
   const busy = checkingSetup || startingPipeline;
 
@@ -197,98 +256,111 @@ function AddFootageDialog({deployments, currentDeployment, currentMission, pipel
     if (!effectiveDeploymentId || isNewDeployment) return setProcessedMissions([]);
     API.get(`/api/pipeline/missions?deployment_id=${encodeURIComponent(effectiveDeploymentId)}`).then(setProcessedMissions).catch(()=>setProcessedMissions([]));
   }, [effectiveDeploymentId, isNewDeployment]);
-  useEffect(() => { setPreflight(null); }, [effectiveDeploymentId, config.mission_id, config.mission_path, config.start_from, config.end_at, sourceType, sourceRoot, config.conf_threshold, config.iou_threshold, config.min_track_len, config.crops_per_track]);
+  useEffect(() => { setPreflight(null); }, [effectiveDeploymentId, config.mission_id, config.mission_path, selectedVideos, sourceType, sourceRoot, pickedFiles, config.conf_threshold, config.iou_threshold, config.min_track_len, config.crops_per_track]);
+  useEffect(() => { setSections(null); }, [sourceType, sourceRoot]);
+  // The video list for the picker (Dropbox and Tator; files from this computer are picked directly).
+  // A Tator project lists without a Mission ID; Dropbox's default folder is named after the mission.
   useEffect(() => {
     const missionId = config.mission_id.trim();
-    if (!missionId || !effectiveDeploymentId || (isNewDeployment && !sourceRoot)) {
-      if (!uploadedVideoCount) setSourceVideos([]);
-      return;
-    }
+    const canList = !!sourceRoot && (sourceType === 'tator' || (sourceType === 'dropbox' && (!!missionId || !!config.mission_path.trim())));
+    if (!canList) { setSourceVideos([]); setDoneVideos([]); setSourceVideosError(''); return; }
+    let cancelled = false;
     const timer = setTimeout(async () => {
       setSourceVideosLoading(true);
       try {
         const result = await API.post('/api/pipeline/source-videos', {
           deployment_id: effectiveDeploymentId, mission_id: missionId,
-          source_type: sourceType, source_root: sourceRoot, mission_path: config.mission_path,
+          source_type: sourceType, source_root: usesBase ? '' : sourceRoot, mission_path: config.mission_path,
         });
-        setSourceVideos(result.videos || []);
-        setConfig(previous => ({
-          ...previous,
-          start_from: previous.start_from && !(result.videos || []).includes(previous.start_from) ? '' : previous.start_from,
-          end_at: previous.end_at && !(result.videos || []).includes(previous.end_at) ? '' : previous.end_at,
-        }));
-      } catch (_) { setSourceVideos([]); }
-      finally { setSourceVideosLoading(false); }
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [effectiveDeploymentId, config.mission_id, config.mission_path, sourceType, sourceRoot, isNewDeployment, uploadedVideoCount]);
+        if (cancelled) return;
+        const videos = result.videos || [], done = result.done || [];
+        setSourceVideos(videos); setDoneVideos(done); setSourceVideosError('');
+        if (sourceType === 'tator') setSections(result.sections || []);
+        // Keep what was ticked if it's still listed; otherwise everything not yet done
+        setSelectedVideos(previous => { const todo = videos.filter(name => !done.includes(name)); const kept = todo.filter(name => previous.has(name)); return new Set(kept.length ? kept : todo); });
+      } catch (error) { if (!cancelled) { setSourceVideos([]); setDoneVideos([]); setSourceVideosError(error.message); } }
+      finally { if (!cancelled) setSourceVideosLoading(false); }
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [effectiveDeploymentId, config.mission_id, config.mission_path, sourceType, sourceRoot, usesBase]);
+  const pickerActive = sourceType !== 'local' && sourceVideos.length > 0;
+  const todoCount = sourceVideos.length - doneVideos.length;
+  const partialSelection = pickerActive && selectedVideos.size < todoCount;   // otherwise the run takes every video, as before
 
-  const checkSetup = async () => {
+  // What preflight and start receive; an empty root means "the mission's (or expedition's) own source"
+  const runBody = (extra = {}) => ({...config, deployment_id:effectiveDeploymentId, source_type:sourceType,
+    source_root: usesBase ? '' : config.source_root, mission_path: sourceType === 'local' ? '' : config.mission_path,
+    selected_videos: partialSelection ? sourceVideos.filter(name => selectedVideos.has(name)) : undefined, ...extra});
+  const checkSetup = async (extra) => {
     setCheckingSetup(true); setStartError('');
     try {
-      const plan = await API.post('/api/pipeline/preflight', {...config, deployment_id:effectiveDeploymentId});
+      const plan = await API.post('/api/pipeline/preflight', runBody(extra));
       setPreflight(plan); return plan;
     } catch(error) { setPreflight(null); setStartError(error.message); return null; }
     finally { setCheckingSetup(false); }
   };
-  const startPipeline = async plan => {
+  const startPipeline = async (plan, extra) => {
     setStartError('');
     if (!effectiveDeploymentId || !config.mission_id.trim()) return;
     setStartingPipeline(true);
     try {
-      await API.post('/api/pipeline/start', {...config, deployment_id:effectiveDeploymentId});
+      await API.post('/api/pipeline/start', runBody(extra));
       onStarted(plan);
     } catch(error) { setStartError(error.message); }
     finally { setStartingPipeline(false); }
   };
-  // One button: run the preflight, show its result, then start
+  // One button: upload any picked files into the mission's folder, run the preflight, show its result, then start
   const startDetection = async () => {
-    const plan = await checkSetup();
+    let extra = {};
+    if (sourceType === 'local' && pickedFiles.length) {
+      setUploadingVideos(true); setStartError('');
+      try {
+        const body = new FormData();
+        body.append('deployment_id', effectiveDeploymentId); body.append('mission_id', config.mission_id.trim());
+        pickedFiles.forEach(file => body.append('videos', file, file.name));
+        const result = await API.upload('/api/pipeline/local-upload', body);
+        extra = {source_type:'local', source_root:result.source_root};
+        setConfig(previous => ({...previous, ...extra})); setUploadedVideoCount(result.n_videos || pickedFiles.length); setPickedFiles([]);
+      } catch(error) { return setStartError(error.message); }
+      finally { setUploadingVideos(false); }
+    }
+    const plan = await checkSetup(extra);
     if (!plan?.ok) return;
     if (!plan.queued_count) return setStartError(`Nothing to process: the ${plan.selected_count} selected video${plan.selected_count===1?' is':'s are'} already done.`);
-    await startPipeline(plan);
+    await startPipeline(plan, extra);
   };
   const changeSourceType = value => {
-    setSourceVideos([]); setUploadedVideoCount(0);
-    setConfig(previous => ({...previous, source_type:value, source_root:'', mission_path:'', start_from:'',end_at:''}));
+    setSourceVideos([]); setPickedFiles([]); setUploadedVideoCount(0);
+    setConfig(previous => ({...previous, source_type:value, source_root:'', mission_path:''}));
   };
   const pickSource = id => {
-    if (!isNewDeployment) return;                            // an existing deployment keeps its stored source
     if (id === 'local') localPickerRef.current?.click();     // synchronous, so one click opens the file explorer
-    if (id !== config.source_type) changeSourceType(id);
+    if (id !== sourceType) changeSourceType(id);
   };
-  const uploadLocalVideos = async event => {
+  const pickLocalFiles = event => {
     const files = [...(event.target.files || [])];
     event.target.value = '';
     if (!files.length) return;
-    setUploadingVideos(true); setStartError('');
-    try {
-      const body = new FormData(); files.forEach(file => body.append('videos', file, file.name));
-      const result = await API.upload('/api/pipeline/local-upload', body);
-      setSourceVideos(result.videos || []); setUploadedVideoCount(result.n_videos || files.length);
-      setConfig(previous => ({...previous, source_type:'local', source_root:result.source_root,
-        mission_path:result.mission_path, start_from:(result.videos || [])[0] || '',end_at:''}));
-      onToast({title:'Local videos ready', text:`${result.n_videos || files.length} video${(result.n_videos || files.length)===1?'':'s'} added to the detection pipeline.`});
-    } catch(error) { setStartError(error.message); }
-    finally { setUploadingVideos(false); }
+    setPickedFiles(files); setUploadedVideoCount(0); setStartError('');
+    setConfig(previous => ({...previous, source_type:'local', source_root:''}));
   };
   const close = () => { if (!busy && !uploadingVideos) onClose(); };
   // Focus moves into the dialog while it's open and back to whatever opened it afterwards
   const dialogRef = useRef(null);
   useEffect(() => { const opener = document.activeElement; dialogRef.current?.focus(); return () => { if (opener?.isConnected) opener.focus(); }; }, []);
 
-  const startIndex = config.start_from ? sourceVideos.indexOf(config.start_from) : 0;
-  const endIndex = config.end_at ? sourceVideos.indexOf(config.end_at) : sourceVideos.length-1;
-  const rangeCount = sourceVideos.length && startIndex >= 0 && endIndex >= startIndex ? endIndex-startIndex+1 : 0;
-
   const missionPathField = sourceType === 'tator'
-    ? <><label className="field"><span>Tator section</span><input value={config.mission_path} disabled={running} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value}))} placeholder="Section name or ID"/></label>{!config.mission_path.trim()&&<div className="inline-alert warning"><Icon name="alert" size={16}/><span>No section: every video in the project will be queued.</span></div>}</>
-    : <label className="field"><span>{sourceType==='local'?'Video folder':'Dropbox path'} <small>optional</small></span><input value={config.mission_path} disabled={running||uploadedVideoCount>0} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value,start_from:''}))} placeholder={sourceType==='local'?'{mission_id}/Video':`${sourceRoot||'/ExpeditionFolder'}/{mission_id}/Video`}/></label>;
+    ? (sections === null && sourceVideosError
+      // The project's sections couldn't be listed: a section can still be typed by name or ID
+      ? <label className="field"><span>Tator section <small>optional</small></span><input value={config.mission_path} disabled={running} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value}))} placeholder="Section name or ID"/></label>
+      : <label className="field"><span>Tator section</span><select value={config.mission_path} disabled={running||!sourceRoot} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value}))}><option value="">All videos in the project</option>{(sections||[]).map(s=><option key={s.id} value={s.name}>{s.name}</option>)}{config.mission_path&&!(sections||[]).some(s=>s.name===config.mission_path)&&<option value={config.mission_path}>{config.mission_path}</option>}</select></label>)
+    : <label className="field"><span>Dropbox path <small>optional</small></span><input value={config.mission_path} disabled={running} onChange={e=>setConfig(p=>({...p,mission_path:e.target.value}))} placeholder={`${sourceRoot||'/ExpeditionFolder'}/{mission_id}/Video`}/></label>;
+  const fileCount = pickedFiles.length || uploadedVideoCount;
   let sourceFields;
-  if (!isNewDeployment) sourceFields = <><label className="field"><span>{SOURCE_ROOT_LABEL[sourceType]}</span><input value={sourceRoot} readOnly/></label>{missionPathField}</>;
-  else if (sourceType === 'local') sourceFields = <div className="local-video-picker"><Button variant="secondary" icon="upload" onClick={()=>localPickerRef.current?.click()} disabled={running||uploadingVideos}>{uploadingVideos?'Uploading…':uploadedVideoCount?'Change files':'Choose files'}</Button><span>{uploadedVideoCount?`${uploadedVideoCount} video${uploadedVideoCount===1?'':'s'} selected`:'Select one or more videos from this computer'}</span></div>;
-  else if (sourceType === 'tator') sourceFields = <><label className="field"><span>Tator project ID</span><input inputMode="numeric" value={config.source_root} disabled={running} onChange={e=>setConfig(p=>({...p,source_root:e.target.value.replace(/\D/g,''),start_from:'',end_at:''}))} placeholder="e.g. 123"/></label>{missionPathField}</>;
-  else sourceFields = <><label className="field"><span>Dropbox root</span><input value={config.source_root} disabled={running} onChange={e=>setConfig(p=>({...p,source_root:e.target.value,start_from:'',end_at:''}))} placeholder="/ExpeditionFolder"/></label>{missionPathField}</>;
+  if (sourceType === 'local') sourceFields = <div className="local-video-picker"><Button variant="secondary" icon="upload" onClick={()=>localPickerRef.current?.click()} disabled={running||uploadingVideos}>{fileCount?'Change files':'Choose files'}</Button><span>{pickedFiles.length?`${pickedFiles.length} video${pickedFiles.length===1?'':'s'} selected`:uploadedVideoCount?`${uploadedVideoCount} video${uploadedVideoCount===1?'':'s'} uploaded`:usesBase&&missionRow?'Choose more videos, or start to re-run the ones already uploaded':'Select one or more videos from this computer'}</span></div>;
+  else if (usesBase) sourceFields = <><label className="field"><span>{SOURCE_ROOT_LABEL[sourceType]}</span><input value={sourceRoot} readOnly/></label>{missionPathField}</>;
+  else if (sourceType === 'tator') sourceFields = <><label className="field"><span>Tator project ID</span><input inputMode="numeric" value={config.source_root} disabled={running} onChange={e=>setConfig(p=>({...p,source_root:e.target.value.replace(/\D/g,''),mission_path:''}))} placeholder="e.g. 123"/></label>{missionPathField}</>;
+  else sourceFields = <><label className="field"><span>Dropbox root</span><input value={config.source_root} disabled={running} onChange={e=>setConfig(p=>({...p,source_root:e.target.value}))} placeholder="/ExpeditionFolder"/></label>{missionPathField}</>;
   const credentialAlert = sourceType==='dropbox' && !sourceInfo.dropbox_configured
     ? <div className="inline-alert"><Icon name="alert" size={16}/><span>Dropbox credentials are not configured on this machine.</span></div>
     : sourceType==='tator' && sourceInfo.tator_configured === false
@@ -298,13 +370,12 @@ function AddFootageDialog({deployments, currentDeployment, currentMission, pipel
   // Keys stop here, so Review's A/R/U/arrow and the player's Space shortcuts can't fire behind the dialog
   return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&close()} onKeyDown={e=>{e.stopPropagation(); if (e.key === 'Escape') close();}}><div className="modal footage-dialog" role="dialog" aria-modal="true" aria-labelledby="footage-title" tabIndex={-1} ref={dialogRef}>
     <div className="modal-header"><h2 id="footage-title">Add footage</h2><button className="icon-button" disabled={busy||uploadingVideos} onClick={close} aria-label="Close"><Icon name="close"/></button></div>
-    <input ref={localPickerRef} className="footage-file-input" type="file" accept="video/mp4,video/quicktime,.mp4,.mov" multiple onChange={uploadLocalVideos}/>
+    <input ref={localPickerRef} className="footage-file-input" type="file" accept="video/mp4,video/quicktime,.mp4,.mov" multiple onChange={pickLocalFiles}/>
     <div className="footage-body">
       <section className="footage-step"><h3><span>1</span>Where is the footage?</h3>
         <div className="source-choice">{FOOTAGE_SOURCES.map(([id, label, hint, icon]) => {
           const active = sourceType === id;
-          const locked = !isNewDeployment && !active;
-          return <button key={id} className={active?'active':''} aria-pressed={active} disabled={running||locked} title={locked?`${config.deployment_id} keeps its own source`:undefined} onClick={()=>pickSource(id)}><Icon name={icon} size={18}/><span><strong>{label}</strong><small>{hint}</small></span></button>;
+          return <button key={id} className={active?'active':''} aria-pressed={active} disabled={running} onClick={()=>pickSource(id)}><Icon name={icon} size={18}/><span><strong>{label}</strong><small>{hint}</small></span></button>;
         })}</div>
       </section>
       <section className="footage-step"><h3><span>2</span>Which videos?</h3>
@@ -312,13 +383,17 @@ function AddFootageDialog({deployments, currentDeployment, currentMission, pipel
         {credentialAlert}
         <div className="footage-pair">
           <div className="footage-stack">
-            <label className="field"><span>Expedition</span><select value={config.deployment_id} disabled={running} onChange={e=>setConfig(p=>({...p,deployment_id:e.target.value}))}><option value="" disabled>Select expedition…</option>{deployments.map(d=><option key={d.deployment_id} value={d.deployment_id}>{d.deployment_id} · {d.source_type==='local'?'Local':d.source_type==='tator'?'Tator':'Dropbox'}</option>)}<option value="__new__">New expedition…</option></select></label>
+            <label className="field"><span>Expedition</span><select value={config.deployment_id} disabled={running} onChange={e=>{const id=e.target.value; setPickedFiles([]); setUploadedVideoCount(0); setConfig(p=>({...p,deployment_id:id,source_type:id==='__new__'?'dropbox':null,source_root:'',mission_path:''}));}}><option value="" disabled>Select expedition…</option>{deployments.map(d=><option key={d.deployment_id} value={d.deployment_id}>{d.deployment_id} · {d.source_type==='local'?'Local':d.source_type==='tator'?'Tator':'Dropbox'}</option>)}<option value="__new__">New expedition…</option></select></label>
             {isNewDeployment && <label className="field"><span>Expedition name</span><input value={config.new_deployment_id} disabled={running} onChange={e=>setConfig(p=>({...p,new_deployment_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,'')}))} placeholder="e.g. Reef_Survey_2026"/></label>}
           </div>
-          <label className="field"><span>Mission ID</span><input list="pipeline-mission-ids" value={config.mission_id} disabled={running} onChange={e=>setConfig(p=>({...p,mission_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,''),start_from:'',end_at:''}))} placeholder="Type or choose a mission ID"/><datalist id="pipeline-mission-ids">{processedMissions.map(m=><option key={m.mission_id} value={m.mission_id}/>)}</datalist></label>
+          <label className="field"><span>Mission ID</span><input list="pipeline-mission-ids" value={config.mission_id} disabled={running} onChange={e=>setConfig(p=>({...p,mission_id:e.target.value.replace(/[^A-Za-z0-9_-]/g,'')}))} placeholder="Type or choose a mission ID"/><datalist id="pipeline-mission-ids">{processedMissions.map(m=><option key={m.mission_id} value={m.mission_id}/>)}</datalist></label>
         </div>
         <div>
-          {sourceType !== 'tator' && <details className="pipeline-settings"><summary>Video range <span className="footage-summary-note">{sourceVideosLoading?'Loading videos…':rangeCount?`${rangeCount} of ${sourceVideos.length} videos`:'All videos'}<Icon name="down" size={15}/></span></summary><div className="pipeline-settings-body"><div className="pipeline-video-range"><label className="field"><span>Start video</span><select value={config.start_from} disabled={running||sourceVideosLoading||!sourceVideos.length} onChange={e=>setConfig(p=>({...p,start_from:e.target.value,end_at:p.end_at&&sourceVideos.indexOf(p.end_at)<sourceVideos.indexOf(e.target.value)?'':p.end_at}))}><option value="">{sourceVideosLoading?'Loading videos…':'First video'}</option>{sourceVideos.map(name=><option key={name} value={name}>{name}</option>)}</select></label><label className="field"><span>End video <small>optional</small></span><select value={config.end_at} disabled={running||sourceVideosLoading||!sourceVideos.length} onChange={e=>setConfig(p=>({...p,end_at:e.target.value}))}><option value="">Last video</option>{sourceVideos.map((name,index)=><option key={name} value={name} disabled={index<Math.max(startIndex,0)}>{name}</option>)}</select></label>{rangeCount>0&&<div className="range-summary"><strong>{rangeCount}</strong><span>of {sourceVideos.length} videos selected</span></div>}</div></div></details>}
+          {sourceType !== 'local' && <div className="footage-videos"><span>Videos {sourceVideosLoading&&<small>Loading…</small>}</span>
+            {sourceVideosError ? <div className="inline-alert"><Icon name="alert" size={16}/><span>{sourceVideosError}</span></div>
+              : pickerActive ? <VideoPicker videos={sourceVideos} done={doneVideos} selected={selectedVideos} onChange={setSelectedVideos} disabled={running||sourceVideosLoading}/>
+              : <small className="video-picker-note">{sourceVideosLoading ? 'Loading videos…' : !sourceRoot ? `Enter the ${sourceType==='tator'?'Tator project ID':'Dropbox root'} to see its videos.` : sourceType==='dropbox' && !config.mission_id.trim() && !config.mission_path.trim() ? 'Enter a Mission ID to see its videos.' : 'No videos found here.'}</small>}
+          </div>}
           <details className="pipeline-settings"><summary>Advanced settings <Icon name="down" size={15}/></summary><div className="pipeline-settings-body"><div className="pipeline-range"><label><span>Detection confidence</span><output>{config.conf_threshold.toFixed(2)}</output></label><input type="range" min=".01" max=".9" step=".01" value={config.conf_threshold} disabled={running} onChange={e=>setConfig(p=>({...p,conf_threshold:+e.target.value}))}/></div><div className="pipeline-range"><label><span>Tracking IoU threshold</span><output>{config.iou_threshold.toFixed(2)}</output></label><input type="range" min=".1" max=".9" step=".05" value={config.iou_threshold} disabled={running} onChange={e=>setConfig(p=>({...p,iou_threshold:+e.target.value}))}/></div><div className="pipeline-number-grid"><label className="field"><span>Minimum track length</span><input type="number" min="1" max="20" value={config.min_track_len} disabled={running} onChange={e=>setConfig(p=>({...p,min_track_len:+e.target.value}))}/></label><label className="field"><span>Crops per track</span><input type="number" min="1" max="5" value={config.crops_per_track} disabled={running} onChange={e=>setConfig(p=>({...p,crops_per_track:+e.target.value}))}/></label></div></div></details>
         </div>
       </section>
@@ -326,7 +401,7 @@ function AddFootageDialog({deployments, currentDeployment, currentMission, pipel
         <RunConfirmation plan={preflight}/>
         {startError&&<div className="inline-alert"><Icon name="alert" size={16}/><span>{startError}</span></div>}
         {running&&<div className="inline-alert warning"><Icon name="alert" size={16}/><span>A detection run is already going{pipeline.mission_id?` (${pipeline.mission_id})`:''}. Start another when it finishes.</span></div>}
-        <div className="footage-actions"><Button variant="ghost" disabled={busy||uploadingVideos} onClick={close}>Cancel</Button><Button variant="primary" icon="play" disabled={running||busy||uploadingVideos||!effectiveDeploymentId||!config.mission_id.trim()||(isNewDeployment&&!sourceRoot)} onClick={startDetection}>{checkingSetup?'Checking…':startingPipeline?'Starting…':'Start detection'}</Button></div>
+        <div className="footage-actions"><Button variant="ghost" disabled={busy||uploadingVideos} onClick={close}>Cancel</Button><Button variant="primary" icon="play" disabled={running||busy||uploadingVideos||!effectiveDeploymentId||!config.mission_id.trim()||(!sourceRoot&&!pickedFiles.length)||(pickerActive&&todoCount>0&&!selectedVideos.size)} onClick={startDetection}>{pickerActive&&todoCount>0&&!selectedVideos.size?'Select at least one video':uploadingVideos?`Uploading ${pickedFiles.length} video${pickedFiles.length===1?'':'s'}…`:checkingSetup?'Checking…':startingPipeline?'Starting…':'Start detection'}</Button></div>
       </section>
     </div>
   </div></div>;
@@ -496,50 +571,116 @@ function VideoPlayer({video, showOverlay, clusters, tracks, seekFrame, speed, on
   }, []);
   return <div className="video-player">
     {proxy === 'ready' ? <><video ref={videoRef} src={`/api/video/${encodeURIComponent(video)}/proxy`} controls playsInline/><canvas ref={canvasRef}/></> : <div className="video-loading"><span className={proxy === 'error' ? 'error-orb' : 'loading-orb'}/><strong>{proxy === 'error' ? 'Video preview unavailable' : 'Preparing research proxy'}</strong><small>{proxy === 'error' ? 'Crop review and classification remain available.' : 'This happens once per video.'}</small></div>}
-    <div className="player-top"><Badge tone="neutral">{video}</Badge><span className="overlay-state"><i className={showOverlay ? 'on' : ''}/>{showOverlay ? 'Detections visible' : 'Detections hidden'}</span></div>
     <label className="speed-control">Speed <select value={speed} onChange={e => onSpeed(+e.target.value)}><option value=".5">0.5×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
   </div>;
 }
 
-function ClusterStrip({clusters, tracks, selected, onSelect, onSeek, onTrackSelect, selectedTracks, onExpand, onNotAnimal}) {
+// A row's … menu: Rename and Delete cluster. Closes on a click elsewhere or Escape.
+function RowMenu({label, items}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const escape = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away); document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', escape); };
+  }, [open]);
+  return <div className="row-menu" ref={ref} onClick={e => e.stopPropagation()}>
+    <button className="icon-button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}><Icon name="more"/></button>
+    {open && <div className="row-menu-list" role="menu">{items.map(item => <button key={item.label} role="menuitem" className={item.danger ? 'danger' : ''} onClick={() => { setOpen(false); item.onClick(); }}>{item.label}</button>)}</div>}
+  </div>;
+}
+
+// Crops: click to select (and jump to the footage), drag one, or the whole selection, onto another
+// cluster or the New cluster zone, or act on the selection from the bar above the list
+const TRACK_DRAG = 'application/x-natgeo-tracks';
+function ClusterStrip({clusters, tracks, selected, onSelect, onSeek, onTrackSelect, selectedTracks, onExpand, onNotAnimal, onRename, onMoveTracks, onSplitTracks, onRemoveTracks, onClearSelection}) {
   const current = clusters.filter(c => c.track_keys?.some(k => tracks.some(t => t.track_key === k)));
-  return <section className="cluster-strip"><div className="strip-heading"><div><span className="eyebrow">Current video</span><h2>Detected clusters <Badge tone="neutral">{current.length}</Badge></h2></div><button className="text-button" onClick={onExpand}>Browse mission clusters <Icon name="chevron" size={14}/></button></div>
+  const [expanded, setExpanded] = useState(() => new Set());     // rows showing every crop
+  const [dragKeys, setDragKeys] = useState(null);
+  const [dropTarget, setDropTarget] = useState(null);             // a cluster id, or 'new'
+  const dragging = useRef(false);
+  const startDrag = (e, key) => {
+    const keys = selectedTracks.has(key) ? [...selectedTracks] : [key];
+    e.dataTransfer.setData(TRACK_DRAG, JSON.stringify(keys)); e.dataTransfer.effectAllowed = 'move';
+    dragging.current = true;
+    // After dragstart (Chrome cancels a drag whose page changes during it), unless it already ended
+    setTimeout(() => { if (dragging.current) setDragKeys(keys); });
+  };
+  const endDrag = () => { dragging.current = false; setDragKeys(null); setDropTarget(null); };
+  const dropProps = target => ({
+    onDragEnter: e => { if (dragKeys) e.preventDefault(); },
+    onDragOver: e => { if (!dragKeys) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dropTarget !== target) setDropTarget(target); },
+    onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget)) setDropTarget(t => t === target ? null : t); },
+    onDrop: e => { e.preventDefault(); const keys = dragKeys; endDrag(); if (keys?.length) target === 'new' ? onSplitTracks(keys) : onMoveTracks(target, keys); },
+  });
+  const toggleExpanded = id => setExpanded(prev => { const next = new Set(prev); next.has(id) ? next.delete(id) : next.add(id); return next; });
+  return <section className="cluster-strip"><div className="strip-heading"><div><span className="eyebrow">Current video</span><h2>Detected clusters <Badge tone="neutral">{current.length}</Badge></h2></div>{dragKeys
+      ? <div className={`new-cluster-zone ${dropTarget === 'new' ? 'over' : ''}`} {...dropProps('new')}>Drop here for a new cluster</div>
+      : <button className="text-button" onClick={onExpand}>Browse mission clusters <Icon name="chevron" size={14}/></button>}</div>
+    {selectedTracks.size > 0 && <div className="selection-bar" role="toolbar" aria-label="Selected crops">
+        <strong>{selectedTracks.size} selected</strong>
+        <select value="" onChange={e => { if (e.target.value) onMoveTracks(e.target.value); }} aria-label="Move the selected crops to"><option value="">Move to…</option>{clusters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+        <Button variant="ghost" onClick={() => onSplitTracks([...selectedTracks])}>New cluster</Button>
+        <Button variant="ghost" onClick={() => onRemoveTracks([...selectedTracks])}>Remove</Button>
+        <Button variant="ghost" onClick={onClearSelection}>Clear</Button>
+      </div>}
     <div className="cluster-list">{current.map(cluster => {
       const clusterTracks = tracks.filter(t => t.cluster_id === cluster.id);
-      const sample = clusterTracks.slice(0,3);
+      const showAll = expanded.has(cluster.id);
+      const sample = showAll ? clusterTracks : clusterTracks.slice(0,3);
       const status = cluster.verification_status;
-      return <article key={cluster.id} className={`cluster-row ${selected === cluster.id ? 'selected' : ''}`} onClick={() => onSelect(cluster.id)}>
+      return <article key={cluster.id} className={`cluster-row ${selected === cluster.id ? 'selected' : ''} ${dropTarget === cluster.id ? 'drop-target' : ''}`} onClick={() => onSelect(cluster.id)} {...dropProps(cluster.id)}>
         <div className="cluster-color" style={{background:cluster.color}}/>
-        <div className="crop-stack">{sample.map((track, i) => <button key={track.track_key} className={selectedTracks.has(track.track_key) ? 'selected' : ''} onClick={e => {e.stopPropagation(); onTrackSelect(track.track_key); onSeek(track.first_frame);}} title={`Track ${track.track_id} · jump to footage`}><img src={cropUrl(track.track_key, {variant:['early','mid','late'][i]})}/><span>#{track.track_id}</span></button>)}</div>
+        <div className="crop-stack">{sample.map((track, i) => <button key={track.track_key} draggable onDragStart={e => startDrag(e, track.track_key)} onDragEnd={endDrag} className={selectedTracks.has(track.track_key) ? 'selected' : ''} onClick={e => {e.stopPropagation(); onTrackSelect(track.track_key); onSeek(track.first_frame);}} title={`Track ${track.track_id} · click to select and jump to footage, or drag to another cluster`}><img src={cropUrl(track.track_key, i < 3 ? {variant:['early','mid','late'][i]} : {})} draggable={false}/><span>#{track.track_id}</span></button>)}
+          {clusterTracks.length > 3 && <button className="crop-more" onClick={e => {e.stopPropagation(); toggleExpanded(cluster.id);}}>{showAll ? 'Show fewer' : `+${clusterTracks.length - 3} more`}</button>}</div>
         <div className="cluster-copy"><span className="cluster-id">{cluster.id.replace('cluster_','CL-')}</span><strong><i>{cluster.name}</i></strong><small>{clusterTracks.length} tracks in video · {cluster.track_keys?.length || 0} in mission</small></div>
-        <div className="cluster-prediction">{cluster.suggestion && !cluster.taxonomy && <><span>AI suggestion</span><strong><i>{cluster.suggestion.label}</i></strong></>}{cluster.taxonomy && <><span>Human identification</span><strong><i>{cluster.taxonomy.scientificName}</i></strong></>}</div>
-        <div className="cluster-row-side"><Badge tone={status === 'verified' ? 'success' : status === 'uncertain' ? 'warning' : 'neutral'}>{status === 'verified' ? 'Verified' : status === 'uncertain' ? 'Uncertain' : 'Needs review'}</Badge>{cluster.id !== 'noise' && <Button variant="secondary" className="not-animal" onClick={e => {e.stopPropagation(); onNotAnimal(cluster);}}>Not an animal</Button>}</div>
-        <button className="icon-button" onClick={e => {e.stopPropagation(); onSelect(cluster.id);}} aria-label="Cluster actions"><Icon name="more"/></button>
+        <div className="cluster-prediction">{suggestedName(cluster.suggestion) && !cluster.taxonomy && <><span>AI suggestion</span><strong><i>{cluster.suggestion.label}</i></strong></>}{!cluster.taxonomy && lowConfidenceGuess(cluster.suggestion) && <><span>Best guess · low confidence</span><strong className="low-confidence"><i>{lowConfidenceGuess(cluster.suggestion).name}</i></strong></>}{cluster.taxonomy && <><span>Human identification</span><strong><i>{cluster.taxonomy.scientificName}</i></strong></>}</div>
+        <div className="cluster-row-side"><Badge tone={status === 'verified' ? 'success' : status === 'uncertain' ? 'warning' : 'neutral'}>{status === 'verified' ? 'Verified' : status === 'uncertain' ? 'Uncertain' : 'Needs review'}</Badge></div>
+        <RowMenu label={`Actions for ${cluster.name}`} items={[{label:'Rename…', onClick:() => onRename(cluster)}, ...(cluster.id !== 'noise' ? [{label:'Delete cluster', danger:true, onClick:() => onNotAnimal(cluster)}] : [])]}/>
       </article>;
     })}</div>
     {!current.length && <EmptyState icon="review" title="No clusters in this video" body="This clip has no organism tracks available for review."/>}
   </section>;
 }
 
-function ClassificationPanel({cluster, tracks, selectedTracks, onConfirm, onReject, onUncertain, onMove, clusters, collapsed, setCollapsed}) {
+function ClassificationPanel({cluster, tracks, selectedTracks, onConfirm, onReject, onUncertain, collapsed, setCollapsed}) {
   if (collapsed) return <aside className="classification-panel collapsed"><button className="icon-button" onClick={() => setCollapsed(false)} aria-label="Expand classification panel"><Icon name="chevron"/></button><span>Classification</span></aside>;
   if (!cluster) return <aside className="classification-panel"><div className="panel-heading"><div><span className="eyebrow">Classification</span><h2>No cluster selected</h2></div></div><EmptyState title="Select a cluster" body="Choose a cluster below the video to inspect its prediction and taxonomy."/></aside>;
   const representative = cluster.representative || cluster.track_keys?.[0];
   const suggestion = cluster.suggestion || {};
   const taxonomy = cluster.taxonomy || {};
-  const name = taxonomy.scientificName || suggestion.label || cluster.name;
-  const confidence = suggestion.prob;
+  const suggested = suggestedName(suggestion);
+  const human = cluster.label_source?.startsWith('human');
+  const name = taxonomy.scientificName || suggested || cluster.name;
+  const confidence = suggested ? suggestion.prob : null;
+  // Nothing to confirm or reject: the main action is naming it (the same dialog as R)
+  const unnamed = !suggested && !taxonomy.scientificName && AUTO_NAME.test(cluster.name || '');
+  const guess = unnamed ? lowConfidenceGuess(suggestion) : null;
+  const useGuess = () => onConfirm({taxonomy:{scientificName:guess.name, taxonRank:pretty(guess.level), ...(guess.level === 'family' ? {family:guess.name} : {})}});
   return <aside className="classification-panel">
     <div className="panel-heading"><div><span className="eyebrow">Classification</span><h2>{cluster.id.replace('cluster_','Cluster ')}</h2></div><button className="icon-button" onClick={() => setCollapsed(true)} aria-label="Collapse classification panel"><Icon name="close" size={15}/></button></div>
     <div className="classification-scroll">
-      <div className="hero-crop">{representative ? <img src={cropUrl(representative)}/> : <span><Icon name="species" size={28}/></span>}<div><Badge tone={cluster.label_source?.startsWith('human') ? 'success' : 'info'}>{cluster.label_source?.startsWith('human') ? 'Human identified' : 'AI prediction'}</Badge></div></div>
-      <div className="prediction-block"><span>{cluster.label_source?.startsWith('human') ? 'Current identification' : cluster.verification_status === 'verified' ? 'Model suggestion' : 'Model suggestion · not yet verified'}</span><h2><i>{name || 'No suggestion'}</i></h2><div className="prediction-meta"><span>{taxonomy.taxonRank || suggestion.level || 'Unranked'}</span>{confidence != null && <span>{Math.round(confidence*100)}% confidence</span>}</div></div>
+      <div className="hero-crop">{representative ? <img src={cropUrl(representative)}/> : <span><Icon name="species" size={28}/></span>}{(human || suggested || guess) && <div><Badge tone={human ? 'success' : guess ? 'warning' : 'info'}>{human ? 'Human identified' : guess ? 'Low confidence' : 'AI prediction'}</Badge></div>}</div>
+      {guess
+        ? <div className="prediction-block"><span>Best guess · low confidence</span><h2><i>{guess.name}</i></h2><div className="prediction-meta"><span>{pretty(guess.level)}</span><span>{Math.round(guess.prob*100)}% confidence</span></div>{guess.others.length > 0 && <small className="prediction-alternatives">or {guess.others.map(([n, q]) => `${n} ${Math.round(q*100)}%`).join(' · ')}</small>}</div>
+        : <div className="prediction-block"><span>{human ? 'Current identification' : !suggested ? 'No model suggestion' : cluster.verification_status === 'verified' ? 'Model suggestion' : 'Model suggestion · not yet verified'}</span><h2><i>{name || 'No suggestion'}</i></h2><div className="prediction-meta"><span>{taxonomy.taxonRank || suggestion.level || 'Unranked'}</span>{confidence != null && <span>{Math.round(confidence*100)}% confidence</span>}</div></div>}
       <dl className="classification-facts"><div><dt>Verification</dt><dd><Badge tone={cluster.verification_status === 'verified' ? 'success' : cluster.verification_status === 'uncertain' ? 'warning' : 'neutral'}>{pretty(cluster.verification_status || 'Not reviewed')}</Badge></dd></div><div><dt>Associated tracks</dt><dd>{cluster.track_keys?.length || 0} in this mission</dd></div><div><dt>Selected tracks</dt><dd>{selectedTracks.size || 'None'}</dd></div></dl>
-      <details className="disclosure"><summary>Taxonomy <Icon name="down" size={14}/></summary><dl>{['family','genus','species'].map(k => <div key={k}><dt>{pretty(k)}</dt><dd><i>{taxonomy[k] || suggestion[k] || 'Not available'}</i></dd></div>)}</dl></details>
+      <details className="disclosure"><summary>Taxonomy <Icon name="down" size={14}/></summary><dl>{['family','genus','species'].map(k => {
+        // The model gives each level as its top guesses, [[name, probability], ...], best first
+        const guesses = !taxonomy[k] && Array.isArray(suggestion[k]) && suggestion[k].length ? suggestion[k] : null;
+        const percent = p => p >= .995 ? '>99%' : p < .01 ? '<1%' : `${Math.round(p*100)}%`;
+        const others = guesses ? guesses.slice(1).filter(([, p]) => p >= .01) : [];
+        return <div key={k}><dt>{pretty(k)}</dt><dd>{guesses
+          ? <><i>{guesses[0][0]}</i><small>{percent(guesses[0][1])}</small>{others.length > 0 && <small className="taxon-alternatives">also {others.map(([n, p]) => `${n} ${percent(p)}`).join(' · ')}</small>}</>
+          : <i>{taxonomy[k] || suggestion[k] || 'Not available'}</i>}</dd></div>;
+      })}</dl></details>
       {cluster.original_prediction && <details className="disclosure"><summary>Original model prediction <Icon name="down" size={14}/></summary><p><i>{cluster.original_prediction.label}</i> · {cluster.original_prediction.confidence != null ? `${Math.round(cluster.original_prediction.confidence*100)}%` : 'confidence not available'}</p></details>}
-      <details className="disclosure"><summary>Cluster management <Icon name="down" size={14}/></summary><label className="field"><span>Move selected tracks</span><select defaultValue="" onChange={e => {if(e.target.value) onMove(e.target.value)}}><option value="">Choose destination…</option>{clusters.filter(c => c.id !== cluster.id).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><small className="hint">Select crops below the video, then choose a destination cluster.</small></details>
     </div>
-    <div className="classification-actions"><Button variant="primary" onClick={onConfirm} disabled={!suggestion.label && !taxonomy.scientificName && AUTO_NAME.test(cluster.name || '')}>Confirm Label <kbd>A</kbd></Button><div><Button variant="secondary" onClick={onReject}>Reject Label <kbd>R</kbd></Button><Button variant="ghost" onClick={onUncertain}>Mark Uncertain <kbd>U</kbd></Button></div><p className="hint shortcut-hint">U marks uncertain · Space plays or pauses · ← → changes video</p></div>
+    <div className="classification-actions">{unnamed
+      ? <><Button variant="primary" onClick={onReject}>Name this cluster <kbd>R</kbd></Button><div>{guess && <Button variant="secondary" onClick={useGuess}>Use {guess.name}</Button>}<Button variant="ghost" onClick={onUncertain}>Mark Uncertain <kbd>U</kbd></Button></div></>
+      : <><Button variant="primary" onClick={() => onConfirm()}>Confirm Label <kbd>A</kbd></Button><div><Button variant="secondary" onClick={onReject}>Reject Label <kbd>R</kbd></Button><Button variant="ghost" onClick={onUncertain}>Mark Uncertain <kbd>U</kbd></Button></div></>}<p className="hint shortcut-hint">U marks uncertain · Space plays or pauses · ← → changes video</p></div>
   </aside>;
 }
 
@@ -561,24 +702,27 @@ function TatorExportModal({open, onClose, onToast}) {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(null);
+  const [reviewedOnly, setReviewedOnly] = useState(true);
   const [error, setError] = useState('');
   const loadPreview = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [plan, prior] = await Promise.all([API.post('/api/tator/preview',{}),API.get('/api/tator/history')]);
+      const [plan, prior] = await Promise.all([API.post('/api/tator/preview',{reviewed_only:reviewedOnly}),API.get('/api/tator/history')]);
       setPreview(plan); setHistory(prior.exports||[]);
     } catch(e) { setPreview(null); setError(e.message); }
     finally { setLoading(false); }
-  }, []);
+  }, [reviewedOnly]);
   useEffect(() => { if (open) loadPreview(); }, [open, loadPreview]);
   if (!open) return null;
   const startExport = async () => {
-    setExporting(true); setError('');
+    setExporting(true); setError(''); setExportProgress(null);
     try {
-      await API.post('/api/tator/transfer',{});
+      await API.post('/api/tator/transfer',{reviewed_only:reviewedOnly});
       while (true) {
         await new Promise(resolve=>setTimeout(resolve,1000));
         const next = await API.get('/api/tator/status');
+        if (next.progress) setExportProgress(next.progress);
         if (next.status==='running') continue;
         if (next.status==='error') throw new Error(next.error||'Tator export failed.');
         const result = next.result||{};
@@ -588,10 +732,13 @@ function TatorExportModal({open, onClose, onToast}) {
         break;
       }
     } catch(e) { setError(e.message); }
-    finally { setExporting(false); }
+    finally { setExporting(false); setExportProgress(null); }
   };
+  // Boxes are most of the upload, so they fill the bar to 90% and tracks the rest.
+  const progressShare = p => !p || !p.total ? 0 : p.step==='boxes' ? .9 * p.done / p.total : p.step==='tracks' ? .9 + .1 * p.done / p.total : 0;
+  const progressText = p => !p || p.step==='preparing' ? 'Preparing the export…' : `${p.step==='boxes'?'Uploading boxes':'Creating tracks'} · ${p.done.toLocaleString()} of ${p.total.toLocaleString()}`;
   const testConnection = async () => {setLoading(true);setError('');try{await API.post('/api/tator/test',{});await loadPreview();}catch(e){setError(e.message);setLoading(false);}};
-  return <div className="modal-backdrop"><div className="modal tator-export-modal" role="dialog" aria-modal="true" aria-label="Export annotations to Tator"><div className="modal-header"><div><span className="eyebrow">External annotation layer</span><h2>Export to Tator</h2></div><button type="button" className="icon-button" disabled={exporting} onClick={onClose}><Icon name="close"/></button></div>{loading?<div className="modal-loading"><span className="loading-orb"/><strong>Checking project, media, and annotation schema…</strong></div>:preview?<div className="tator-export-body"><section className="tator-destination"><div><span>Destination</span><strong>{preview.project_name}</strong><small>{preview.project_id} · {preview.media_count} of {preview.media_total} media matched</small></div><Badge dot tone={preview.ok?'success':'error'}>{preview.ok?'Ready':'Blocked'}</Badge></section><div className="tator-counts"><Metric label="Detections" value={preview.detection_count}/><Metric label="Tracks" value={preview.track_count}/><Metric label="Clusters" value={preview.cluster_count}/><Metric label="Species labels" value={preview.species_count}/></div><section><span className="eyebrow">Annotation mapping</span><div className="mapping-table">{preview.mapping.map(row=><div key={row.source}><strong>{row.source}</strong><Icon name="arrow" size={14}/><span><strong>{row.target}</strong><small>{row.detail}</small></span></div>)}</div></section><section className="tator-schema"><div><span>Localization type</span><strong>{preview.localization_type.name}</strong><Badge tone={preview.localization_type.action==='reuse'?'info':'warning'}>{preview.localization_type.action}</Badge></div><div><span>Track state type</span><strong>{preview.track_type.name}</strong><Badge tone={preview.track_type.action==='reuse'?'info':'warning'}>{preview.track_type.action}</Badge></div><div><span>Version</span><strong>{preview.version.name}</strong><Badge tone={preview.version.action==='reuse'?'info':'warning'}>{preview.version.action}</Badge></div></section>{preview.missing_media?.length>0&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{preview.missing_media.length} processed videos do not have a unique Tator media match: {preview.missing_media.slice(0,5).join(', ')}{preview.missing_media.length>5?'…':''}</span></div>}<div className="preservation-note"><Icon name="history" size={17}/><span>Each output fingerprint uses an immutable Tator Version. Stable elemental IDs relate variants across versions; existing marks, edits, and deleted variants are preserved rather than patched.</span></div>{history.length>0&&<details className="tator-history"><summary>Previous exports ({history.length}) <Icon name="down" size={14}/></summary>{history.slice().reverse().slice(0,5).map((item,index)=><div key={`${item.finished_at}-${index}`}><span><strong>{formatDate(item.finished_at)}</strong><small>Version {item.version_id}</small></span><span>{item.created_localizations||0} boxes · {item.created_tracks||0} tracks</span></div>)}</details>}</div>:<div className="modal-loading error"><Icon name="alert" size={24}/><strong>Export preview unavailable</strong><p>{error||'Tator is not configured.'}</p></div>}{error&&preview&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{error}</span></div>}<div className="modal-footer"><Button variant="secondary" onClick={testConnection} disabled={loading||exporting}>Test connection</Button><div><Button variant="ghost" onClick={onClose} disabled={exporting}>Close</Button><Button variant="primary" icon="upload" onClick={startExport} disabled={!preview?.ok||exporting||loading}>{exporting?'Exporting…':'Export annotations'}</Button></div></div></div></div>;
+  return <div className="modal-backdrop"><div className="modal tator-export-modal" role="dialog" aria-modal="true" aria-label="Export annotations to Tator"><div className="modal-header"><div><span className="eyebrow">External annotation layer</span><h2>Export to Tator</h2></div><button type="button" className="icon-button" disabled={exporting} onClick={onClose}><Icon name="close"/></button></div>{loading?<div className="modal-loading"><span className="loading-orb"/><strong>Checking project, media, and annotation schema…</strong></div>:preview?<div className="tator-export-body"><section className="tator-destination"><div><span>Destination</span><strong>{preview.project_name}</strong><small>{preview.project_id} · {preview.media_count} of {preview.media_total} media matched</small></div><Badge dot tone={preview.ok?'success':'error'}>{preview.ok?'Ready':'Blocked'}</Badge></section><div className="tator-counts"><Metric label="Detections" value={preview.detection_count}/><Metric label="Tracks" value={preview.track_count}/><Metric label="Clusters" value={preview.cluster_count}/><Metric label="Species labels" value={preview.species_count}/></div><label className="tator-filter"><input type="checkbox" checked={reviewedOnly} disabled={exporting} onChange={e=>setReviewedOnly(e.target.checked)}/><span>Only reviewed clusters</span>{preview.skipped_tracks?.not_reviewed>0&&<small>{preview.skipped_tracks.not_reviewed} {preview.skipped_tracks.not_reviewed===1?'track':'tracks'} not reviewed yet{reviewedOnly?' · left out':''}</small>}</label><section><span className="eyebrow">Annotation mapping</span><div className="mapping-table">{preview.mapping.map(row=><div key={row.source}><strong>{row.source}</strong><Icon name="arrow" size={14}/><span><strong>{row.target}</strong><small>{row.detail}</small></span></div>)}</div></section><section className="tator-schema"><div><span>Localization type</span><strong>{preview.localization_type.name}</strong><Badge tone={preview.localization_type.action==='reuse'?'info':'warning'}>{preview.localization_type.action}</Badge></div><div><span>Track state type</span><strong>{preview.track_type.name}</strong><Badge tone={preview.track_type.action==='reuse'?'info':'warning'}>{preview.track_type.action}</Badge></div><div><span>Version</span><strong>{preview.version.name}</strong><Badge tone={preview.version.action==='reuse'?'info':'warning'}>{preview.version.action}</Badge></div></section>{preview.missing_media?.length>0&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{preview.missing_media.length} processed videos do not have a unique Tator media match: {preview.missing_media.slice(0,5).join(', ')}{preview.missing_media.length>5?'…':''}</span></div>}{history.length>0&&<details className="tator-history"><summary>Previous exports ({history.length}) <Icon name="down" size={14}/></summary>{history.slice().reverse().slice(0,5).map((item,index)=><div key={`${item.finished_at}-${index}`}><span><strong>{formatDate(item.finished_at)}</strong><small>Version {item.version_id}</small></span><span>{item.created_localizations||0} boxes · {item.created_tracks||0} tracks</span></div>)}</details>}</div>:<div className="modal-loading error"><Icon name="alert" size={24}/><strong>Export preview unavailable</strong><p>{error||'Tator is not configured.'}</p></div>}{exporting&&<div className="progress-wrap tator-export-progress" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressShare(exportProgress)*100)}><div className="progress-label"><span>{progressText(exportProgress)}</span><strong>{Math.round(progressShare(exportProgress)*100)}%</strong></div><div className="progress"><i style={{width:`${progressShare(exportProgress)*100}%`}}/></div></div>}{error&&preview&&<div className="inline-alert pipeline-error"><Icon name="alert" size={16}/><span>{error}</span></div>}<div className="modal-footer"><Button variant="secondary" onClick={testConnection} disabled={loading||exporting}>Test connection</Button><div><Button variant="ghost" onClick={onClose} disabled={exporting}>Close</Button><Button variant="primary" icon="upload" onClick={startExport} disabled={!preview?.ok||exporting||loading}>{exporting?'Exporting…':'Export annotations'}</Button></div></div></div></div>;
 }
 
 function ReviewPage({state, setState, videos, setVideos, mission, missions, onMission, onToast, onSpeciesRefresh}) {
@@ -640,6 +787,8 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
   };
   const classify = async (action, payload = {}) => {
     if (!cluster) return;
+    // Nothing to confirm (no confident suggestion, no name yet): A opens the naming dialog instead of saving the placeholder
+    if (action === 'confirm' && !payload.taxonomy && !suggestedName(cluster.suggestion) && !cluster.taxonomy?.scientificName && AUTO_NAME.test(cluster.name || '')) return setCorrecting(true);
     try {
       const result = await API.post('/api/classifications', {action, cluster_id:cluster.id, track_keys:[...selectedTracks], scope:selectedTracks.size ? 'selected_tracks' : 'cluster', ...payload});
       setState(result.state); setSelectedCluster(result.cluster_id); setSelectedTracks(new Set()); onSpeciesRefresh(result.species);
@@ -651,27 +800,53 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
       setCorrecting(false);
     } catch(e) { onToast({error:e.message}); }
   };
-  const moveTracks = async destination => {
-    if (!selectedTracks.size) return onToast({error:'Select one or more crop tracks first.'});
-    try { const next = await API.post('/api/reassign', {track_keys:[...selectedTracks], target_cluster_id:destination}); setState(next); setSelectedTracks(new Set()); onToast({text:'Selected tracks moved to the destination cluster.'}); }
+  const plural = n => `${n} track${n === 1 ? '' : 's'}`;
+  // loadTracks selects the first cluster when the tracks reload; this keeps the current one (or the fallback)
+  const keepSelection = (next, fallback) => {
+    const keep = next?.clusters?.[selectedCluster] ? selectedCluster : fallback;
+    if (keep && next?.clusters?.[keep]) localStorage.setItem('natgeo.targetCluster', keep);
+  };
+  const moveTracks = async (destination, keys = [...selectedTracks]) => {
+    if (!keys.length) return onToast({error:'Select one or more crop tracks first.'});
+    const moving = keys.filter(key => state?.track_assignments?.[key] !== destination);   // dropped on their own cluster: nothing to do
+    if (!moving.length) return;
+    try { const next = await API.post('/api/reassign', {track_keys:moving, target_cluster_id:destination}); keepSelection(next, destination); setState(next); setSelectedTracks(new Set()); onToast({text:`${plural(moving.length)} moved to ${clusterMap[destination]?.name || 'the destination cluster'}.`}); }
     catch(e) { onToast({error:e.message}); }
   };
+  // A new cluster from the first track, then the rest moved into it (/api/new-cluster takes one track)
+  const splitTracks = async keys => {
+    if (!keys.length) return;
+    try {
+      let next = await API.post('/api/new-cluster', {track_key:keys[0]});
+      const created = next.track_assignments?.[keys[0]];
+      if (keys.length > 1 && created) next = await API.post('/api/reassign', {track_keys:keys.slice(1), target_cluster_id:created});
+      if (created) localStorage.setItem('natgeo.targetCluster', created);   // loadTracks selects it once the tracks reload
+      setState(next); setSelectedTracks(new Set());
+      onToast({text:`${plural(keys.length)} moved to ${next.clusters?.[created]?.name || 'a new cluster'}.`});
+    } catch(e) { onToast({error:e.message}); }
+  };
+  const renameCluster = target => { setSelectedTracks(new Set()); setSelectedCluster(target.id); setCorrecting(true); };
   const approveNext = async () => {
     if (!video) return;
-    try { const next = await API.post('/api/approve', {video_name:video}); setState(next); const fresh = await API.get('/api/videos'); setVideos(fresh); if (next.current_video) selectVideo(next.current_video); onToast({title:'Video reviewed', text:'Progress saved. Moving to the next video.'}); }
+    try { const next = await API.post('/api/approve', {video_name:video}); setState(next); const fresh = await API.get('/api/videos'); setVideos(fresh); const finished = fresh.every(v => v.status === 'approved'); if (next.current_video && !finished) selectVideo(next.current_video); onToast(finished ? {title:'Mission reviewed', text:`All ${fresh.length} video${fresh.length === 1 ? ' is' : 's are'} approved.`} : {title:'Video reviewed', text:'Progress saved. Moving to the next video.'}); }
     catch(e) { onToast({error:e.message}); }
   };
-  const markNotAnimal = async target => {
-    const track_keys = [...(target.track_keys || [])];
+  // Trash with Undo: a whole cluster ("Delete cluster") or the selected crops ("Remove")
+  const trashTracks = async (track_keys, title, what) => {
     const refreshSpecies = () => API.get('/api/species').then(onSpeciesRefresh).catch(() => {});
     try {
-      setState(await API.post('/api/trash/add', {track_keys})); setSelectedTracks(new Set()); refreshSpecies();
-      onToast({title:'Marked not an animal', text:`${target.name}: ${track_keys.length} track${track_keys.length === 1 ? '' : 's'} moved to the trash.`, undo: async () => {
-        try { setState(await API.post('/api/trash/restore', {track_keys})); refreshSpecies(); onToast({title:'Restored', text:`${target.name} is back with its ${track_keys.length} track${track_keys.length === 1 ? '' : 's'}.`}); }
+      const next = await API.post('/api/trash/add', {track_keys}); keepSelection(next); setState(next); setSelectedTracks(new Set()); refreshSpecies();
+      onToast({title, text:`${what}: ${plural(track_keys.length)} moved to the trash.`, undo: async () => {
+        try { setState(await API.post('/api/trash/restore', {track_keys})); refreshSpecies(); onToast({title:'Restored', text:`${what}: ${plural(track_keys.length)} back where ${track_keys.length === 1 ? 'it was' : 'they were'}.`}); }
         catch(e) { onToast({error:e.message}); }
       }});
     } catch(e) { onToast({error:e.message}); }
   };
+  const markNotAnimal = target => trashTracks([...(target.track_keys || [])], 'Cluster deleted', target.name);
+  const removeTracks = keys => trashTracks(keys, 'Crops removed', 'Selected crops');
+  // The toolbar's main button: approve this video, jump to one still unreviewed, or nothing left to do
+  const reviewStep = videos.length && videos.every(v => v.status === 'approved') ? 'done'
+    : videos.find(v => v.name === video)?.status === 'approved' ? 'skip' : 'approve';
   const previous = () => { const i = videos.findIndex(v => v.name === video); if (i > 0) selectVideo(videos[i-1].name); };
   const next = () => { const i = videos.findIndex(v => v.name === video); if (i >= 0 && i < videos.length-1) selectVideo(videos[i+1].name); };
   useEffect(() => {
@@ -696,11 +871,13 @@ function ReviewPage({state, setState, videos, setVideos, mission, missions, onMi
     <VideoQueue videos={videos} selected={video} onSelect={selectVideo} missions={missions} mission={mission} onMission={onMission} state={state} collapsed={queueCollapsed} setCollapsed={setQueueCollapsed}/>
     {!queueCollapsed && <div className="resize-handle left" onPointerDown={e => startResize('left',e)}/>}
     <section className="review-center">
-      <div className="review-toolbar"><div><span className="mono">{video || 'Select a video'}</span>{video && <Badge tone={videos.find(v=>v.name===video)?.status === 'approved' ? 'success' : 'info'}>{pretty(videos.find(v=>v.name===video)?.status)}</Badge>}</div><div><Button variant="secondary" icon="upload" onClick={()=>setTatorOpen(true)}>Export to Tator</Button><button className={`icon-button ${showOverlay?'active':''}`} onClick={() => setShowOverlay(!showOverlay)} title="Toggle detection overlays"><Icon name={showOverlay?'eye':'eyeOff'}/></button><Button variant="ghost" onClick={previous}>Previous</Button><Button variant="primary" onClick={approveNext} disabled={!video || loading}>Approve video &amp; next</Button></div></div>
-      <div className="review-scroll">{video ? <><VideoPlayer video={video} showOverlay={showOverlay} clusters={clusterMap} tracks={tracks} seekFrame={seekFrame} speed={speed} onSpeed={setSpeed}/><ClusterStrip clusters={clusters} tracks={tracks} selected={selectedCluster} onSelect={setSelectedCluster} onSeek={frame => {setSeekFrame(null); requestAnimationFrame(()=>setSeekFrame(frame));}} onTrackSelect={key => setSelectedTracks(prev => {const next=new Set(prev);next.has(key)?next.delete(key):next.add(key);return next;})} selectedTracks={selectedTracks} onExpand={() => setBrowser(true)} onNotAnimal={markNotAnimal}/></> : <EmptyState icon="review" title="Select a video" body="Choose a video from the queue to begin reviewing footage."/>}</div>
+      <div className="review-toolbar"><div><span className="mono">{video || 'Select a video'}</span>{video && <Badge tone={videos.find(v=>v.name===video)?.status === 'approved' ? 'success' : 'info'}>{pretty(videos.find(v=>v.name===video)?.status)}</Badge>}</div><div><Button variant="secondary" icon="upload" onClick={()=>setTatorOpen(true)}>Export to Tator</Button><button className={`icon-button ${showOverlay?'active':''}`} onClick={() => setShowOverlay(!showOverlay)} title="Toggle detection overlays"><Icon name={showOverlay?'eye':'eyeOff'}/></button><Button variant="ghost" onClick={previous}>Previous</Button>{reviewStep === 'done' ? <Button variant="secondary" icon="check" disabled>Mission reviewed</Button>
+        : reviewStep === 'skip' ? <Button variant="primary" onClick={() => selectVideo(videos.find(v => v.status !== 'approved').name)} disabled={loading}>Next unreviewed video</Button>
+        : <Button variant="primary" onClick={approveNext} disabled={!video || loading}>Approve video &amp; next</Button>}</div></div>
+      <div className="review-scroll">{video ? <><VideoPlayer video={video} showOverlay={showOverlay} clusters={clusterMap} tracks={tracks} seekFrame={seekFrame} speed={speed} onSpeed={setSpeed}/><ClusterStrip clusters={clusters} tracks={tracks} selected={selectedCluster} onSelect={setSelectedCluster} onSeek={frame => {setSeekFrame(null); requestAnimationFrame(()=>setSeekFrame(frame));}} onTrackSelect={key => setSelectedTracks(prev => {const next=new Set(prev);next.has(key)?next.delete(key):next.add(key);return next;})} selectedTracks={selectedTracks} onExpand={() => setBrowser(true)} onNotAnimal={markNotAnimal} onRename={renameCluster} onMoveTracks={moveTracks} onSplitTracks={splitTracks} onRemoveTracks={removeTracks} onClearSelection={() => setSelectedTracks(new Set())}/></> : <EmptyState icon="review" title="Select a video" body="Choose a video from the queue to begin reviewing footage."/>}</div>
     </section>
     {!classCollapsed && <div className="resize-handle right" onPointerDown={e => startResize('right',e)}/>}
-    <ClassificationPanel cluster={cluster} tracks={tracks} selectedTracks={selectedTracks} onConfirm={() => classify('confirm')} onReject={() => setCorrecting(true)} onUncertain={() => classify('uncertain')} onMove={moveTracks} clusters={clusters} collapsed={classCollapsed} setCollapsed={setClassCollapsed}/>
+    <ClassificationPanel cluster={cluster} tracks={tracks} selectedTracks={selectedTracks} onConfirm={payload => classify('confirm', payload)} onReject={() => setCorrecting(true)} onUncertain={() => classify('uncertain')} collapsed={classCollapsed} setCollapsed={setClassCollapsed}/>
     <ClusterBrowser open={browser} onClose={() => setBrowser(false)} clusters={clusters} onSelect={setSelectedCluster}/>
     {correcting && <TaxonomyModal title="Correct Identification" cluster={cluster} selectedTracks={selectedTracks} onClose={() => setCorrecting(false)} onSave={payload => classify('correct', payload)}/>}
     <TatorExportModal open={tatorOpen} onClose={()=>setTatorOpen(false)} onToast={onToast}/>
@@ -753,7 +930,7 @@ function TaxonomyModal({title = 'Add Species', cluster, selectedTracks = new Set
   };
   return <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="modal taxonomy-modal" role="dialog" aria-modal="true" aria-labelledby="taxonomy-title">
     <div className="modal-header"><div><span className="eyebrow">Human verification</span><h2 id="taxonomy-title">{title}</h2></div><button className="icon-button" onClick={onClose} aria-label="Close"><Icon name="close"/></button></div>
-    {cluster && <div className="rejected-summary"><span className="modal-crop">{representative ? <img src={cropUrl(representative)}/> : <Icon name="species"/>}</span><div><span>Rejected prediction</span><strong><i>{cluster.suggestion?.label || cluster.name}</i></strong><small>{cluster.suggestion?.prob != null ? `${Math.round(cluster.suggestion.prob*100)}% model confidence` : 'Confidence not available'}</small></div></div>}
+    {cluster && <div className="rejected-summary"><span className="modal-crop">{representative ? <img src={cropUrl(representative)}/> : <Icon name="species"/>}</span><div><span>Rejected prediction</span><strong><i>{suggestedName(cluster.suggestion) || cluster.name}</i></strong><small>{suggestedName(cluster.suggestion) && cluster.suggestion.prob != null ? `${Math.round(cluster.suggestion.prob*100)}% model confidence` : 'Confidence not available'}</small></div></div>}
     {!manual ? <>
       <label className="field taxonomy-search"><span>Search for a taxon</span><div className="search-field large"><Icon name="search"/><input autoFocus value={query} onChange={e => {setQuery(e.target.value);setSelected(null);}} placeholder="Search by common name, family, genus, or species…"/>{searching && <i className="inline-spinner"/>}</div></label>
       {apiState === 'unavailable' && <div className="inline-alert"><Icon name="alert" size={16}/><span>WoRMS is temporarily unavailable. Your search is preserved; you can retry or enter the identification manually.</span></div>}
@@ -1014,11 +1191,19 @@ function App() {
   const [fatal, setFatal] = useState('');
 
   useEffect(() => { localStorage.setItem('natgeo.view', view); }, [view]);
-  const refreshCore = useCallback(async () => {
+  const refreshCore = useCallback(async (opened = false) => {
     const [nextState, nextVideos, nextDeps, nextMissions, nextSpecies, nextClassifier, nextPipeline, nextConnections] = await Promise.all([
       API.get('/api/state'), API.get('/api/videos'), API.get('/api/deployments'), API.get('/api/review/missions'),
       API.get('/api/species'), API.get('/api/classifier/status'), API.get('/api/pipeline/status'), API.get('/api/connections/status'),
     ]);
+    // The server opens a mission only at startup or on a switch, so after the first mission of an
+    // expedition finishes it has none open: open the first one with results, so Review shows its videos
+    if (!opened && nextMissions.length && !nextMissions.some(m => m.is_current)) {
+      for (const m of nextMissions) {
+        try { await API.post('/api/select-review-mission', {mission_id: m.mission_id}); return refreshCore(true); }
+        catch (_) {}   // no results yet (still processing): try the next one
+      }
+    }
     setState(nextState); setVideos(nextVideos); setDeployments(nextDeps); setMissions(nextMissions);
     setSpecies(nextSpecies.species || []); setClassifier(nextClassifier); setPipeline(nextPipeline);
     setConnections(nextConnections);
@@ -1085,7 +1270,7 @@ function App() {
     {view==='settings' && <SettingsPage connections={connections} mission={mission} onRetrain={retrain} onReset={reset}
       model={<TrainingPage classifier={classifier} reloadKey={trainingReload} query={trainingQuery} setQuery={setTrainingQuery} onToast={setToast} onUndo={undo} onGoTo={goToCluster} onChanged={() => refreshCore().catch(() => {})}/>}/>}
     <Toast toast={toast} onClose={()=>setToast(null)} onUndo={async id => {setToast(null); await undo(id);}}/><HelpDialog open={help} onClose={()=>setHelp(false)}/>
-    {footageMode && <AddFootageDialog deployments={deployments} currentDeployment={deployment} currentMission={footageMission} pipeline={pipeline} onClose={()=>setFootageMode(null)} onStarted={footageStarted} onToast={setToast}/>}
+    {footageMode && <AddFootageDialog deployments={deployments} currentDeployment={deployment} currentMission={footageMission} pipeline={pipeline} onClose={()=>setFootageMode(null)} onStarted={footageStarted}/>}
   </div>;
 }
 
