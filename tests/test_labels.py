@@ -162,6 +162,97 @@ def test_confirm_of_a_name_worms_doesnt_know_is_saved_but_not_trained(app_fb, mo
     assert "couldn't be reached" in r["note"]
 
 
+# ── Confirm never overwrites what a reviewer already named ───────────────────
+
+def _worms_knows_only_munida(monkeypatch, app):
+    asked = []
+    monkeypatch.setattr(app, "_worms_exact", lambda name: asked.append(name) or (dict(MUNIDA) if name == "Munida" else None))
+    return asked
+
+
+def _no_confident_guess(c):
+    """Every suggestion becomes "unknown", as when no guess reaches the classifier's threshold."""
+    state = c.post("/api/suggestions/refresh", json={"min_prob": 1.0}).get_json()
+    assert {cl["suggestion"]["label"] for cid, cl in state["clusters"].items() if cid != "noise"} == {"unknown"}
+
+
+def test_confirm_keeps_a_reviewers_name_when_the_model_has_no_guess(app_fb, monkeypatch):
+    c = app_fb.client
+    _classify(c, app_fb.big, "correct", taxonomy=dict(MUNIDA))
+    _no_confident_guess(c)
+    asked = _worms_knows_only_munida(monkeypatch, app_fb.app)
+    cl = _classify(c, app_fb.big, "confirm").get_json()["state"]["clusters"][app_fb.big]
+    assert (cl["name"], cl["taxonomy"]["scientificName"], cl["verification_status"]) == ("Munida", "Munida", "verified")
+    assert not cl.get("train_excluded") and asked == []
+
+
+def test_confirm_keeps_a_reviewers_name_over_a_confident_suggestion(app_fb, monkeypatch):
+    c = app_fb.client
+    assert c.get("/api/state").get_json()["clusters"][app_fb.big]["suggestion"]["label"] == "Pandalidae"
+    _classify(c, app_fb.big, "correct", taxonomy=dict(MUNIDA))
+    asked = _worms_knows_only_munida(monkeypatch, app_fb.app)
+    cl = _classify(c, app_fb.big, "confirm").get_json()["state"]["clusters"][app_fb.big]
+    assert (cl["name"], cl["taxonomy"]["aphiaId"]) == ("Munida", 106835) and asked == []
+
+
+def test_confirm_keeps_notes_and_a_tentative_id(app_fb, monkeypatch):
+    c = app_fb.client
+    _classify(c, app_fb.big, "correct", taxonomy={"scientificName": "Pandalidae sp. A", "taxonRank": "Morphospecies"},
+              notes="Rostrum unclear", tentative=True)
+    asked = _worms_knows_only_munida(monkeypatch, app_fb.app)
+    r = _classify(c, app_fb.big, "confirm").get_json()
+    cl = r["state"]["clusters"][app_fb.big]
+    assert (cl["name"], cl["research_notes"], cl["tentative_id"]) == ("Pandalidae sp. A", "Rostrum unclear", True)
+    assert cl["train_excluded"] and not cl["training_eligible"] and asked == []
+    assert "tentative" in r["note"]
+
+
+def test_confirm_keeps_an_unverified_name_exactly_as_typed(app_fb, monkeypatch):
+    c = app_fb.client
+    _classify(c, app_fb.big, "correct", taxonomy={"scientificName": "Pandalidae sp. A", "taxonRank": "Morphospecies"})
+    asked = _worms_knows_only_munida(monkeypatch, app_fb.app)
+    r = _classify(c, app_fb.big, "confirm").get_json()
+    cl = r["state"]["clusters"][app_fb.big]
+    assert (cl["name"], cl["verification_status"]) == ("Pandalidae sp. A", "awaiting_verification")
+    assert "Kept" in r["note"] and asked == []
+
+
+def test_confirm_uses_a_typed_cluster_name_when_the_model_has_no_guess(app_fb, monkeypatch):
+    c = app_fb.client
+    c.post("/api/rename", json={"cluster_id": app_fb.big, "name": "Munida"})
+    _no_confident_guess(c)
+    _worms_knows_only_munida(monkeypatch, app_fb.app)
+    cl = _classify(c, app_fb.big, "confirm").get_json()["state"]["clusters"][app_fb.big]
+    assert (cl["name"], cl["verification_status"]) == ("Munida", "verified")
+
+
+def test_confirm_of_an_unnamed_cluster_with_no_guess_changes_nothing(app_fb, monkeypatch):
+    c = app_fb.client
+    _no_confident_guess(c)
+    asked = _worms_knows_only_munida(monkeypatch, app_fb.app)
+    before = c.get("/api/state").get_json()["clusters"][app_fb.big]
+    r = _classify(c, app_fb.big, "confirm")
+    assert r.status_code == 400 and "name this cluster" in r.get_json()["error"]
+    assert c.get("/api/state").get_json()["clusters"][app_fb.big] == before and asked == []
+
+
+def test_confirming_selected_tracks_keeps_the_clusters_name(app_fb, monkeypatch):
+    c = app_fb.client
+    _classify(c, app_fb.big, "correct", taxonomy=dict(MUNIDA))
+    _worms_knows_only_munida(monkeypatch, app_fb.app)
+    keys = c.get("/api/state").get_json()["clusters"][app_fb.big]["track_keys"][:5]
+    r = _classify(c, app_fb.big, "confirm", scope="selected_tracks", track_keys=keys).get_json()
+    new = r["state"]["clusters"][r["cluster_id"]]
+    assert r["cluster_id"] != app_fb.big
+    assert (new["name"], new["verification_status"]) == ("Munida", "verified")
+
+
+def test_confirming_a_suggestion_worms_doesnt_know_stores_one_family(app_fb, monkeypatch):
+    monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: None)
+    cl = _classify(app_fb.client, app_fb.big, "confirm").get_json()["state"]["clusters"][app_fb.big]
+    assert (cl["name"], cl["taxonomy"]["family"]) == ("Pandalidae", "Pandalidae")
+
+
 def test_undo_restores_everything_a_classification_changed(app_fb, monkeypatch):
     monkeypatch.setattr(app_fb.app, "_worms_exact", lambda name: dict(MUNIDA))
     c = app_fb.client
