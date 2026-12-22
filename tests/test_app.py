@@ -566,6 +566,43 @@ def test_preflight_says_when_a_dropbox_mission_folder_is_missing(app_env, monkey
     assert "ApiError" not in error
 
 
+# A fresh install: no expeditions, then the first one created by Add footage and reviewed
+
+def test_first_expedition_from_a_fresh_install_can_be_opened_and_reviewed(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    monkeypatch.setattr(app_env.app.threading, "Thread",
+                        lambda target, args, daemon: type("T", (), {"start": lambda self: None})())
+    c = app_env.client
+    assert c.get("/api/deployments").get_json() == [] and c.get("/api/review/missions").get_json() == []
+    root = _local_videos(tmp_path, ["a.mp4"])
+    assert c.post("/api/pipeline/start", json=_start_body(root, deployment_id="demo")).status_code == 200
+    # The run creates the expedition but doesn't select it: the page selects it (refreshCore)
+    assert [(d["deployment_id"], d["is_current"]) for d in c.get("/api/deployments").get_json()] == [("demo", False)]
+
+    mission = app_env.root / "demo" / "M1"            # what the pipeline writes for the first video
+    (mission / "M1_crops" / "a").mkdir(parents=True)
+    (mission / "M1_crops" / "a" / "id0001_fish_f00010_mid.jpg").write_bytes(b"jpg")
+    (mission / "M1_embeddings.json").write_text(json.dumps({"a__1": VEC_A, "a__2": VEC_A, "a__3": VEC_B}))
+    (mission / "M1_manifest.json").write_text(json.dumps({"a": {"filename": "a.mp4", "status": "complete", "n_tracks": 3}}))
+    assert c.post("/api/select-review-mission", json={"mission_id": "M1"}).status_code == 404   # what you saw
+
+    assert c.post("/api/select-deployment", json={"deployment_id": "demo"}).get_json()["mission_id"] == "M1"
+    assert c.post("/api/select-review-mission", json={"mission_id": "M1"}).status_code == 200
+    assert [v["name"] for v in c.get("/api/videos").get_json()] == ["a"]
+    state = c.post("/api/initialize", json={"seed_video": "a", "min_cluster_size": 2}).get_json()
+    assert state["initialized"] and len([cid for cid in state["clusters"] if cid != "noise"]) >= 1
+
+
+def test_preflight_works_before_processed_missions_exists(app_env, tmp_path, monkeypatch):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    app_env.root.rmdir()
+    root = _local_videos(tmp_path, ["a.mp4"])
+    response = app_env.client.post("/api/pipeline/preflight", json=_start_body(root, deployment_id="demo"))
+    assert response.status_code == 200
+    assert any(check["id"] == "storage" for check in response.get_json()["checks"])
+    assert not app_env.root.exists()   # the check creates nothing; the first expedition does
+
+
 def test_start_while_running_returns_409_and_creates_no_deployment(app_env, tmp_path, monkeypatch):
     monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
     root = _local_videos(tmp_path, ["a.mp4"])
