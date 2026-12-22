@@ -20,7 +20,8 @@ from dotenv import load_dotenv
 from werkzeug.utils import secure_filename
 
 from video_sources import (
-    DropboxSource, Video, check_stem_collisions, completed_videos, connect_dropbox,
+    DropboxSource, Video, check_stem_collisions, completed_videos, connect_dropbox, has_completion_records,
+    legacy_completion,
     is_video_name, load_manifest, local_video_root, make_source, source_config, video_stem,
     write_json_atomic,
     SOURCE_TYPES, load_manifest, local_video_root, make_source, source_config, video_stem,
@@ -76,6 +77,7 @@ except OSError as e:
 
 # Deployment and mission ids become folder names under processed_missions/
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+_AUTO_NAME_RE = re.compile(r"^(Cluster \d+|Unassigned)?$")   # no name a person gave (also empty)
 
 
 def _is_safe_name(name) -> bool:
@@ -584,6 +586,22 @@ def _load_mission_manifest(deployment_id, mission_id) -> dict:
     except (OSError, ValueError) as e:
         print(f"Warning: could not read {path}: {e}")
         return {}
+
+
+def _mission_completion(mission_dir: Path, mission_id: str, source, all_videos):
+    """({stem: n_tracks} for the videos a run skips as done, the video the detections CSV
+    ends at when that was inferred from it, else None). The pipeline's own rule: a mission
+    without completion records (processed before they existed) is done up to the CSV's last row."""
+    manifest = load_manifest(mission_dir / f"{mission_id}_manifest.json")
+    csv_path = mission_dir / f"{mission_id}_detections.csv"
+    if has_completion_records(manifest) or not csv_path.exists():
+        return completed_videos(manifest), None
+    emb_path = mission_dir / f"{mission_id}_embeddings.json"
+    embeddings = json.loads(emb_path.read_text()) if emb_path.exists() else {}   # for the track counts
+    legacy = legacy_completion(source, all_videos, manifest, csv_path, embeddings)
+    if not legacy:
+        return completed_videos(manifest), None
+    return completed_videos({**manifest, **legacy}), list(legacy.values())[-1]["filename"]
 
 
 def _mission_source_config(deployment_id, mission_id) -> dict:
@@ -2059,6 +2077,7 @@ def api_classifications():
     # A correction can be limited to selected tracks. Split those tracks into a new
     # cluster so distinct organisms are never merged merely because labels match.
     selected = [k for k in body.get("track_keys", []) if k in cluster.get("track_keys", [])]
+    shown = cluster   # what the panel shows; for selected tracks, the cluster they're split from
     if body.get("scope") == "selected_tracks" and selected and len(selected) < len(cluster.get("track_keys", [])):
         emb = load_embeddings() if is_open else json.loads(_mission_paths(dep, mission)[0].read_text())
         new_num = next_cluster_num(state)
@@ -2096,17 +2115,40 @@ def api_classifications():
         cluster["train_excluded"] = True
     else:
         taxonomy = _clean_taxonomy(body.get("taxonomy") or {})
+        kept = None   # the cluster whose identification is re-confirmed as it is
         if action == "confirm" and not taxonomy.get("scientificName"):
-            predicted = suggestion.get("label") or cluster.get("name")
-            taxonomy = _clean_taxonomy({
-                "scientificName": predicted,
-                "taxonRank": suggestion.get("level") or "Unranked",
-                "family": suggestion.get("family"),
-            })
+            # Confirm what the panel shows: a name a reviewer gave comes first, then the model's
+            # suggestion ("unknown" means no guess reached the threshold), then a typed cluster name
+            label = suggestion.get("label")
+            if (shown.get("taxonomy") or {}).get("scientificName"):
+                kept = shown
+                taxonomy = dict(shown["taxonomy"])
+            elif label and label != "unknown":
+                taxonomy = _clean_taxonomy({
+                    "scientificName": label,
+                    "taxonRank": suggestion.get("level") or "Unranked",
+                    "family": suggestion.get("family_name"),   # "family" is the model's ranked list
+                })
+            elif not _AUTO_NAME_RE.match((shown.get("name") or "").strip()):
+                taxonomy = _clean_taxonomy({"scientificName": shown.get("name")})
+            if not taxonomy.get("scientificName"):
+                return jsonify({"error": "Nothing to confirm yet: name this cluster first."}), 400
         if not taxonomy.get("scientificName"):
             return jsonify({"error": "Select or enter a taxon before saving"}), 400
-        tentative = bool(body.get("tentative"))
-        if action == "confirm" and not taxonomy.get("aphiaId"):
+        # Re-confirming an identification keeps its notes and tentative flag unless the request sends them
+        if kept is not None and "tentative" not in body:
+            tentative = bool(kept.get("tentative_id"))
+        else:
+            tentative = bool(body.get("tentative"))
+        if kept is not None and "notes" not in body:
+            notes = kept.get("research_notes")
+        else:
+            notes = (body.get("notes") or "").strip() or None
+        if kept is not None and not taxonomy.get("aphiaId") and not tentative:
+            # A name a reviewer saved unverified (e.g. "Pandalidae sp. A") stays exactly as they typed it
+            note = (f"Kept \"{taxonomy['scientificName']}\" as it is. It isn't verified in WoRMS, so it isn't "
+                    f"used for training. Use Reject to pick the taxon from the WoRMS search.")
+        elif action == "confirm" and kept is None and not taxonomy.get("aphiaId"):
             # Confirming the model's suggestion: look the name up in WoRMS so it can be verified and teach the model
             try:
                 found = _worms_exact(taxonomy["scientificName"])
@@ -2125,7 +2167,7 @@ def api_classifications():
         cluster["verification_status"] = "verified" if verified else "awaiting_verification"
         cluster["label_source"] = "human_confirmed" if action == "confirm" else "human_corrected"
         cluster["training_eligible"] = verified
-        cluster["research_notes"] = (body.get("notes") or "").strip() or None
+        cluster["research_notes"] = notes
         cluster["tentative_id"] = tentative
         if not verified:
             cluster["train_excluded"] = True
@@ -2922,6 +2964,12 @@ _STAGE_START_PCT = {
 
 # ── PipelineReporter ──────────────────────────────────────────────────────────
 
+def _queue_item(video_name: str):
+    """The run's queue row for a video: the pipeline reports stems ("PLW_c001"), the queue lists file names."""
+    return next((item for item in _pipeline_state.get("queue", [])
+                 if video_name in (item["name"], video_stem(item["name"]))), None)
+
+
 class PipelineReporter:
     def log(self, msg: str):
         ts   = datetime.now().strftime("%H:%M:%S")
@@ -2936,9 +2984,9 @@ class PipelineReporter:
             _pipeline_state["videos_total"]   = total
             _pipeline_state["frame_progress"] = None
             _pipeline_state["video_stage_pct"] = 0.0
-            for item in _pipeline_state.get("queue", []):
-                if item["name"] == video_name:
-                    item["status"] = "processing"
+            item = _queue_item(video_name)
+            if item:
+                item["status"] = "processing"
         self.log(f"▶ [{idx}/{total}] {video_name}")
 
     def stage(self, stage: str):
@@ -2976,17 +3024,17 @@ class PipelineReporter:
             _pipeline_state["embeddings_total"]  = n_embeddings
             _pipeline_state["frame_progress"]    = None
             _pipeline_state["video_stage_pct"]   = 1.0
-            for item in _pipeline_state.get("queue", []):
-                if item["name"] == video_name:
-                    item.update({"status": "complete", "tracks": n_tracks})
+            item = _queue_item(video_name)
+            if item:
+                item.update({"status": "complete", "tracks": n_tracks})
         self.log(f"  ✓ done — {n_tracks} tracks, {n_embeddings} total embeddings")
 
     def video_error(self, video_name: str, error: str):
         with _pipeline_lock:
             _pipeline_state["errors"].append({"video": video_name, "error": error})
-            for item in _pipeline_state.get("queue", []):
-                if item["name"] == video_name:
-                    item.update({"status": "failed", "error": error})
+            item = _queue_item(video_name)
+            if item:
+                item.update({"status": "failed", "error": error})
         self.log(f"  ✗ ERROR: {error}")
 
     def pipeline_done(self, n_videos: int, n_embeddings: int):
@@ -3195,7 +3243,7 @@ def api_pipeline_source_videos():
     done = []
     if mission_id and deployment_id in _list_deployments():
         mission_dir = _deployment_dir(deployment_id) / mission_id
-        complete = completed_videos(load_manifest(mission_dir / f"{mission_id}_manifest.json"))
+        complete, _ = _mission_completion(mission_dir, mission_id, source, videos)
         done = [video.name for video in videos if video.stem in complete]
     return jsonify({"videos": [video.name for video in videos], "done": done, "sections": sections})
 
@@ -3256,6 +3304,7 @@ def _pipeline_request_plan(config: dict) -> dict:
     if not source_videos:
         raise ValueError("The selected source folder contains no .mp4 or .mov videos.")
     video_count = len(source_videos)
+    all_videos = source_videos   # what's done is worked out over the whole folder, as the run does
 
     # Videos picked one by one; matched like start/end, and passed on by their exact
     # names because the pipeline's SELECTED_VIDEOS compares names exactly
@@ -3299,8 +3348,7 @@ def _pipeline_request_plan(config: dict) -> dict:
     selected = source_videos[start_index:end_index + 1]
 
     mission_dir = _deployment_dir(deployment_id) / mission_id
-    manifest = load_manifest(mission_dir / f"{mission_id}_manifest.json")
-    complete = completed_videos(manifest)
+    complete, inferred_up_to = _mission_completion(mission_dir, mission_id, source, all_videos)
     queue = [
         {"name": video.name, "status": "skipped" if video.stem in complete else "queued",
          "tracks": complete.get(video.stem)}
@@ -3317,7 +3365,9 @@ def _pipeline_request_plan(config: dict) -> dict:
         {"id": "source", "label": "Video source", "status": "ready",
          "detail": f"{source.describe(folder)} is accessible."},
         {"id": "videos", "label": "Videos", "status": "ready",
-         "detail": f"{len(selected)} selected; {queued_count} to process and {len(selected) - queued_count} already complete."},
+         "detail": f"{len(selected)} selected; {queued_count} to process and {len(selected) - queued_count} already complete"
+                   + (f" (inferred from an earlier run's detections CSV, which ends at {inferred_up_to})."
+                      if inferred_up_to and queued_count < len(selected) else ".")},
         {"id": "storage", "label": "Output storage", "status": "ready" if free_gb >= 5 else "warning",
          "detail": f"{free_gb:.1f} GB free."},
         {"id": "model", "label": "Fine-tuned BioCLIP model", "status": "ready" if checkpoint.exists() else "warning",

@@ -20,12 +20,13 @@ Local roots: if LOCAL_VIDEO_ROOT is set (Docker: /data/videos), roots are
 relative to it and may not escape it. If unset, roots must be absolute paths.
 """
 
+import csv
 import json
 import os
 import shutil
 import tempfile
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -191,6 +192,25 @@ def connect_dropbox():
     return dbx
 
 
+def _dropbox_path_error(exc, path: str, video_name: str = None):
+    """A readable error for a Dropbox ApiError about `path` (a mission folder, or a video
+    when video_name is given) in place of the SDK's repr, or None if it isn't about a path."""
+    err = getattr(exc, "error", None)
+    if not callable(getattr(err, "is_path", None)) or not err.is_path():
+        return None
+    reason = getattr(err.get_path(), "_tag", None) or "unknown error"
+    if reason == "not_found":
+        if video_name:
+            return FileNotFoundError(f"{video_name} is no longer in Dropbox at {path} (moved or deleted?)")
+        return FileNotFoundError(f"No video folder found in Dropbox at {path}. Check the Mission ID and Dropbox root, "
+                                 "or set the Mission path if this mission's videos are elsewhere.")
+    if reason == "not_folder":
+        return NotADirectoryError(f"{path} in Dropbox is a file, not a folder.")
+    if reason == "malformed_path":
+        return ValueError(f"{path!r} isn't a valid Dropbox path.")
+    return RuntimeError(f"Dropbox couldn't open {path} ({reason}).")
+
+
 class DropboxSource:
     type = "dropbox"
 
@@ -220,11 +240,17 @@ class DropboxSource:
     def list_videos(self, folder: str) -> list[Video]:
         import dropbox
         folder = self._abs(folder)
-        result  = self.dbx.files_list_folder(folder)
-        entries = list(result.entries)
-        while result.has_more:
-            result = self.dbx.files_list_folder_continue(result.cursor)
-            entries.extend(result.entries)
+        try:
+            result  = self.dbx.files_list_folder(folder)
+            entries = list(result.entries)
+            while result.has_more:
+                result = self.dbx.files_list_folder_continue(result.cursor)
+                entries.extend(result.entries)
+        except dropbox.exceptions.ApiError as e:
+            readable = _dropbox_path_error(e, folder)
+            if readable is None:
+                raise
+            raise readable from e
         return sorted(
             (Video(e.name, self._rel(str(PurePosixPath(folder) / e.name)))
              for e in entries
@@ -237,7 +263,13 @@ class DropboxSource:
         tmpdir = Path(tempfile.mkdtemp(prefix="natgeo_dl_"))
         try:
             local_path = tmpdir / video.name
-            self.dbx.files_download_to_file(str(local_path), self._abs(video.rel_path))
+            try:
+                self.dbx.files_download_to_file(str(local_path), self._abs(video.rel_path))
+            except Exception as e:
+                readable = _dropbox_path_error(e, self._abs(video.rel_path), video.name)
+                if readable is None:
+                    raise
+                raise readable from e
             yield local_path
         finally:
             shutil.rmtree(tmpdir, ignore_errors=True)
@@ -420,3 +452,35 @@ def has_completion_records(manifest: dict) -> bool:
 def completed_videos(manifest: dict) -> dict[str, int]:
     """{video_stem: n_tracks} for every video the pipeline finished."""
     return {stem: int(e.get("n_tracks") or 0) for stem, e in manifest.items() if is_complete(e)}
+
+
+# Shared by the pipeline (which skips these videos) and the app's pre-run check (which
+# must promise the same), so the two can't disagree about what is already done.
+def _last_csv_video(csv_path: Path):
+    """media_id of the CSV's last data row (the old resume point), or None."""
+    if not csv_path.exists() or csv_path.stat().st_size == 0:
+        return None
+    last = None
+    with open(csv_path, newline="") as f:
+        for i, row in enumerate(csv.reader(f)):
+            if i > 0 and row:
+                last = row[0]
+    return last
+
+
+def legacy_completion(source, all_entries, manifest: dict, csv_path: Path, embeddings: dict) -> dict:
+    """Completion records for a mission processed before they existed (no manifest,
+    or one without "status"), using the old resume rule: every video up to and
+    including the one in the CSV's last row is done. {} if nothing applies."""
+    if has_completion_records(manifest):
+        return {}
+    last = _last_csv_video(csv_path)
+    names = [e.name for e in all_entries]
+    if last not in names:
+        return {}
+    n_tracks = Counter(k.rsplit("__", 1)[0] for k in embeddings)
+    return {
+        e.stem: {**manifest_entry(source, e), "status": "complete", "n_tracks": n_tracks[e.stem],
+                 "finished_at": None, "inferred_from_csv": True}
+        for e in all_entries[:names.index(last) + 1]
+    }

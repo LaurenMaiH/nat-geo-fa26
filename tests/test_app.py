@@ -457,6 +457,115 @@ def test_pipeline_preflight_reports_inclusive_range_and_resume(app_env, tmp_path
     ]
 
 
+# A mission processed before completion records existed: the run counts every video up to the
+# detections CSV's last row as done, so the pre-run check and the Videos picker must too
+
+def _mission_without_records(app_env, tmp_path, monkeypatch, last_video, manifest=None):
+    monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
+    root = _local_videos(tmp_path, ["a.mp4", "b.mp4", "c.mp4"])
+    app_env.make_mission("dep", "M1", source={"type": "local", "root": str(root)}, manifest=manifest,
+                         csv_text=f"a.mp4,1,1,fish,0.9,0,0,1,1\n{last_video},5,2,fish,0.9,0,0,1,1\n",
+                         embeddings={"a__1": [1.0], "a__2": [1.0], "b__2": [1.0]})
+    return root
+
+
+def _preflight(app_env, root, **extra):
+    response = app_env.client.post("/api/pipeline/preflight", json={**_start_body(root, deployment_id="dep"), **extra})
+    assert response.status_code == 200, response.get_json()
+    return response.get_json()
+
+
+def test_preflight_skips_what_the_run_skips_when_the_csv_ends_on_the_last_video(app_env, tmp_path, monkeypatch):
+    plan = _preflight(app_env, _mission_without_records(app_env, tmp_path, monkeypatch, "c.mp4"))
+    assert plan["queued_count"] == 0 and {q["status"] for q in plan["queue"]} == {"skipped"}
+    detail = next(c["detail"] for c in plan["checks"] if c["id"] == "videos")
+    assert "detections CSV, which ends at c.mp4" in detail
+
+
+def test_preflight_infers_done_videos_up_to_the_csvs_last_row(app_env, tmp_path, monkeypatch):
+    plan = _preflight(app_env, _mission_without_records(app_env, tmp_path, monkeypatch, "b.mp4"))
+    assert plan["queue"] == [
+        {"name": "a.mp4", "status": "skipped", "tracks": 2},
+        {"name": "b.mp4", "status": "skipped", "tracks": 1},
+        {"name": "c.mp4", "status": "queued", "tracks": None},
+    ]
+
+
+def test_preflight_infers_done_videos_over_the_whole_folder_like_the_run(app_env, tmp_path, monkeypatch):
+    root = _mission_without_records(app_env, tmp_path, monkeypatch, "b.mp4")
+    plan = _preflight(app_env, root, selected_videos=["a.mp4", "c.mp4"])
+    assert [(q["name"], q["status"]) for q in plan["queue"]] == [("a.mp4", "skipped"), ("c.mp4", "queued")]
+
+
+def test_picker_marks_inferred_videos_done(app_env, tmp_path, monkeypatch):
+    root = _mission_without_records(app_env, tmp_path, monkeypatch, "b.mp4")
+    data = app_env.client.post("/api/pipeline/source-videos", json=_start_body(root, deployment_id="dep")).get_json()
+    assert data["done"] == ["a.mp4", "b.mp4"]
+
+
+def test_completion_records_win_over_the_detections_csv(app_env, tmp_path, monkeypatch):
+    root = _mission_without_records(app_env, tmp_path, monkeypatch, "c.mp4",
+                                    manifest={"a": {"filename": "a.mp4", "status": "complete", "n_tracks": 2}})
+    plan = _preflight(app_env, root)
+    assert [q["status"] for q in plan["queue"]] == ["skipped", "queued", "queued"]
+    assert "detections CSV" not in next(c["detail"] for c in plan["checks"] if c["id"] == "videos")
+
+
+# The pipeline reports each video by its stem; the Processing queue lists file names
+
+def _queue(app_env, monkeypatch):
+    queue = [{"name": "a.mp4", "status": "queued", "tracks": None},
+             {"name": "b.MOV", "status": "queued", "tracks": None}]
+    monkeypatch.setitem(app_env.app._pipeline_state, "queue", queue)
+    monkeypatch.setitem(app_env.app._pipeline_state, "errors", [])
+    monkeypatch.setitem(app_env.app._pipeline_state, "videos_done", 0)
+    monkeypatch.setitem(app_env.app._pipeline_state, "tracks_found", 0)
+    return queue
+
+
+def test_processing_queue_rows_follow_the_run(app_env, monkeypatch):
+    queue = _queue(app_env, monkeypatch)
+    reporter = app_env.app.PipelineReporter()
+    reporter.begin_video("a", 1, 2)
+    assert [q["status"] for q in queue] == ["processing", "queued"]
+    reporter.video_done("a", 3, 10)
+    assert queue[0] == {"name": "a.mp4", "status": "complete", "tracks": 3}
+    assert queue[1]["status"] == "queued"
+
+
+def test_processing_queue_row_shows_a_failed_video(app_env, monkeypatch):
+    queue = _queue(app_env, monkeypatch)
+    app_env.app.PipelineReporter().video_error("b", "boom")
+    assert (queue[1]["status"], queue[1]["error"]) == ("failed", "boom")
+    assert queue[0]["status"] == "queued"
+
+
+# A mistyped Dropbox mission: a sentence on screen, never the Dropbox SDK's repr
+
+def _dropbox_without_mission_folder(app_env, monkeypatch):
+    import video_sources
+    from test_video_sources import FailingDropbox, dropbox_path_error
+    app_env.make_mission("dep", "M1")   # a Dropbox expedition, root /dep
+    monkeypatch.setattr(video_sources, "connect_dropbox", lambda: FailingDropbox(dropbox_path_error("not_found")))
+
+
+def test_picker_says_when_a_dropbox_mission_folder_is_missing(app_env, monkeypatch):
+    _dropbox_without_mission_folder(app_env, monkeypatch)
+    response = app_env.client.post("/api/pipeline/source-videos", json={"deployment_id": "dep", "mission_id": "M9"})
+    error = response.get_json()["error"]
+    assert response.status_code == 400
+    assert error.startswith("No video folder found in Dropbox at /dep/M9/Video.") and "ApiError" not in error
+
+
+def test_preflight_says_when_a_dropbox_mission_folder_is_missing(app_env, monkeypatch):
+    _dropbox_without_mission_folder(app_env, monkeypatch)
+    response = app_env.client.post("/api/pipeline/preflight", json={"deployment_id": "dep", "mission_id": "M9"})
+    error = response.get_json()["error"]
+    assert response.status_code == 400
+    assert error.startswith("Could not list source videos: No video folder found in Dropbox at /dep/M9/Video.")
+    assert "ApiError" not in error
+
+
 def test_start_while_running_returns_409_and_creates_no_deployment(app_env, tmp_path, monkeypatch):
     monkeypatch.delenv("LOCAL_VIDEO_ROOT", raising=False)
     root = _local_videos(tmp_path, ["a.mp4"])

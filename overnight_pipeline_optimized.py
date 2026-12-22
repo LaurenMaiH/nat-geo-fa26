@@ -31,7 +31,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 # Apple Silicon (mps): run ops Metal doesn't implement on the CPU instead of failing.
 # Read by PyTorch, so it must be set before torch is imported.
@@ -49,7 +49,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).parent / "application"))
 from video_sources import (
-    DropboxSource, check_stem_collisions, has_completion_records, is_complete,
+    DropboxSource, check_stem_collisions, is_complete, legacy_completion,
     load_manifest, manifest_entry, replace_file, video_stem, write_json_atomic, write_manifest,
 )
 
@@ -470,36 +470,6 @@ def plan_videos(all_entries, manifest: dict, selected=None, start_from=None, end
         done=done, missing=missing, start_found=start_found,
         end_found=end_found, range_valid=range_valid,
     )
-
-
-def _last_csv_video(csv_path: Path):
-    """media_id of the CSV's last data row (the old resume point), or None."""
-    if not csv_path.exists() or csv_path.stat().st_size == 0:
-        return None
-    last = None
-    with open(csv_path, newline="") as f:
-        for i, row in enumerate(csv.reader(f)):
-            if i > 0 and row:
-                last = row[0]
-    return last
-
-
-def legacy_completion(source, all_entries, manifest: dict, csv_path: Path, embeddings: dict) -> dict:
-    """Completion records for a mission processed before they existed (no manifest,
-    or one without "status"), using the old resume rule: every video up to and
-    including the one in the CSV's last row is done. {} if nothing applies."""
-    if has_completion_records(manifest):
-        return {}
-    last = _last_csv_video(csv_path)
-    names = [e.name for e in all_entries]
-    if last not in names:
-        return {}
-    n_tracks = Counter(k.rsplit("__", 1)[0] for k in embeddings)
-    return {
-        e.stem: {**manifest_entry(source, e), "status": "complete", "n_tracks": n_tracks[e.stem],
-                 "finished_at": None, "inferred_from_csv": True}
-        for e in all_entries[:names.index(last) + 1]
-    }
 
 
 def purge_video_outputs(stems: set, paths: SimpleNamespace, embeddings: dict) -> bool:
