@@ -3355,7 +3355,8 @@ def _pipeline_request_plan(config: dict) -> dict:
         for video in selected
     ]
     queued_count = sum(item["status"] == "queued" for item in queue)
-    free_gb = shutil.disk_usage(_deployments_root()).free / (1024 ** 3)
+    root = _deployments_root()   # a fresh install may not have it yet; the first expedition creates it
+    free_gb = shutil.disk_usage(root if root.exists() else BASE_DIR).free / (1024 ** 3)
     checkpoint = BASE_DIR / "checkpoints" / "best.pt"
     state_path = mission_dir / "state.json"
     annotations_preserved = state_path.exists()

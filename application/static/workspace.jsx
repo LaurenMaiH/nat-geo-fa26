@@ -1012,6 +1012,8 @@ const STATUS_HELP = {
   excluded: 'Removed from training by a reviewer. The name is kept.',
 };
 
+const RECENT_VERSIONS = 5;   // the Training timeline shows the newest versions; older ones on request
+
 function TimelineItem({item, onUndo}) {
   return <div className={`tl-item ${item.undone ? 'undone' : ''}`}>
     <span className="tl-dot"/>
@@ -1053,6 +1055,8 @@ function TrainingPage({classifier, reloadKey, query, setQuery, onToast, onUndo, 
   const [mission, setMission] = useState('all');
   const [status, setStatus] = useState('all');
   const [editing, setEditing] = useState(null);
+  const [openVersions, setOpenVersions] = useState(() => new Set());   // versions whose changes are shown
+  const [allVersions, setAllVersions] = useState(false);
   const load = useCallback(async () => {
     const [t, l] = await Promise.all([API.get('/api/training/timeline'), API.get('/api/labels')]);
     setTimeline(t); setLabels(l.labels || []);
@@ -1070,6 +1074,12 @@ function TrainingPage({classifier, reloadKey, query, setQuery, onToast, onUndo, 
       await after();
     } catch (e) { onToast({error: e.message}); }
   };
+  const switchToOriginal = async () => {
+    if (!window.confirm('Switch back to the original model (v1)? Your labels are kept, and the next label change trains a new version from all of them.')) return;
+    try { await API.post('/api/classifier/reset', {}); onToast({title: 'Using the original model', text: 'v1 is the current model again.'}); await after(); }
+    catch (e) { onToast({error: e.message}); }
+  };
+  const toggleVersion = id => setOpenVersions(previous => { const next = new Set(previous); next.has(id) ? next.delete(id) : next.add(id); return next; });
   const label = async (url, body, row) => {
     try {
       const r = await API.post(url, {deployment: row.deployment, mission: row.mission, cluster_id: row.cluster_id, ...body});
@@ -1101,14 +1111,21 @@ function TrainingPage({classifier, reloadKey, query, setQuery, onToast, onUndo, 
         <div className="tl-head"><Badge tone="info" dot>Next version</Badge><strong>{busy ? 'Retraining…' : 'Waiting for the next retrain'}</strong><span>Undo here and the change never reaches the model.</span></div>
         {timeline.pending.map(i => <TimelineItem key={i.id} item={i} onUndo={undo}/>)}
       </div>}
-      {timeline.versions.map(g => <div key={g.id} className="tl-group">
-        <div className="tl-head"><strong>v{g.version}</strong>{g.version === timeline.current && <Badge tone="success">Current</Badge>}
-          <span>{formatDateTime(g.at)} · {g.version === 1 ? 'back to the original model' : `trained on ${g.n_labels} label${g.n_labels === 1 ? '' : 's'}`}</span>
-          {g.new_classes?.length > 0 && <Badge tone="info">new: {g.new_classes.join(', ')}</Badge>}
-          {g.revertable && g.version > 1 && <Button variant="ghost" className="tl-revert" onClick={() => revert(g)}>Revert v{g.version}</Button>}</div>
-        {g.items.length ? g.items.map(i => <TimelineItem key={i.id} item={i} onUndo={undo}/>) : <p className="muted tl-empty">No new label changes: retrained on names picked up when the app started, or after an undo.</p>}
-      </div>)}
-      <div className="tl-group original"><div className="tl-head"><strong>v1</strong>{timeline.current === 1 && <Badge tone="success">Current</Badge>}<span>{timeline.original.summary}</span></div></div>
+      {(allVersions ? timeline.versions : timeline.versions.slice(0, RECENT_VERSIONS)).map(g => {
+        const changes = g.items.length, open = openVersions.has(g.id);
+        return <div key={g.id} className="tl-group">
+          <div className="tl-head"><button className="tl-toggle" onClick={() => toggleVersion(g.id)} disabled={!changes} aria-expanded={changes ? open : undefined}>
+            <strong>v{g.version}</strong>{g.version === timeline.current && <Badge tone="success">Current</Badge>}
+            <span>{formatDateTime(g.at)} · {g.version === 1 ? 'back to the original model' : changes ? `${changes} change${changes === 1 ? '' : 's'}` : 'no changes'}</span>
+            {changes > 0 && <Icon name="chevron" size={13}/>}</button>
+            {g.new_classes?.length > 0 && <Badge tone="info">new: {g.new_classes.join(', ')}</Badge>}
+            {g.revertable && g.version > 1 && <Button variant="ghost" className="tl-revert" onClick={() => revert(g)}>Revert v{g.version}</Button>}</div>
+          {open && g.items.map(i => <TimelineItem key={i.id} item={i} onUndo={undo}/>)}
+        </div>;
+      })}
+      {timeline.versions.length > RECENT_VERSIONS && <button className="text-button tl-more" onClick={() => setAllVersions(v => !v)}>{allVersions ? 'Show fewer versions' : `Show ${timeline.versions.length - RECENT_VERSIONS} older version${timeline.versions.length - RECENT_VERSIONS === 1 ? '' : 's'}`}</button>}
+      <div className="tl-group original"><div className="tl-head"><strong>v1</strong>{timeline.current === 1 && <Badge tone="success">Current</Badge>}<span>{timeline.original.summary}</span>
+        {timeline.current !== 1 && <Button variant="ghost" className="tl-revert" onClick={switchToOriginal}>Use the original model</Button>}</div></div>
     </section> : <section className="surface library">
       <div className="library-toolbar training-toolbar"><label className="search-field"><Icon name="search" size={16}/><input value={query || ''} onChange={e => setQuery(e.target.value)} placeholder="Search name, genus, family, mission, cluster…"/></label>
         <select value={mission} onChange={e => setMission(e.target.value)}><option value="all">All missions</option>{missions.map(m => <option key={m}>{m}</option>)}</select>
@@ -1196,6 +1213,12 @@ function App() {
       API.get('/api/state'), API.get('/api/videos'), API.get('/api/deployments'), API.get('/api/review/missions'),
       API.get('/api/species'), API.get('/api/classifier/status'), API.get('/api/pipeline/status'), API.get('/api/connections/status'),
     ]);
+    // The server starts with no expedition selected when it had none, and a run that creates the first one
+    // doesn't select it: select the one shown here, or Open looks for its missions in no expedition at all
+    if (nextDeps.length && !nextDeps.some(d => d.is_current)) {
+      await API.post('/api/select-deployment', {deployment_id: nextDeps[0].deployment_id});
+      return refreshCore(opened);
+    }
     // The server opens a mission only at startup or on a switch, so after the first mission of an
     // expedition finishes it has none open: open the first one with results, so Review shows its videos
     if (!opened && nextMissions.length && !nextMissions.some(m => m.is_current)) {

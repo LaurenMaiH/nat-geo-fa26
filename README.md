@@ -94,9 +94,9 @@ VIDEO_DIR=D:/PristineSeas/videos
 MODEL_DIR=D:/PristineSeas/model_cache
 ```
 
-### Step 3 — Add the sample mission data
+### Step 3 — Add the sample mission data (optional)
 
-This gives the app an expedition and mission to open by default.
+This gives the app an expedition and mission to open by default. You can skip it: the app then starts with no expeditions, and **Add footage** creates the first one (and the `processed_missions` folder).
 
 1. Download the `DOEX0096_Palau` folder from [this Google Drive link](https://drive.google.com/drive/folders/1BD5iZZIn2RrYc0OxrK8cHqs3ObZ5Eu95?usp=sharing). It contains `deployment.json` and the `PLW_dscm_11` mission (crops, proxy videos, detections CSV, embeddings, and `state.json`).
 2. Inside the project folder, make sure there's a folder named `processed_missions` (create it if missing).
