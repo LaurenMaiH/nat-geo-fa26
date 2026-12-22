@@ -1,0 +1,1066 @@
+key,scientificName,taxonRank,phylum,class,order,family,genus,species,morphospecies,deployment,clip,mission,n_images,tator_localization_id,tator_media_id,frame,qualifier,box_w_px,box_h_px
+PNG_dscm_01__loc254846345,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_01,PNG_dscm_01_c095,PNG,1,254846345,18061371,106,indet.,662,786
+PNG_dscm_01__loc254846363,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_01,PNG_dscm_01_c128,PNG,1,254846363,18061308,469,stet.,486,537
+PNG_dscm_01__loc254846377,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_01,PNG_dscm_01_c009,PNG,1,254846377,18061524,589,indet.,1266,304
+PNG_dscm_01__loc254846378,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_01,PNG_dscm_01_c119,PNG,1,254846378,18061464,1140,indet.,655,713
+PNG_dscm_01__loc254846379,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_01,PNG_dscm_01_c061,PNG,1,254846379,18061325,225,indet.,323,352
+PNG_dscm_01__loc254846381,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_01,PNG_dscm_01_c137,PNG,1,254846381,18061368,737,indet.,387,448
+PNG_dscm_01__loc254846382,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_01,PNG_dscm_01_c217,PNG,1,254846382,18061329,1483,stet.,906,661
+PNG_dscm_01__loc254846386,Cyclothone,Genus,Chordata,Teleostei,Stomiiformes,Gonostomatidae,Cyclothone,,,PNG_dscm_01,PNG_dscm_01_c150,PNG,1,254846386,18061386,850,indet.,266,348
+PNG_dscm_01__loc254846387,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_01,PNG_dscm_01_c081,PNG,1,254846387,18061422,408,indet.,379,357
+PNG_dscm_01__loc254846409,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_01,PNG_dscm_01_c196,PNG,1,254846409,18061501,1150,--,482,437
+PNG_dscm_01__loc254846415,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_01,PNG_dscm_01_c011,PNG,1,254846415,18061428,227,indet.,188,195
+PNG_dscm_01__loc254846416,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_01,PNG_dscm_01_c029,PNG,1,254846416,18061481,144,indet.,262,246
+PNG_dscm_01__loc254846419,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_01,PNG_dscm_01_c210,PNG,1,254846419,18061345,114,indet.,710,628
+PNG_dscm_01__loc254846420,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_01,PNG_dscm_01_c211,PNG,1,254846420,18061340,1295,indet.,910,739
+PNG_dscm_01__loc254846422,Macrourinae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_01,PNG_dscm_01_c133,PNG,1,254846422,18061372,105,indet.,374,364
+PNG_dscm_01__loc254846423,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_01,PNG_dscm_01_c045,PNG,1,254846423,18061376,1174,indet.,601,262
+PNG_dscm_01__loc280635654,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_01,PNG_dscm_01_c102,PNG,1,280635654,18061475,1326,indet.,748,793
+PNG_dscm_01__loc280635655,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_01,PNG_dscm_01_c122,PNG,1,280635655,18061418,922,indet.,1160,1026
+PNG_dscm_01__loc280635656,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_01,PNG_dscm_01_c119,PNG,1,280635656,18061464,603,indet.,866,1339
+PNG_dscm_01__loc280635657,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_01,PNG_dscm_01_c118,PNG,1,280635657,18061426,1259,indet.,1366,796
+PNG_dscm_01__loc280635662,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_01,PNG_dscm_01_c059,PNG,1,280635662,18061499,143,indet.,918,396
+PNG_dscm_01__loc280635663,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_01,PNG_dscm_01_c058,PNG,1,280635663,18061313,153,indet.,537,914
+PNG_dscm_02__loc254846439,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_02,PNG_dscm_02_c052,PNG,1,254846439,18061783,1504,indet.,397,380
+PNG_dscm_02__loc254846440,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_02,PNG_dscm_02_c054,PNG,1,254846440,18061761,1470,indet.,393,351
+PNG_dscm_02__loc254846444,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_02,PNG_dscm_02_c012,PNG,1,254846444,18061689,1466,indet.,220,239
+PNG_dscm_02__loc254846451,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_02,PNG_dscm_02_c077,PNG,1,254846451,18061742,1482,stet.,403,380
+PNG_dscm_02__loc254846452,Psychrolutes,Genus,Chordata,Teleostei,Perciformes,Psychrolutidae,Psychrolutes,,,PNG_dscm_02,PNG_dscm_02_c079,PNG,1,254846452,18061620,342,indet.,501,501
+PNG_dscm_02__loc254846454,Psychrolutes,Genus,Chordata,Teleostei,Perciformes,Psychrolutidae,Psychrolutes,,,PNG_dscm_02,PNG_dscm_02_c088,PNG,1,254846454,18061732,1268,indet.,831,617
+PNG_dscm_02__loc254846459,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_02,PNG_dscm_02_c099,PNG,1,254846459,18061590,1469,indet.,361,368
+PNG_dscm_02__loc254846461,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_02,PNG_dscm_02_c120,PNG,1,254846461,18061760,725,indet.,584,549
+PNG_dscm_02__loc254846462,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_02,PNG_dscm_02_c134,PNG,1,254846462,18061586,1317,indet.,456,160
+PNG_dscm_02__loc254846466,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_02,PNG_dscm_02_c139,PNG,1,254846466,18061684,783,indet.,498,346
+PNG_dscm_02__loc254846488,Cyclothone,Genus,Chordata,Teleostei,Stomiiformes,Gonostomatidae,Cyclothone,,,PNG_dscm_02,PNG_dscm_02_c101,PNG,1,254846488,18061650,657,indet.,304,252
+PNG_dscm_02__loc254846490,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_02,PNG_dscm_02_c065,PNG,1,254846490,18061635,1152,indet.,303,332
+PNG_dscm_02__loc254846491,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_02,PNG_dscm_02_c017,PNG,1,254846491,18061613,184,indet.,482,421
+PNG_dscm_02__loc254846493,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_02,PNG_dscm_02_c187,PNG,1,254846493,18061697,432,indet.,632,671
+PNG_dscm_02__loc254846494,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_02,PNG_dscm_02_c135,PNG,1,254846494,18061744,233,indet.,798,454
+PNG_dscm_02__loc254846495,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_02,PNG_dscm_02_c088,PNG,1,254846495,18061732,1268,indet.,770,735
+PNG_dscm_02__loc254846497,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_02,PNG_dscm_02_c177,PNG,1,254846497,18061685,1403,indet.,278,291
+PNG_dscm_02__loc254846498,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_02,PNG_dscm_02_c178,PNG,1,254846498,18061661,199,indet.,412,341
+PNG_dscm_02__loc254846499,Psychrolutes,Genus,Chordata,Teleostei,Perciformes,Psychrolutidae,Psychrolutes,,,PNG_dscm_02,PNG_dscm_02_c195,PNG,1,254846499,18061627,1374,indet.,652,613
+PNG_dscm_02__loc254846500,Psychrolutes,Genus,Chordata,Teleostei,Perciformes,Psychrolutidae,Psychrolutes,,,PNG_dscm_02,PNG_dscm_02_c108,PNG,1,254846500,18061705,1447,indet.,712,773
+PNG_dscm_02__loc254846503,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_02,PNG_dscm_02_c227,PNG,1,254846503,18061564,618,indet.,486,469
+PNG_dscm_02__loc254846504,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_02,PNG_dscm_02_c114,PNG,1,254846504,18061595,738,indet.,668,642
+PNG_dscm_02__loc255005735,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_02,PNG_dscm_02_c015,PNG,1,255005735,18061757,696,indet.,593,745
+PNG_dscm_03__loc254838493,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c007,PNG,1,254838493,18062018,1234,indet.,565,339
+PNG_dscm_03__loc254838509,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_03,PNG_dscm_03_c021,PNG,1,254838509,18061922,1336,indet.,281,198
+PNG_dscm_03__loc254838601,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_03,PNG_dscm_03_c046,PNG,1,254838601,18061875,997,indet.,336,326
+PNG_dscm_03__loc254838603,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_03,PNG_dscm_03_c056,PNG,1,254838603,18061953,1513,indet.,297,278
+PNG_dscm_03__loc254838610,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c132,PNG,1,254838610,18061819,1303,stet.,796,537
+PNG_dscm_03__loc254838612,Epigonidae,Family,Chordata,Teleostei,Pempheriformes,Epigonidae,,,,PNG_dscm_03,PNG_dscm_03_c136,PNG,1,254838612,18061960,144,indet.,303,252
+PNG_dscm_03__loc254838618,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_03,PNG_dscm_03_c074,PNG,1,254838618,18061869,177,indet.,248,276
+PNG_dscm_03__loc254838626,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_03,PNG_dscm_03_c182,PNG,1,254838626,18061806,255,indet.,758,640
+PNG_dscm_03__loc254838629,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_03,PNG_dscm_03_c183,PNG,1,254838629,18061810,1201,indet.,291,239
+PNG_dscm_03__loc254838632,Polymixia,Genus,Chordata,Teleostei,Polymixiiformes,Polymixiidae,Polymixia,,,PNG_dscm_03,PNG_dscm_03_c184,PNG,1,254838632,18061865,208,indet.,616,478
+PNG_dscm_03__loc254838634,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_03,PNG_dscm_03_c185,PNG,1,254838634,18061792,120,indet.,653,458
+PNG_dscm_03__loc254838636,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_03,PNG_dscm_03_c190,PNG,1,254838636,18061995,250,indet.,616,488
+PNG_dscm_03__loc254838637,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_03,PNG_dscm_03_c023,PNG,1,254838637,18061812,1338,indet.,415,402
+PNG_dscm_03__loc254838639,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c168,PNG,1,254838639,18061805,208,indet.,267,253
+PNG_dscm_03__loc254838643,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c203,PNG,1,254838643,18061873,116,indet.,434,544
+PNG_dscm_03__loc254838647,Polymixia,Genus,Chordata,Teleostei,Polymixiiformes,Polymixiidae,Polymixia,,,PNG_dscm_03,PNG_dscm_03_c208,PNG,1,254838647,18061948,624,indet.,419,526
+PNG_dscm_03__loc254838648,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c129,PNG,1,254838648,18061838,1071,stet.,476,463
+PNG_dscm_03__loc254838649,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c075,PNG,1,254838649,18061839,663,stet.,527,377
+PNG_dscm_03__loc254838656,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_03,PNG_dscm_03_c236,PNG,1,254838656,18061954,484,--,1566,815
+PNG_dscm_03__loc254838660,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_03,PNG_dscm_03_c025,PNG,1,254838660,18061896,290,indet.,441,441
+PNG_dscm_03__loc254838662,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c008,PNG,1,254838662,18062016,1509,indet.,434,342
+PNG_dscm_03__loc254838668,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c211,PNG,1,254838668,18062013,921,indet.,492,530
+PNG_dscm_03__loc254838672,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_03,PNG_dscm_03_c031,PNG,1,254838672,18061797,306,indet.,240,274
+PNG_dscm_03__loc254838673,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_03,PNG_dscm_03_c154,PNG,1,254838673,18061804,422,--,194,218
+PNG_dscm_03__loc254838706,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_03,PNG_dscm_03_c086,PNG,1,254838706,18061980,942,--,234,295
+PNG_dscm_03__loc254838709,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_03,PNG_dscm_03_c211,PNG,1,254838709,18062013,366,--,385,502
+PNG_dscm_03__loc254838718,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c201,PNG,1,254838718,18061871,736,indet.,1317,685
+PNG_dscm_03__loc254838719,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c208,PNG,1,254838719,18061948,1407,indet.,2653,1198
+PNG_dscm_03__loc254838720,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c009,PNG,1,254838720,18061944,378,indet.,559,380
+PNG_dscm_03__loc254838723,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c026,PNG,1,254838723,18061957,559,indet.,968,763
+PNG_dscm_03__loc254838725,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c025,PNG,1,254838725,18061896,1240,indet.,904,1029
+PNG_dscm_03__loc254838731,Chimaera,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,,,PNG_dscm_03,PNG_dscm_03_c197,PNG,1,254838731,18061941,115,indet.,551,757
+PNG_dscm_03__loc254838732,Chimaera,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,,,PNG_dscm_03,PNG_dscm_03_c197,PNG,1,254838732,18061941,1483,indet.,644,734
+PNG_dscm_03__loc254838734,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_03,PNG_dscm_03_c197,PNG,1,254838734,18061941,458,--,394,481
+PNG_dscm_03__loc254838735,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_03,PNG_dscm_03_c167,PNG,1,254838735,18061901,374,--,282,361
+PNG_dscm_03__loc254838736,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_03,PNG_dscm_03_c208,PNG,1,254838736,18061948,278,--,781,544
+PNG_dscm_03__loc254838737,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c191,PNG,1,254838737,18061791,480,indet.,303,320
+PNG_dscm_03__loc254838738,Parapaguridae,Family,Arthropoda,Malacostraca,Decapoda,Parapaguridae,,,,PNG_dscm_03,PNG_dscm_03_c021,PNG,1,254838738,18061922,725,indet.,208,173
+PNG_dscm_03__loc254838740,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c171,PNG,1,254838740,18061850,183,indet.,1831,784
+PNG_dscm_03__loc254838741,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c198,PNG,1,254838741,18061844,1100,indet.,1229,633
+PNG_dscm_03__loc254838742,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c156,PNG,1,254838742,18061811,524,indet.,993,611
+PNG_dscm_03__loc254838744,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c148,PNG,1,254838744,18061855,333,indet.,799,553
+PNG_dscm_03__loc254838747,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c209,PNG,1,254838747,18061903,479,indet.,3840,1874
+PNG_dscm_03__loc254838749,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c148,PNG,1,254838749,18061855,1410,indet.,1083,684
+PNG_dscm_03__loc254838750,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c169,PNG,1,254838750,18061906,129,indet.,922,1069
+PNG_dscm_03__loc254838751,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_03,PNG_dscm_03_c043,PNG,1,254838751,18061929,387,stet.,316,326
+PNG_dscm_03__loc254838756,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_03,PNG_dscm_03_c213,PNG,1,254838756,18061934,197,indet.,1424,1269
+PNG_dscm_03__loc254838757,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_03,PNG_dscm_03_c220,PNG,1,254838757,18061935,549,indet.,1487,774
+PNG_dscm_03__loc254838758,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_03,PNG_dscm_03_c215,PNG,1,254838758,18062005,228,indet.,1187,808
+PNG_dscm_03__loc254838759,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_03,PNG_dscm_03_c214,PNG,1,254838759,18062009,327,indet.,902,946
+PNG_dscm_03__loc254838760,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_03,PNG_dscm_03_c214,PNG,1,254838760,18062009,1290,indet.,1335,750
+PNG_dscm_03__loc254838761,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c052,PNG,1,254838761,18061989,1466,indet.,527,326
+PNG_dscm_03__loc254838762,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c018,PNG,1,254838762,18061802,1401,indet.,642,745
+PNG_dscm_03__loc254838764,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c010,PNG,1,254838764,18062023,494,indet.,617,262
+PNG_dscm_03__loc254838765,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_03,PNG_dscm_03_c010,PNG,1,254838765,18062023,684,indet.,1463,933
+PNG_dscm_03__loc254838767,Gempylidae,Family,Chordata,Teleostei,Scombriformes,Gempylidae,,,,PNG_dscm_03,PNG_dscm_03_c178,PNG,1,254838767,18061969,1097,indet.,406,663
+PNG_dscm_03__loc254838771,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_03,PNG_dscm_03_c062,PNG,1,254838771,18062003,883,indet.,651,174
+PNG_dscm_03__loc254845845,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_03,PNG_dscm_03_c168,PNG,1,254845845,18061805,705,indet.,259,263
+PNG_dscm_03__loc254846158,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_03,PNG_dscm_03_c019,PNG,1,254846158,18061796,853,--,3229,2064
+PNG_dscm_03__loc254846159,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_03,PNG_dscm_03_c084,PNG,1,254846159,18061820,1276,--,2061,849
+PNG_dscm_03__loc254846160,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_03,PNG_dscm_03_c081,PNG,1,254846160,18062022,762,--,1771,693
+PNG_dscm_03__loc254846189,Centrophorus squamosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus squamosus,,PNG_dscm_03,PNG_dscm_03_c062,PNG,1,254846189,18062003,929,--,783,1301
+PNG_dscm_03__loc254846194,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_03,PNG_dscm_03_c136,PNG,1,254846194,18061960,682,stet.,265,261
+PNG_dscm_03__loc254846249,Euplectellidae,Family,Porifera,Hexactinellida,Lyssacinosida,Euplectellidae,,,,PNG_dscm_03,PNG_dscm_03_c005,PNG,1,254846249,18062026,870,stet.,175,253
+PNG_dscm_03__loc259005982,Nautilus,Genus,Mollusca,Cephalopoda,Nautilida,Nautilidae,Nautilus,,,PNG_dscm_03,PNG_dscm_03_c070,PNG,1,259005982,18061972,797,indet.,677,565
+PNG_dscm_04__loc254838778,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_04,PNG_dscm_04_c007,PNG,1,254838778,18062169,288,indet.,903,847
+PNG_dscm_04__loc254838779,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c009,PNG,1,254838779,18062114,973,indet.,558,404
+PNG_dscm_04__loc254838780,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_04,PNG_dscm_04_c009,PNG,1,254838780,18062114,1160,indet.,643,469
+PNG_dscm_04__loc254838783,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c010,PNG,1,254838783,18062143,1141,indet.,585,883
+PNG_dscm_04__loc254838784,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c012,PNG,1,254838784,18062093,284,stet.,708,907
+PNG_dscm_04__loc254838786,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_04,PNG_dscm_04_c014,PNG,1,254838786,18062142,295,indet.,431,322
+PNG_dscm_04__loc254838788,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c018,PNG,1,254838788,18062132,694,indet.,688,414
+PNG_dscm_04__loc254838792,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_04,PNG_dscm_04_c036,PNG,1,254838792,18062198,1351,indet.,400,445
+PNG_dscm_04__loc254838854,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_04,PNG_dscm_04_c066,PNG,1,254838854,18062230,581,indet.,264,219
+PNG_dscm_04__loc254838881,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_04,PNG_dscm_04_c098,PNG,1,254838881,18062147,710,indet.,347,327
+PNG_dscm_04__loc254838918,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_04,PNG_dscm_04_c123,PNG,1,254838918,18062131,816,indet.,744,661
+PNG_dscm_04__loc254838925,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_04,PNG_dscm_04_c220,PNG,1,254838925,18062153,428,indet.,534,530
+PNG_dscm_04__loc254838942,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_04,PNG_dscm_04_c034,PNG,1,254838942,18062119,712,indet.,236,349
+PNG_dscm_04__loc254838948,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_04,PNG_dscm_04_c024,PNG,1,254838948,18062190,539,--,311,573
+PNG_dscm_04__loc254838962,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_04,PNG_dscm_04_c066,PNG,1,254838962,18062230,628,indet.,316,260
+PNG_dscm_04__loc254838966,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_04,PNG_dscm_04_c087,PNG,1,254838966,18062152,560,indet.,1314,722
+PNG_dscm_04__loc254838967,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_04,PNG_dscm_04_c114,PNG,1,254838967,18062253,343,indet.,1939,991
+PNG_dscm_04__loc254838971,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_04,PNG_dscm_04_c110,PNG,1,254838971,18062175,1010,--,580,583
+PNG_dscm_04__loc254838975,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_04,PNG_dscm_04_c068,PNG,1,254838975,18062112,227,--,259,338
+PNG_dscm_04__loc254838979,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_04,PNG_dscm_04_c100,PNG,1,254838979,18062183,151,indet.,866,1016
+PNG_dscm_04__loc254838980,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_04,PNG_dscm_04_c221,PNG,1,254838980,18062184,186,indet.,2741,2160
+PNG_dscm_04__loc254838982,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_04,PNG_dscm_04_c076,PNG,1,254838982,18062243,604,indet.,1188,774
+PNG_dscm_04__loc254838983,Squalidae,Family,Chordata,Elasmobranchii,Squaliformes,Squalidae,,,,PNG_dscm_04,PNG_dscm_04_c104,PNG,1,254838983,18062096,206,indet.,997,1051
+PNG_dscm_04__loc254838986,Squalidae,Family,Chordata,Elasmobranchii,Squaliformes,Squalidae,,,,PNG_dscm_04,PNG_dscm_04_c172,PNG,1,254838986,18062134,1282,indet.,1150,907
+PNG_dscm_04__loc254838987,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_04,PNG_dscm_04_c167,PNG,1,254838987,18062259,840,indet.,364,732
+PNG_dscm_04__loc254838990,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c042,PNG,1,254838990,18062171,863,indet.,1071,709
+PNG_dscm_04__loc254838991,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c164,PNG,1,254838991,18062264,763,stet.,879,1003
+PNG_dscm_04__loc254838992,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c130,PNG,1,254838992,18062269,785,stet.,712,939
+PNG_dscm_04__loc254838994,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c013,PNG,1,254838994,18062078,1443,indet.,753,548
+PNG_dscm_04__loc254838995,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c027,PNG,1,254838995,18062160,426,indet.,915,553
+PNG_dscm_04__loc254838996,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_04,PNG_dscm_04_c226,PNG,1,254838996,18062063,701,indet.,920,1166
+PNG_dscm_04__loc254838997,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_04,PNG_dscm_04_c042,PNG,1,254838997,18062171,739,indet.,278,351
+PNG_dscm_04__loc254838998,Macrourinae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_04,PNG_dscm_04_c037,PNG,1,254838998,18062201,156,indet.,365,459
+PNG_dscm_04__loc254839001,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_04,PNG_dscm_04_c234,PNG,1,254839001,18062055,184,indet.,665,365
+PNG_dscm_04__loc254845420,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_04,PNG_dscm_04_c023,PNG,1,254845420,18062050,432,indet.,712,681
+PNG_dscm_04__loc254845702,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_04,PNG_dscm_04_c042,PNG,1,254845702,18062171,298,indet.,504,600
+PNG_dscm_04__loc254845723,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_04,PNG_dscm_04_c041,PNG,1,254845723,18062232,390,indet.,551,647
+PNG_dscm_04__loc254845838,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_04,PNG_dscm_04_c039,PNG,1,254845838,18062086,181,indet.,527,630
+PNG_dscm_04__loc254845843,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_04,PNG_dscm_04_c095,PNG,1,254845843,18062035,741,indet.,715,708
+PNG_dscm_04__loc254846168,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_04,PNG_dscm_04_c020,PNG,1,254846168,18062235,1509,indet.,380,407
+PNG_dscm_04__loc254846196,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_04,PNG_dscm_04_c200,PNG,1,254846196,18062072,846,stet.,284,288
+PNG_dscm_05__loc254840038,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_05,PNG_dscm_05_c014,PNG,1,254840038,18062488,163,indet.,322,455
+PNG_dscm_05__loc254840095,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_05,PNG_dscm_05_c029,PNG,1,254840095,18062348,293,indet.,269,261
+PNG_dscm_05__loc254840158,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_05,PNG_dscm_05_c027,PNG,1,254840158,18062455,508,--,187,287
+PNG_dscm_05__loc254840161,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_05,PNG_dscm_05_c036,PNG,1,254840161,18062374,506,--,1735,2063
+PNG_dscm_05__loc254840162,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_05,PNG_dscm_05_c037,PNG,1,254840162,18062313,826,indet.,753,1180
+PNG_dscm_05__loc254840163,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_05,PNG_dscm_05_c045,PNG,1,254840163,18062297,1365,stet.,640,355
+PNG_dscm_05__loc254840165,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c056,PNG,1,254840165,18062452,612,indet.,632,749
+PNG_dscm_05__loc254840166,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_05,PNG_dscm_05_c058,PNG,1,254840166,18062366,919,indet.,1254,615
+PNG_dscm_05__loc254840168,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c059,PNG,1,254840168,18062364,570,indet.,402,491
+PNG_dscm_05__loc254840170,Cyrtomaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Cyrtomaia,,,PNG_dscm_05,PNG_dscm_05_c065,PNG,1,254840170,18062378,352,indet.,578,409
+PNG_dscm_05__loc254840198,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c083,PNG,1,254840198,18062487,990,indet.,470,447
+PNG_dscm_05__loc254840202,Nautilus,Genus,Mollusca,Cephalopoda,Nautilida,Nautilidae,Nautilus,,,PNG_dscm_05,PNG_dscm_05_c095,PNG,1,254840202,18062518,572,stet.,889,628
+PNG_dscm_05__loc254840204,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_05,PNG_dscm_05_c139,PNG,1,254840204,18062365,846,indet.,661,692
+PNG_dscm_05__loc254840206,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_05,PNG_dscm_05_c153,PNG,1,254840206,18062432,1285,indet.,399,270
+PNG_dscm_05__loc254840208,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_05,PNG_dscm_05_c180,PNG,1,254840208,18062420,219,--,3225,903
+PNG_dscm_05__loc254840213,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_05,PNG_dscm_05_c199,PNG,1,254840213,18062419,762,indet.,438,470
+PNG_dscm_05__loc254840214,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_05,PNG_dscm_05_c210,PNG,1,254840214,18062342,1014,stet.,557,1009
+PNG_dscm_05__loc254840215,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_05,PNG_dscm_05_c218,PNG,1,254840215,18062318,640,indet.,719,480
+PNG_dscm_05__loc254840242,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_05,PNG_dscm_05_c143,PNG,1,254840242,18062376,782,indet.,580,442
+PNG_dscm_05__loc254840244,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_05,PNG_dscm_05_c186,PNG,1,254840244,18062484,522,indet.,1011,438
+PNG_dscm_05__loc254840249,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_05,PNG_dscm_05_c135,PNG,1,254840249,18062514,1458,indet.,446,392
+PNG_dscm_05__loc254840252,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_05,PNG_dscm_05_c156,PNG,1,254840252,18062314,741,indet.,354,208
+PNG_dscm_05__loc254840256,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_05,PNG_dscm_05_c088,PNG,1,254840256,18062367,131,--,361,338
+PNG_dscm_05__loc254840257,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_05,PNG_dscm_05_c198,PNG,1,254840257,18062400,756,indet.,431,411
+PNG_dscm_05__loc254840260,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_05,PNG_dscm_05_c167,PNG,1,254840260,18062381,1212,--,755,560
+PNG_dscm_05__loc254840269,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c104,PNG,1,254840269,18062383,1176,indet.,549,511
+PNG_dscm_05__loc254840270,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c092,PNG,1,254840270,18062425,238,indet.,575,556
+PNG_dscm_05__loc254840271,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c012,PNG,1,254840271,18062416,810,indet.,303,348
+PNG_dscm_05__loc254840275,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c011,PNG,1,254840275,18062474,595,indet.,378,553
+PNG_dscm_05__loc254840278,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_05,PNG_dscm_05_c033,PNG,1,254840278,18062327,1000,indet.,308,326
+PNG_dscm_05__loc254840279,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_05,PNG_dscm_05_c231,PNG,1,254840279,18062370,439,indet.,633,640
+PNG_dscm_05__loc254840280,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c197,PNG,1,254840280,18062321,1469,indet.,582,522
+PNG_dscm_05__loc254840281,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c034,PNG,1,254840281,18062509,1343,indet.,553,459
+PNG_dscm_05__loc254840282,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_05,PNG_dscm_05_c008,PNG,1,254840282,18062473,878,indet.,230,343
+PNG_dscm_05__loc254840285,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_05,PNG_dscm_05_c041,PNG,1,254840285,18062294,524,indet.,675,529
+PNG_dscm_05__loc254840286,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_05,PNG_dscm_05_c225,PNG,1,254840286,18062324,171,indet.,810,511
+PNG_dscm_05__loc254840288,Neoscopelus,Genus,Chordata,Teleostei,Myctophiformes,Neoscopelidae,Neoscopelus,,,PNG_dscm_05,PNG_dscm_05_c198,PNG,1,254840288,18062400,814,stet.,859,856
+PNG_dscm_05__loc254840289,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_05,PNG_dscm_05_c221,PNG,1,254840289,18062500,1351,indet.,694,368
+PNG_dscm_05__loc254840293,Nautilus,Genus,Mollusca,Cephalopoda,Nautilida,Nautilidae,Nautilus,,,PNG_dscm_05,PNG_dscm_05_c092,PNG,1,254840293,18062425,1024,stet.,760,620
+PNG_dscm_05__loc254840294,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_05,PNG_dscm_05_c206,PNG,1,254840294,18062430,402,indet.,646,623
+PNG_dscm_05__loc254840295,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_05,PNG_dscm_05_c010,PNG,1,254840295,18062391,424,indet.,180,151
+PNG_dscm_05__loc254840296,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_05,PNG_dscm_05_c030,PNG,1,254840296,18062344,462,indet.,273,270
+PNG_dscm_05__loc254846192,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_05,PNG_dscm_05_c009,PNG,1,254846192,18062443,1391,stet.,599,494
+PNG_dscm_05__loc254846227,Neoscopelus,Genus,Chordata,Teleostei,Myctophiformes,Neoscopelidae,Neoscopelus,,,PNG_dscm_05,PNG_dscm_05_c056,PNG,1,254846227,18062452,1359,stet.,238,263
+PNG_dscm_05__loc254846230,Aegidae,Family,Arthropoda,Malacostraca,Isopoda,Aegidae,,,,PNG_dscm_05,PNG_dscm_05_c234,PNG,1,254846230,18062394,181,stet.,234,211
+PNG_dscm_05__loc254879209,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_05,PNG_dscm_05_c200,PNG,1,254879209,18062495,1380,indet.,355,393
+PNG_dscm_05__loc280635647,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_05,PNG_dscm_05_c013,PNG,1,280635647,18062417,318,indet.,1436,1106
+PNG_dscm_06__loc254840300,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_06,PNG_dscm_06_c190,PNG,1,254840300,18062652,920,stet.,213,235
+PNG_dscm_06__loc254840302,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_06,PNG_dscm_06_c190,PNG,1,254840302,18062652,675,indet.,490,347
+PNG_dscm_06__loc254840305,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_06,PNG_dscm_06_c167,PNG,1,254840305,18062672,165,indet.,417,277
+PNG_dscm_06__loc254840309,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_06,PNG_dscm_06_c039,PNG,1,254840309,18062588,959,indet.,1193,371
+PNG_dscm_06__loc254840313,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_06,PNG_dscm_06_c049,PNG,1,254840313,18062704,505,indet.,482,394
+PNG_dscm_06__loc254840318,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_06,PNG_dscm_06_c073,PNG,1,254840318,18062655,1151,indet.,178,165
+PNG_dscm_06__loc254840320,Myxinidae,Family,Chordata,Myxini,Myxiniformes,Myxinidae,,,,PNG_dscm_06,PNG_dscm_06_c174,PNG,1,254840320,18062633,140,indet.,512,342
+PNG_dscm_06__loc254840328,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_06,PNG_dscm_06_c059,PNG,1,254840328,18062637,257,indet.,1363,1667
+PNG_dscm_06__loc254840336,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_06,PNG_dscm_06_c026,PNG,1,254840336,18062703,830,stet.,447,444
+PNG_dscm_06__loc254840339,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_06,PNG_dscm_06_c061,PNG,1,254840339,18062740,191,indet.,1232,788
+PNG_dscm_06__loc254840341,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_06,PNG_dscm_06_c188,PNG,1,254840341,18062722,175,--,1452,525
+PNG_dscm_06__loc254840344,Somniosus antarcticus,Species,Chordata,Elasmobranchii,Squaliformes,Somniosidae,Somniosus,Somniosus antarcticus,,PNG_dscm_06,PNG_dscm_06_c138,PNG,1,254840344,18062610,893,indet.,1061,473
+PNG_dscm_06__loc254840346,Somniosus antarcticus,Species,Chordata,Elasmobranchii,Squaliformes,Somniosidae,Somniosus,Somniosus antarcticus,,PNG_dscm_06,PNG_dscm_06_c139,PNG,1,254840346,18062744,169,indet.,1813,2103
+PNG_dscm_06__loc254840347,Somniosus antarcticus,Species,Chordata,Elasmobranchii,Squaliformes,Somniosidae,Somniosus,Somniosus antarcticus,,PNG_dscm_06,PNG_dscm_06_c139,PNG,1,254840347,18062744,1056,indet.,2586,1350
+PNG_dscm_06__loc254840349,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_06,PNG_dscm_06_c041,PNG,1,254840349,18062600,811,indet.,3840,1834
+PNG_dscm_06__loc254840354,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_06,PNG_dscm_06_c016,PNG,1,254840354,18062709,1451,indet.,694,517
+PNG_dscm_06__loc254840357,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_06,PNG_dscm_06_c134,PNG,1,254840357,18062742,220,indet.,979,1407
+PNG_dscm_06__loc254840358,Acrocirridae,Family,Annelida,Polychaeta,Terebellida,Acrocirridae,,,,PNG_dscm_06,PNG_dscm_06_c089,PNG,1,254840358,18062629,149,indet.,351,451
+PNG_dscm_06__loc254840363,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_06,PNG_dscm_06_c017,PNG,1,254840363,18062683,358,indet.,1798,688
+PNG_dscm_06__loc254840364,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_06,PNG_dscm_06_c087,PNG,1,254840364,18062713,1184,indet.,684,1779
+PNG_dscm_07__loc254840370,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_07,PNG_dscm_07_c153,PNG,1,254840370,18062932,661,indet.,164,187
+PNG_dscm_07__loc254840371,Myxinidae,Family,Chordata,Myxini,Myxiniformes,Myxinidae,,,,PNG_dscm_07,PNG_dscm_07_c189,PNG,1,254840371,18062959,1204,indet.,519,244
+PNG_dscm_07__loc254840383,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_07,PNG_dscm_07_c045,PNG,1,254840383,18062853,1427,stet.,247,187
+PNG_dscm_07__loc254840387,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_07,PNG_dscm_07_c115,PNG,1,254840387,18062808,854,indet.,183,92
+PNG_dscm_07__loc254840391,Myxinidae,Family,Chordata,Myxini,Myxiniformes,Myxinidae,,,,PNG_dscm_07,PNG_dscm_07_c041,PNG,1,254840391,18062901,723,indet.,560,515
+PNG_dscm_07__loc254840393,Myxinidae,Family,Chordata,Myxini,Myxiniformes,Myxinidae,,,,PNG_dscm_07,PNG_dscm_07_c089,PNG,1,254840393,18062970,546,indet.,370,171
+PNG_dscm_07__loc254840395,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_07,PNG_dscm_07_c021,PNG,1,254840395,18062785,1167,indet.,285,345
+PNG_dscm_07__loc254840397,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_07,PNG_dscm_07_c226,PNG,1,254840397,18062958,546,indet.,1499,1996
+PNG_dscm_07__loc254840398,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_07,PNG_dscm_07_c088,PNG,1,254840398,18062993,1150,indet.,2761,174
+PNG_dscm_07__loc254840403,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_07,PNG_dscm_07_c203,PNG,1,254840403,18062973,1314,indet.,414,351
+PNG_dscm_07__loc254840410,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_07,PNG_dscm_07_c057,PNG,1,254840410,18062957,564,indet.,607,569
+PNG_dscm_07__loc254840413,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_07,PNG_dscm_07_c187,PNG,1,254840413,18062796,873,--,1218,832
+PNG_dscm_07__loc254840415,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_07,PNG_dscm_07_c060,PNG,1,254840415,18062917,164,indet.,835,278
+PNG_dscm_07__loc254840417,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_07,PNG_dscm_07_c141,PNG,1,254840417,18062856,290,indet.,791,278
+PNG_dscm_07__loc254840419,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_07,PNG_dscm_07_c068,PNG,1,254840419,18062881,749,indet.,839,309
+PNG_dscm_07__loc254840421,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_07,PNG_dscm_07_c134,PNG,1,254840421,18062898,175,indet.,585,759
+PNG_dscm_07__loc254840423,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_07,PNG_dscm_07_c099,PNG,1,254840423,18062943,258,indet.,1971,680
+PNG_dscm_07__loc254840425,Narcetes,Genus,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,,,PNG_dscm_07,PNG_dscm_07_c054,PNG,1,254840425,18062962,1022,indet.,1126,225
+PNG_dscm_07__loc254840433,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_07,PNG_dscm_07_c123,PNG,1,254840433,18062869,1465,indet.,278,364
+PNG_dscm_07__loc254840438,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_07,PNG_dscm_07_c193,PNG,1,254840438,18062910,1204,indet.,908,1110
+PNG_dscm_07__loc254840439,Bassozetus,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Bassozetus,,,PNG_dscm_07,PNG_dscm_07_c167,PNG,1,254840439,18062909,1014,indet.,265,179
+PNG_dscm_07__loc254840441,Bassozetus,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Bassozetus,,,PNG_dscm_07,PNG_dscm_07_c225,PNG,1,254840441,18062786,407,indet.,778,607
+PNG_dscm_07__loc254840443,Bassozetus,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Bassozetus,,,PNG_dscm_07,PNG_dscm_07_c211,PNG,1,254840443,18062835,1478,indet.,1123,829
+PNG_dscm_09__loc254840450,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_09,PNG_dscm_09_c009,PNG,1,254840450,18063415,188,indet.,684,336
+PNG_dscm_09__loc254840454,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_09,PNG_dscm_09_c009,PNG,1,254840454,18063415,206,indet.,220,163
+PNG_dscm_09__loc254840460,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_09,PNG_dscm_09_c012,PNG,1,254840460,18063402,1148,indet.,220,220
+PNG_dscm_09__loc254840463,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_09,PNG_dscm_09_c013,PNG,1,254840463,18063416,626,indet.,233,153
+PNG_dscm_09__loc254840465,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_09,PNG_dscm_09_c013,PNG,1,254840465,18063416,855,indet.,297,105
+PNG_dscm_09__loc254840493,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_09,PNG_dscm_09_c027,PNG,1,254840493,18063405,151,indet.,250,227
+PNG_dscm_09__loc254840495,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_09,PNG_dscm_09_c011,PNG,1,254840495,18063418,1392,indet.,211,118
+PNG_dscm_09__loc254840506,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_09,PNG_dscm_09_c023,PNG,1,254840506,18063419,1518,indet.,412,179
+PNG_dscm_09__loc254840510,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_09,PNG_dscm_09_c014,PNG,1,254840510,18063425,274,indet.,153,559
+PNG_dscm_09__loc254840519,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_09,PNG_dscm_09_c008,PNG,1,254840519,18063431,1192,indet.,192,169
+PNG_dscm_09__loc254840521,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_09,PNG_dscm_09_c010,PNG,1,254840521,18063406,863,indet.,498,243
+PNG_dscm_09__loc254840530,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_09,PNG_dscm_09_c020,PNG,1,254840530,18063426,253,indet.,163,179
+PNG_dscm_09__loc254845756,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_09,PNG_dscm_09_c011,PNG,1,254845756,18063418,800,indet.,115,163
+PNG_dscm_10__loc254840537,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_10,PNG_dscm_10_c010,PNG,1,254840537,18063584,200,indet.,213,166
+PNG_dscm_10__loc254840538,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_10,PNG_dscm_10_c010,PNG,1,254840538,18063584,1026,indet.,416,529
+PNG_dscm_10__loc254840539,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_10,PNG_dscm_10_c011,PNG,1,254840539,18063494,1001,indet.,367,233
+PNG_dscm_10__loc254840541,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_10,PNG_dscm_10_c011,PNG,1,254840541,18063494,114,indet.,160,91
+PNG_dscm_10__loc254840618,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_10,PNG_dscm_10_c041,PNG,1,254840618,18063571,186,--,860,428
+PNG_dscm_10__loc254840636,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_10,PNG_dscm_10_c070,PNG,1,254840636,18063657,165,indet.,358,134
+PNG_dscm_10__loc254840638,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_10,PNG_dscm_10_c072,PNG,1,254840638,18063610,204,indet.,211,144
+PNG_dscm_10__loc254840656,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_10,PNG_dscm_10_c141,PNG,1,254840656,18063595,129,indet.,329,141
+PNG_dscm_10__loc254840659,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_10,PNG_dscm_10_c163,PNG,1,254840659,18063609,1180,--,767,1221
+PNG_dscm_10__loc254840661,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_10,PNG_dscm_10_c163,PNG,1,254840661,18063609,1246,--,914,1380
+PNG_dscm_10__loc254840674,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_10,PNG_dscm_10_c008,PNG,1,254840674,18063568,916,indet.,208,164
+PNG_dscm_10__loc254840748,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_10,PNG_dscm_10_c010,PNG,1,254840748,18063584,1060,--,531,314
+PNG_dscm_10__loc254840770,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_10,PNG_dscm_10_c010,PNG,1,254840770,18063584,200,indet.,135,94
+PNG_dscm_10__loc254840786,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_10,PNG_dscm_10_c009,PNG,1,254840786,18063476,931,stet.,140,124
+PNG_dscm_10__loc254840788,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_10,PNG_dscm_10_c012,PNG,1,254840788,18063538,1122,stet.,187,196
+PNG_dscm_10__loc254840789,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_10,PNG_dscm_10_c124,PNG,1,254840789,18063617,950,stet.,208,396
+PNG_dscm_10__loc254840791,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_10,PNG_dscm_10_c007,PNG,1,254840791,18063627,339,indet.,557,199
+PNG_dscm_10__loc254840796,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_10,PNG_dscm_10_c006,PNG,1,254840796,18063570,139,indet.,236,221
+PNG_dscm_10__loc254840801,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_10,PNG_dscm_10_c090,PNG,1,254840801,18063656,494,indet.,447,173
+PNG_dscm_10__loc254840828,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_10,PNG_dscm_10_c222,PNG,1,254840828,18063520,229,indet.,157,204
+PNG_dscm_10__loc254840829,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_10,PNG_dscm_10_c080,PNG,1,254840829,18063545,129,indet.,243,252
+PNG_dscm_10__loc254840840,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_10,PNG_dscm_10_c055,PNG,1,254840840,18063573,189,indet.,971,639
+PNG_dscm_10__loc254840845,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_10,PNG_dscm_10_c214,PNG,1,254840845,18063492,134,indet.,361,112
+PNG_dscm_10__loc254840846,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_10,PNG_dscm_10_c024,PNG,1,254840846,18063475,904,indet.,116,91
+PNG_dscm_10__loc254840847,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_10,PNG_dscm_10_c207,PNG,1,254840847,18063456,705,indet.,286,236
+PNG_dscm_10__loc254840850,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_10,PNG_dscm_10_c015,PNG,1,254840850,18063447,201,indet.,194,116
+PNG_dscm_10__loc254840852,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_10,PNG_dscm_10_c241,PNG,1,254840852,18063439,108,indet.,1100,533
+PNG_dscm_10__loc254840853,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_10,PNG_dscm_10_c241,PNG,1,254840853,18063439,114,indet.,987,406
+PNG_dscm_10__loc254840854,Squalidae,Family,Chordata,Elasmobranchii,Squaliformes,Squalidae,,,,PNG_dscm_10,PNG_dscm_10_c162,PNG,1,254840854,18063667,151,indet.,693,185
+PNG_dscm_10__loc254840855,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_10,PNG_dscm_10_c129,PNG,1,254840855,18063614,478,stet.,537,201
+PNG_dscm_10__loc254840856,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_10,PNG_dscm_10_c175,PNG,1,254840856,18063521,559,indet.,415,364
+PNG_dscm_10__loc254840859,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_10,PNG_dscm_10_c237,PNG,1,254840859,18063496,185,indet.,764,610
+PNG_dscm_10__loc254840862,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_10,PNG_dscm_10_c118,PNG,1,254840862,18063506,164,indet.,310,240
+PNG_dscm_10__loc254840864,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_10,PNG_dscm_10_c224,PNG,1,254840864,18063453,546,indet.,288,256
+PNG_dscm_10__loc254840868,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_10,PNG_dscm_10_c226,PNG,1,254840868,18063479,225,indet.,220,329
+PNG_dscm_10__loc254840871,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_10,PNG_dscm_10_c233,PNG,1,254840871,18063518,320,indet.,188,367
+PNG_dscm_10__loc254840875,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_10,PNG_dscm_10_c223,PNG,1,254840875,18063544,167,indet.,217,220
+PNG_dscm_10__loc254845280,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_10,PNG_dscm_10_c172,PNG,1,254845280,18063515,1405,stet.,329,291
+PNG_dscm_11__loc254840971,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_11,PNG_dscm_11_c024,PNG,1,254840971,18656174,182,--,952,806
+PNG_dscm_11__loc254840973,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_11,PNG_dscm_11_c025,PNG,1,254840973,18656160,752,--,1020,477
+PNG_dscm_11__loc254840997,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_11,PNG_dscm_11_c038,PNG,1,254840997,18656151,1446,--,1169,895
+PNG_dscm_11__loc254841001,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_11,PNG_dscm_11_c054,PNG,1,254841001,18656200,296,indet.,143,130
+PNG_dscm_11__loc254841024,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_11,PNG_dscm_11_c090,PNG,1,254841024,18656310,184,--,3083,687
+PNG_dscm_11__loc254841029,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_11,PNG_dscm_11_c096,PNG,1,254841029,18656277,681,indet.,422,582
+PNG_dscm_11__loc254841039,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_11,PNG_dscm_11_c129,PNG,1,254841039,18656334,125,--,335,262
+PNG_dscm_11__loc254841041,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_11,PNG_dscm_11_c129,PNG,1,254841041,18656334,378,--,479,403
+PNG_dscm_11__loc254841042,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_11,PNG_dscm_11_c129,PNG,1,254841042,18656334,838,--,329,444
+PNG_dscm_11__loc254841058,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_11,PNG_dscm_11_c138,PNG,1,254841058,18656343,471,--,1061,313
+PNG_dscm_11__loc254841060,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_11,PNG_dscm_11_c138,PNG,1,254841060,18656343,345,--,1006,591
+PNG_dscm_11__loc254841067,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_11,PNG_dscm_11_c170,PNG,1,254841067,18656389,163,indet.,163,125
+PNG_dscm_11__loc254841072,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_11,PNG_dscm_11_c227,PNG,1,254841072,18656466,481,--,1585,834
+PNG_dscm_11__loc254841073,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_11,PNG_dscm_11_c228,PNG,1,254841073,18656417,162,--,2204,2051
+PNG_dscm_11__loc254841077,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_11,PNG_dscm_11_c232,PNG,1,254841077,18656448,224,--,1891,1882
+PNG_dscm_11__loc254841079,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_11,PNG_dscm_11_c236,PNG,1,254841079,18656460,1400,--,2166,1987
+PNG_dscm_11__loc254841084,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_11,PNG_dscm_11_c237,PNG,1,254841084,18656456,716,--,2591,2150
+PNG_dscm_11__loc254841098,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c029,PNG,1,254841098,18656167,626,--,741,497
+PNG_dscm_11__loc254841099,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c029,PNG,1,254841099,18656167,660,--,624,533
+PNG_dscm_11__loc254841101,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_11,PNG_dscm_11_c071,PNG,1,254841101,18656275,430,--,3051,1246
+PNG_dscm_11__loc254841102,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_11,PNG_dscm_11_c071,PNG,1,254841102,18656275,439,--,3086,719
+PNG_dscm_11__loc254841103,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_11,PNG_dscm_11_c071,PNG,1,254841103,18656275,779,--,1578,1441
+PNG_dscm_11__loc254841105,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c031,PNG,1,254841105,18656163,881,--,835,1049
+PNG_dscm_11__loc254841107,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c030,PNG,1,254841107,18656203,838,--,1007,1020
+PNG_dscm_11__loc254841109,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c165,PNG,1,254841109,18656324,476,--,1153,815
+PNG_dscm_11__loc254841127,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_11,PNG_dscm_11_c009,PNG,1,254841127,18656170,299,indet.,159,182
+PNG_dscm_11__loc254841156,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_11,PNG_dscm_11_c012,PNG,1,254841156,18656152,1393,indet.,201,260
+PNG_dscm_11__loc254841163,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_11,PNG_dscm_11_c011,PNG,1,254841163,18656156,156,--,1491,1468
+PNG_dscm_11__loc254841167,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_11,PNG_dscm_11_c012,PNG,1,254841167,18656152,263,--,133,143
+PNG_dscm_11__loc254841177,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_11,PNG_dscm_11_c099,PNG,1,254841177,18656248,802,stet.,223,361
+PNG_dscm_11__loc254841178,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_11,PNG_dscm_11_c094,PNG,1,254841178,18656283,112,stet.,278,236
+PNG_dscm_11__loc254841179,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_11,PNG_dscm_11_c094,PNG,1,254841179,18656283,173,stet.,249,268
+PNG_dscm_11__loc254841180,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_11,PNG_dscm_11_c104,PNG,1,254841180,18656265,373,indet.,105,182
+PNG_dscm_11__loc254841182,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_11,PNG_dscm_11_c174,PNG,1,254841182,18656315,250,indet.,195,336
+PNG_dscm_11__loc254841183,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_11,PNG_dscm_11_c172,PNG,1,254841183,18656326,412,indet.,223,524
+PNG_dscm_11__loc254841184,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_11,PNG_dscm_11_c172,PNG,1,254841184,18656326,1270,indet.,278,208
+PNG_dscm_11__loc254841186,Deimatidae,Family,Echinodermata,Holothuroidea,Synallactida,Deimatidae,,,,PNG_dscm_11,PNG_dscm_11_c076,PNG,1,254841186,18656269,216,stet.,179,348
+PNG_dscm_11__loc254841196,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c215,PNG,1,254841196,18656464,125,indet.,620,1192
+PNG_dscm_11__loc254841198,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_11,PNG_dscm_11_c163,PNG,1,254841198,18656366,740,indet.,169,128
+PNG_dscm_11__loc254841199,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c030,PNG,1,254841199,18656203,1481,--,1358,438
+PNG_dscm_11__loc254841200,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_11,PNG_dscm_11_c123,PNG,1,254841200,18656396,269,indet.,307,179
+PNG_dscm_11__loc254841202,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_11,PNG_dscm_11_c010,PNG,1,254841202,18656147,488,indet.,439,237
+PNG_dscm_11__loc254841205,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_11,PNG_dscm_11_c175,PNG,1,254841205,18656347,158,indet.,185,310
+PNG_dscm_11__loc254841213,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_11,PNG_dscm_11_c172,PNG,1,254841213,18656326,1199,indet.,246,220
+PNG_dscm_11__loc254841214,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c039,PNG,1,254841214,18656148,353,indet.,1412,741
+PNG_dscm_11__loc254841217,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c029,PNG,1,254841217,18656167,586,indet.,296,611
+PNG_dscm_11__loc254841218,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c083,PNG,1,254841218,18656285,209,indet.,1243,444
+PNG_dscm_11__loc254841219,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c083,PNG,1,254841219,18656285,450,indet.,1214,828
+PNG_dscm_11__loc254841220,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c193,PNG,1,254841220,18656426,155,indet.,1109,1339
+PNG_dscm_11__loc254841225,Malacanthidae,Family,Chordata,Teleostei,Eupercaria incertae sedis1,Malacanthidae,,,,PNG_dscm_11,PNG_dscm_11_c008,PNG,1,254841225,18656208,359,stet.,357,221
+PNG_dscm_11__loc254841236,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_11,PNG_dscm_11_c013,PNG,1,254841236,18656242,278,indet.,198,146
+PNG_dscm_11__loc254841238,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c215,PNG,1,254841238,18656464,166,indet.,1195,888
+PNG_dscm_11__loc254841239,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_11,PNG_dscm_11_c039,PNG,1,254841239,18656148,329,indet.,783,1409
+PNG_dscm_11__loc254841240,Aegidae,Family,Arthropoda,Malacostraca,Isopoda,Aegidae,,,,PNG_dscm_11,PNG_dscm_11_c090,PNG,1,254841240,18656310,241,stet.,204,125
+PNG_dscm_11__loc254841251,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_11,PNG_dscm_11_c010,PNG,1,254841251,18656147,173,indet.,168,119
+PNG_dscm_11__loc254841262,Benthesicymidae,Family,Arthropoda,Malacostraca,Decapoda,Benthesicymidae,,,,PNG_dscm_11,PNG_dscm_11_c122,PNG,1,254841262,18656376,812,indet.,259,246
+PNG_dscm_11__loc254841263,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_11,PNG_dscm_11_c009,PNG,1,254841263,18656170,378,indet.,240,185
+PNG_dscm_11__loc254841264,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_11,PNG_dscm_11_c179,PNG,1,254841264,18656379,1001,indet.,265,211
+PNG_dscm_11__loc254841268,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_11,PNG_dscm_11_c031,PNG,1,254841268,18656163,154,--,1618,393
+PNG_dscm_11__loc254841269,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_11,PNG_dscm_11_c166,PNG,1,254841269,18656414,316,--,2661,1022
+PNG_dscm_11__loc254841270,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_11,PNG_dscm_11_c226,PNG,1,254841270,18656473,153,stet.,409,412
+PNG_dscm_11__loc254841272,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_11,PNG_dscm_11_c127,PNG,1,254841272,18656363,740,indet.,2300,380
+PNG_dscm_11__loc254841273,Malacanthidae,Family,Chordata,Teleostei,Eupercaria incertae sedis1,Malacanthidae,,,,PNG_dscm_11,PNG_dscm_11_c241,PNG,1,254841273,18656481,135,stet.,332,342
+PNG_dscm_11__loc254841275,Deimatidae,Family,Echinodermata,Holothuroidea,Synallactida,Deimatidae,,,,PNG_dscm_11,PNG_dscm_11_c077,PNG,1,254841275,18656266,232,stet.,339,224
+PNG_dscm_11__loc254845948,Chimaera,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,,,PNG_dscm_11,PNG_dscm_11_c026,PNG,1,254845948,18656165,115,indet.,229,355
+PNG_dscm_11__loc257323929,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_11,PNG_dscm_11_c024,PNG,1,257323929,18656174,578,--,1358,767
+PNG_dscm_13__loc254841297,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_13,PNG_dscm_13_c012,PNG,1,254841297,18656962,358,indet.,134,125
+PNG_dscm_13__loc254841375,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_13,PNG_dscm_13_c043,PNG,1,254841375,18656916,1317,--,86,131
+PNG_dscm_13__loc254841411,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_13,PNG_dscm_13_c055,PNG,1,254841411,18656888,672,--,872,1467
+PNG_dscm_13__loc254841412,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_13,PNG_dscm_13_c055,PNG,1,254841412,18656888,849,--,917,1697
+PNG_dscm_13__loc254841433,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_13,PNG_dscm_13_c071,PNG,1,254841433,18657029,158,--,1099,722
+PNG_dscm_13__loc254841443,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_13,PNG_dscm_13_c105,PNG,1,254841443,18657022,1516,--,380,438
+PNG_dscm_13__loc254841447,Acanthacaris tenuimana,Species,Arthropoda,Malacostraca,Decapoda,Nephropidae,Acanthacaris,Acanthacaris tenuimana,,PNG_dscm_13,PNG_dscm_13_c196,PNG,1,254841447,18657199,1368,--,409,316
+PNG_dscm_13__loc254841469,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c215,PNG,1,254841469,18657191,444,indet.,770,585
+PNG_dscm_13__loc254841470,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c215,PNG,1,254841470,18657191,1068,indet.,543,1153
+PNG_dscm_13__loc254841474,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c018,PNG,1,254841474,18656893,389,indet.,198,514
+PNG_dscm_13__loc254841479,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_13,PNG_dscm_13_c108,PNG,1,254841479,18656977,303,--,2480,800
+PNG_dscm_13__loc254841481,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_13,PNG_dscm_13_c108,PNG,1,254841481,18656977,966,--,1517,1882
+PNG_dscm_13__loc254841482,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_13,PNG_dscm_13_c108,PNG,1,254841482,18656977,312,--,2345,1074
+PNG_dscm_13__loc254841486,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_13,PNG_dscm_13_c041,PNG,1,254841486,18656987,538,indet.,160,147
+PNG_dscm_13__loc254841538,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_13,PNG_dscm_13_c053,PNG,1,254841538,18656908,158,stet.,118,230
+PNG_dscm_13__loc254841539,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_13,PNG_dscm_13_c077,PNG,1,254841539,18656999,294,stet.,265,259
+PNG_dscm_13__loc254841560,Bathypectinura heros,Species,Echinodermata,Ophiuroidea,Ophiacanthida,Ophiodermatidae,Bathypectinura,Bathypectinura heros,,PNG_dscm_13,PNG_dscm_13_c040,PNG,1,254841560,18656938,192,--,482,364
+PNG_dscm_13__loc254841563,Bathypectinura heros,Species,Echinodermata,Ophiuroidea,Ophiacanthida,Ophiodermatidae,Bathypectinura,Bathypectinura heros,,PNG_dscm_13,PNG_dscm_13_c011,PNG,1,254841563,18656964,1374,--,252,227
+PNG_dscm_13__loc254841566,Bathypectinura heros,Species,Echinodermata,Ophiuroidea,Ophiacanthida,Ophiodermatidae,Bathypectinura,Bathypectinura heros,,PNG_dscm_13,PNG_dscm_13_c020,PNG,1,254841566,18656913,174,--,214,204
+PNG_dscm_13__loc254841567,Bathypectinura heros,Species,Echinodermata,Ophiuroidea,Ophiacanthida,Ophiodermatidae,Bathypectinura,Bathypectinura heros,,PNG_dscm_13,PNG_dscm_13_c042,PNG,1,254841567,18656891,1376,--,412,396
+PNG_dscm_13__loc254841573,Chimaeridae,Family,Chordata,Holocephali,Chimaeriformes,Chimaeridae,,,,PNG_dscm_13,PNG_dscm_13_c065,PNG,1,254841573,18657016,1351,indet.,655,272
+PNG_dscm_13__loc254841580,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_13,PNG_dscm_13_c023,PNG,1,254841580,18656940,1162,--,83,84
+PNG_dscm_13__loc254841587,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c010,PNG,1,254841587,18656946,222,indet.,216,478
+PNG_dscm_13__loc254841588,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c041,PNG,1,254841588,18656987,106,indet.,441,198
+PNG_dscm_13__loc254841589,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c215,PNG,1,254841589,18657191,1310,indet.,795,1709
+PNG_dscm_13__loc254841591,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c192,PNG,1,254841591,18657214,372,indet.,419,320
+PNG_dscm_13__loc254841603,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_13,PNG_dscm_13_c016,PNG,1,254841603,18656951,118,indet.,112,288
+PNG_dscm_13__loc254841605,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_13,PNG_dscm_13_c057,PNG,1,254841605,18656968,604,indet.,131,131
+PNG_dscm_13__loc254841608,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_13,PNG_dscm_13_c019,PNG,1,254841608,18656892,198,indet.,226,139
+PNG_dscm_13__loc254841610,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_13,PNG_dscm_13_c100,PNG,1,254841610,18657060,153,indet.,381,316
+PNG_dscm_13__loc254841618,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_13,PNG_dscm_13_c060,PNG,1,254841618,18656992,264,indet.,326,265
+PNG_dscm_13__loc254841619,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_13,PNG_dscm_13_c214,PNG,1,254841619,18657209,1419,--,198,179
+PNG_dscm_13__loc254841622,Carcharhinus,Genus,Chordata,Elasmobranchii,Carcharhiniformes,Carcharhinidae,Carcharhinus,,,PNG_dscm_13,PNG_dscm_13_c026,PNG,1,254841622,18656914,437,indet.,2764,2160
+PNG_dscm_13__loc254841623,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_13,PNG_dscm_13_c061,PNG,1,254841623,18656984,172,stet.,345,652
+PNG_dscm_13__loc254841624,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_13,PNG_dscm_13_c088,PNG,1,254841624,18656988,236,indet.,1051,454
+PNG_dscm_13__loc254841627,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_13,PNG_dscm_13_c087,PNG,1,254841627,18657001,550,indet.,565,930
+PNG_dscm_13__loc254841628,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c215,PNG,1,254841628,18657191,350,indet.,730,383
+PNG_dscm_13__loc254841629,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_13,PNG_dscm_13_c018,PNG,1,254841629,18656893,1401,indet.,511,307
+PNG_dscm_13__loc254841631,Bathypectinura heros,Species,Echinodermata,Ophiuroidea,Ophiacanthida,Ophiodermatidae,Bathypectinura,Bathypectinura heros,,PNG_dscm_13,PNG_dscm_13_c043,PNG,1,254841631,18656916,1148,--,751,572
+PNG_dscm_13__loc254841634,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_13,PNG_dscm_13_c129,PNG,1,254841634,18656990,148,indet.,176,252
+PNG_dscm_13__loc254844927,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_13,PNG_dscm_13_c069,PNG,1,254844927,18657047,1162,indet.,153,208
+PNG_dscm_13__loc254846224,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_13,PNG_dscm_13_c131,PNG,1,254846224,18657071,806,indet.,485,386
+PNG_dscm_14__loc254841641,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_14,PNG_dscm_14_C012,PNG,1,254841641,18718401,506,indet.,196,102
+PNG_dscm_14__loc254841646,Penaeidae,Family,Arthropoda,Malacostraca,Decapoda,Penaeidae,,,,PNG_dscm_14,PNG_dscm_14_C016,PNG,1,254841646,18718375,129,indet.,259,287
+PNG_dscm_14__loc254841659,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_14,PNG_dscm_14_C044,PNG,1,254841659,18753124,368,indet.,455,357
+PNG_dscm_14__loc254841661,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_14,PNG_dscm_14_C054,PNG,1,254841661,18718351,586,indet.,616,623
+PNG_dscm_14__loc254841676,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_14,PNG_dscm_14_C122,PNG,1,254841676,18718415,1354,indet.,231,231
+PNG_dscm_14__loc254841679,Eurythenes,Genus,Arthropoda,Malacostraca,Amphipoda,Eurytheneidae,Eurythenes,,,PNG_dscm_14,PNG_dscm_14_C123,PNG,1,254841679,18718569,245,indet.,245,228
+PNG_dscm_14__loc254841688,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_14,PNG_dscm_14_C222,PNG,1,254841688,18718549,368,--,1188,652
+PNG_dscm_14__loc254841690,Benthocodon,Genus,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Benthocodon,,,PNG_dscm_14,PNG_dscm_14_C188,PNG,1,254841690,18718350,450,stet.,438,461
+PNG_dscm_14__loc254841693,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_14,PNG_dscm_14_C170,PNG,1,254841693,18718426,238,--,1496,630
+PNG_dscm_14__loc254841694,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_14,PNG_dscm_14_C226,PNG,1,254841694,18718580,294,--,1195,480
+PNG_dscm_14__loc254841696,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_14,PNG_dscm_14_C201,PNG,1,254841696,18718352,994,indet.,1381,1176
+PNG_dscm_14__loc254841697,Swima,Genus,Annelida,Polychaeta,Terebellida,Acrocirridae,Swima,,,PNG_dscm_14,PNG_dscm_14_C187,PNG,1,254841697,18718565,1487,indet.,526,445
+PNG_dscm_14__loc254841701,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_14,PNG_dscm_14_C223,PNG,1,254841701,18718410,1467,indet.,224,252
+PNG_dscm_14__loc254841703,Bathynomus,Genus,Arthropoda,Malacostraca,Isopoda,Cirolanidae,Bathynomus,,,PNG_dscm_14,PNG_dscm_14_C124,PNG,1,254841703,18718412,261,indet.,696,769
+PNG_dscm_14__loc254841704,Bathynomus,Genus,Arthropoda,Malacostraca,Isopoda,Cirolanidae,Bathynomus,,,PNG_dscm_14,PNG_dscm_14_C151,PNG,1,254841704,18718286,1429,indet.,894,801
+PNG_dscm_14__loc254841705,Bathynomus,Genus,Arthropoda,Malacostraca,Isopoda,Cirolanidae,Bathynomus,,,PNG_dscm_14,PNG_dscm_14_C111,PNG,1,254841705,18718299,815,indet.,484,347
+PNG_dscm_14__loc254841706,Bathynomus,Genus,Arthropoda,Malacostraca,Isopoda,Cirolanidae,Bathynomus,,,PNG_dscm_14,PNG_dscm_14_C112,PNG,1,254841706,18718358,229,indet.,494,473
+PNG_dscm_14__loc254841707,Bathynomus,Genus,Arthropoda,Malacostraca,Isopoda,Cirolanidae,Bathynomus,,,PNG_dscm_14,PNG_dscm_14_C112,PNG,1,254841707,18718358,724,indet.,519,427
+PNG_dscm_14__loc254841709,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_14,PNG_dscm_14_C012,PNG,1,254841709,18718401,350,indet.,873,438
+PNG_dscm_14__loc254841710,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_14,PNG_dscm_14_C030,PNG,1,254841710,18718526,832,indet.,1115,434
+PNG_dscm_14__loc254841712,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_14,PNG_dscm_14_C225,PNG,1,254841712,18718455,1189,indet.,317,365
+PNG_dscm_14__loc254845316,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_14,PNG_dscm_14_C012,PNG,1,254845316,18718401,682,indet.,322,196
+PNG_dscm_14__loc254845518,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_14,PNG_dscm_14_C057,PNG,1,254845518,18718302,1049,stet.,338,361
+PNG_dscm_14__loc254846236,Periphyllidae,Family,Cnidaria,Scyphozoa,Coronatae,Periphyllidae,,,,PNG_dscm_14,PNG_dscm_14_C095,PNG,1,254846236,18718332,254,stet.,1401,1257
+PNG_dscm_15__loc254841724,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_15,PNG_dscm_15_C005,PNG,1,254841724,18719271,1432,indet.,243,102
+PNG_dscm_15__loc254841725,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_15,PNG_dscm_15_C008,PNG,1,254841725,18719135,108,--,514,514
+PNG_dscm_15__loc254841730,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_15,PNG_dscm_15_C009,PNG,1,254841730,18719344,1054,--,371,243
+PNG_dscm_15__loc254841732,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_15,PNG_dscm_15_C010,PNG,1,254841732,18719345,178,--,403,530
+PNG_dscm_15__loc254841734,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_15,PNG_dscm_15_C010,PNG,1,254841734,18719345,427,indet.,313,304
+PNG_dscm_15__loc254841737,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_15,PNG_dscm_15_C011,PNG,1,254841737,18719145,474,--,173,233
+PNG_dscm_15__loc254841738,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_15,PNG_dscm_15_C011,PNG,1,254841738,18719145,920,indet.,355,265
+PNG_dscm_15__loc254841749,Ophichthidae,Family,Chordata,Teleostei,Anguilliformes,Ophichthidae,,,,PNG_dscm_15,PNG_dscm_15_C018,PNG,1,254841749,18719316,339,indet.,246,329
+PNG_dscm_15__loc254841841,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C032,PNG,1,254841841,18719182,1476,indet.,278,240
+PNG_dscm_15__loc254841889,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_15,PNG_dscm_15_C045,PNG,1,254841889,18719212,252,--,1623,1591
+PNG_dscm_15__loc254841951,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_15,PNG_dscm_15_C074,PNG,1,254841951,18719071,1300,--,504,600
+PNG_dscm_15__loc254841952,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_15,PNG_dscm_15_C078,PNG,1,254841952,18719217,541,indet.,630,741
+PNG_dscm_15__loc254841969,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_15,PNG_dscm_15_C130,PNG,1,254841969,18719257,1382,--,927,771
+PNG_dscm_15__loc254841970,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_15,PNG_dscm_15_C130,PNG,1,254841970,18719257,1468,--,990,796
+PNG_dscm_15__loc254842003,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_15,PNG_dscm_15_C177,PNG,1,254842003,18719113,1299,--,505,523
+PNG_dscm_15__loc254842017,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_15,PNG_dscm_15_C206,PNG,1,254842017,18719224,1280,--,1038,783
+PNG_dscm_15__loc254842020,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_15,PNG_dscm_15_C240,PNG,1,254842020,18719410,152,indet.,1047,841
+PNG_dscm_15__loc254842023,Etmopterus,Genus,Chordata,Elasmobranchii,Squaliformes,Etmopteridae,Etmopterus,,,PNG_dscm_15,PNG_dscm_15_C228,PNG,1,254842023,18719206,1281,indet.,514,450
+PNG_dscm_15__loc254842025,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_15,PNG_dscm_15_C061,PNG,1,254842025,18719064,799,--,2287,773
+PNG_dscm_15__loc254842026,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_15,PNG_dscm_15_C024,PNG,1,254842026,18753656,115,--,1313,387
+PNG_dscm_15__loc254842029,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_15,PNG_dscm_15_C013,PNG,1,254842029,18719338,1152,--,735,633
+PNG_dscm_15__loc254842030,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_15,PNG_dscm_15_C013,PNG,1,254842030,18719338,1214,--,735,1096
+PNG_dscm_15__loc254842033,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_15,PNG_dscm_15_C054,PNG,1,254842033,18753685,579,--,1722,767
+PNG_dscm_15__loc254842034,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_15,PNG_dscm_15_C111,PNG,1,254842034,18753687,218,--,2012,2150
+PNG_dscm_15__loc254842036,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_15,PNG_dscm_15_C023,PNG,1,254842036,18753662,1064,--,191,251
+PNG_dscm_15__loc254842038,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_15,PNG_dscm_15_C214,PNG,1,254842038,18719323,857,stet.,394,317
+PNG_dscm_15__loc254842039,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_15,PNG_dscm_15_C111,PNG,1,254842039,18753687,367,--,1707,1738
+PNG_dscm_15__loc254842041,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_15,PNG_dscm_15_C005,PNG,1,254842041,18719271,184,indet.,443,181
+PNG_dscm_15__loc254842058,Dipturus,Genus,Chordata,Elasmobranchii,Rajiformes,Rajidae,Dipturus,,,PNG_dscm_15,PNG_dscm_15_C190,PNG,1,254842058,18719397,151,indet.,749,450
+PNG_dscm_15__loc254842059,Dipturus,Genus,Chordata,Elasmobranchii,Rajiformes,Rajidae,Dipturus,,,PNG_dscm_15,PNG_dscm_15_C190,PNG,1,254842059,18719397,247,indet.,286,355
+PNG_dscm_15__loc254842060,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C203,PNG,1,254842060,18719208,188,indet.,508,469
+PNG_dscm_15__loc254842061,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C203,PNG,1,254842061,18719208,773,indet.,428,504
+PNG_dscm_15__loc254842062,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C021,PNG,1,254842062,18719367,791,indet.,559,339
+PNG_dscm_15__loc254842064,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_15,PNG_dscm_15_C045,PNG,1,254842064,18719212,1168,indet.,428,243
+PNG_dscm_15__loc254842065,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_15,PNG_dscm_15_C008,PNG,1,254842065,18719135,674,indet.,441,240
+PNG_dscm_15__loc254842066,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_15,PNG_dscm_15_C005,PNG,1,254842066,18719271,252,indet.,419,141
+PNG_dscm_15__loc254842067,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_15,PNG_dscm_15_C012,PNG,1,254842067,18719327,186,indet.,479,991
+PNG_dscm_15__loc254842069,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_15,PNG_dscm_15_C006,PNG,1,254842069,18719068,981,indet.,275,173
+PNG_dscm_15__loc254842082,Dipturus,Genus,Chordata,Elasmobranchii,Rajiformes,Rajidae,Dipturus,,,PNG_dscm_15,PNG_dscm_15_C206,PNG,1,254842082,18719224,1416,indet.,774,400
+PNG_dscm_15__loc254842083,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C029,PNG,1,254842083,18753667,190,indet.,875,348
+PNG_dscm_15__loc254842085,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_15,PNG_dscm_15_C189,PNG,1,254842085,18719245,138,indet.,711,533
+PNG_dscm_15__loc254842093,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_15,PNG_dscm_15_C199,PNG,1,254842093,18719232,590,indet.,321,216
+PNG_dscm_15__loc254842094,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_15,PNG_dscm_15_C166,PNG,1,254842094,18719419,605,indet.,473,270
+PNG_dscm_15__loc254842108,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_15,PNG_dscm_15_C233,PNG,1,254842108,18719089,1065,--,115,93
+PNG_dscm_15__loc254842110,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_15,PNG_dscm_15_C133,PNG,1,254842110,18719227,276,indet.,413,266
+PNG_dscm_15__loc254842117,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_15,PNG_dscm_15_C132,PNG,1,254842117,18719252,148,indet.,443,334
+PNG_dscm_15__loc254842119,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_15,PNG_dscm_15_C161,PNG,1,254842119,18753653,1086,indet.,403,330
+PNG_dscm_15__loc254842120,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_15,PNG_dscm_15_C111,PNG,1,254842120,18753687,808,--,2377,945
+PNG_dscm_15__loc254842122,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C013,PNG,1,254842122,18719338,341,indet.,470,131
+PNG_dscm_15__loc254842125,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_15,PNG_dscm_15_C161,PNG,1,254842125,18753653,158,indet.,546,436
+PNG_dscm_15__loc254842136,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_15,PNG_dscm_15_C175,PNG,1,254842136,18719174,652,indet.,84,71
+PNG_dscm_15__loc254842140,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_15,PNG_dscm_15_C105,PNG,1,254842140,18719279,342,indet.,152,210
+PNG_dscm_15__loc254842141,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_15,PNG_dscm_15_C233,PNG,1,254842141,18719089,1065,indet.,77,71
+PNG_dscm_15__loc254842142,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_15,PNG_dscm_15_C097,PNG,1,254842142,18719220,480,indet.,174,220
+PNG_dscm_15__loc254842145,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_15,PNG_dscm_15_C102,PNG,1,254842145,18719388,662,indet.,825,1897
+PNG_dscm_15__loc254842148,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_15,PNG_dscm_15_C214,PNG,1,254842148,18719323,1203,indet.,644,603
+PNG_dscm_15__loc254842149,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_15,PNG_dscm_15_C093,PNG,1,254842149,18753664,196,--,663,516
+PNG_dscm_15__loc254842150,Dipturus,Genus,Chordata,Elasmobranchii,Rajiformes,Rajidae,Dipturus,,,PNG_dscm_15,PNG_dscm_15_C197,PNG,1,254842150,18719226,383,indet.,524,558
+PNG_dscm_15__loc254842151,Dipturus,Genus,Chordata,Elasmobranchii,Rajiformes,Rajidae,Dipturus,,,PNG_dscm_15,PNG_dscm_15_C197,PNG,1,254842151,18719226,476,indet.,730,504
+PNG_dscm_15__loc254842152,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_15,PNG_dscm_15_C102,PNG,1,254842152,18719388,1252,indet.,1999,755
+PNG_dscm_15__loc254842153,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_15,PNG_dscm_15_C136,PNG,1,254842153,18719058,1472,indet.,1853,1399
+PNG_dscm_15__loc254842154,Etmopterus,Genus,Chordata,Elasmobranchii,Squaliformes,Etmopteridae,Etmopterus,,,PNG_dscm_15,PNG_dscm_15_C228,PNG,1,254842154,18719206,1200,indet.,289,444
+PNG_dscm_15__loc254842155,Ophichthidae,Family,Chordata,Teleostei,Anguilliformes,Ophichthidae,,,,PNG_dscm_15,PNG_dscm_15_C019,PNG,1,254842155,18753671,401,indet.,387,530
+PNG_dscm_15__loc254842156,Sternoptychidae,Family,Chordata,Teleostei,Stomiiformes,Sternoptychidae,,,,PNG_dscm_15,PNG_dscm_15_C156,PNG,1,254842156,18719276,1032,stet.,333,387
+PNG_dscm_15__loc254842161,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_15,PNG_dscm_15_C178,PNG,1,254842161,18719079,119,indet.,349,282
+PNG_dscm_15__loc254842163,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_15,PNG_dscm_15_C023,PNG,1,254842163,18753662,170,indet.,428,316
+PNG_dscm_15__loc254842166,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_15,PNG_dscm_15_C022,PNG,1,254842166,18719372,850,indet.,281,144
+PNG_dscm_15__loc254845962,Chimaera,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,,,PNG_dscm_15,PNG_dscm_15_C140,PNG,1,254845962,18719213,117,indet.,461,470
+PNG_dscm_16__loc254842181,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_16,PNG_dscm_16_C010,PNG,1,254842181,18720074,1490,indet.,447,420
+PNG_dscm_16__loc254842183,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_16,PNG_dscm_16_C013,PNG,1,254842183,18754323,424,indet.,451,247
+PNG_dscm_16__loc254842185,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_16,PNG_dscm_16_C014,PNG,1,254842185,18719931,130,indet.,646,618
+PNG_dscm_16__loc254842186,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_16,PNG_dscm_16_C014,PNG,1,254842186,18719931,216,indet.,339,346
+PNG_dscm_16__loc254842196,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_16,PNG_dscm_16_C017,PNG,1,254842196,18720125,1454,--,374,269
+PNG_dscm_16__loc254842208,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_16,PNG_dscm_16_C025,PNG,1,254842208,18719873,646,--,1361,1019
+PNG_dscm_16__loc254842220,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_16,PNG_dscm_16_C041,PNG,1,254842220,18754329,220,indet.,316,361
+PNG_dscm_16__loc254842224,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_16,PNG_dscm_16_C042,PNG,1,254842224,18719935,1428,indet.,231,259
+PNG_dscm_16__loc254842225,Somniosus pacificus,Species,Chordata,Elasmobranchii,Squaliformes,Somniosidae,Somniosus,Somniosus pacificus,,PNG_dscm_16,PNG_dscm_16_C045,PNG,1,254842225,18719928,250,--,1014,303
+PNG_dscm_16__loc254842247,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_16,PNG_dscm_16_C048,PNG,1,254842247,18719868,241,indet.,1541,2157
+PNG_dscm_16__loc254842249,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C029,PNG,1,254842249,18720101,1452,--,2226,2153
+PNG_dscm_16__loc254842250,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C054,PNG,1,254842250,18720089,628,--,2195,1074
+PNG_dscm_16__loc254842264,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C057,PNG,1,254842264,18719890,1358,indet.,393,335
+PNG_dscm_16__loc254842265,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C067,PNG,1,254842265,18719911,759,--,747,574
+PNG_dscm_16__loc254842267,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_16,PNG_dscm_16_C076,PNG,1,254842267,18720082,1367,indet.,205,198
+PNG_dscm_16__loc254842272,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C114,PNG,1,254842272,18720184,628,--,1507,565
+PNG_dscm_16__loc254842273,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C114,PNG,1,254842273,18720184,1482,--,3262,1208
+PNG_dscm_16__loc254842275,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C128,PNG,1,254842275,18720120,690,--,1951,1729
+PNG_dscm_16__loc254842296,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_16,PNG_dscm_16_C146,PNG,1,254842296,18719979,131,indet.,346,130
+PNG_dscm_16__loc254842299,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_16,PNG_dscm_16_C191,PNG,1,254842299,18719975,666,--,2425,1380
+PNG_dscm_16__loc254842332,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_16,PNG_dscm_16_C150,PNG,1,254842332,18720029,669,--,1119,827
+PNG_dscm_16__loc254842336,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_16,PNG_dscm_16_C236,PNG,1,254842336,18719898,157,stet.,511,630
+PNG_dscm_16__loc254842338,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C131,PNG,1,254842338,18720171,990,indet.,466,388
+PNG_dscm_16__loc254842339,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_16,PNG_dscm_16_C205,PNG,1,254842339,18719870,754,indet.,520,504
+PNG_dscm_16__loc254842343,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_16,PNG_dscm_16_C028,PNG,1,254842343,18720030,675,--,406,344
+PNG_dscm_16__loc254842347,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C186,PNG,1,254842347,18719885,1364,--,2389,1214
+PNG_dscm_16__loc254842348,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_16,PNG_dscm_16_C235,PNG,1,254842348,18720142,1385,indet.,1660,882
+PNG_dscm_16__loc254842350,Peristediidae,Subfamily,Chordata,Teleostei,Perciformes,Triglidae,,,,PNG_dscm_16,PNG_dscm_16_C092,PNG,1,254842350,18719981,131,indet.,413,434
+PNG_dscm_16__loc254842354,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_16,PNG_dscm_16_C021,PNG,1,254842354,18720076,580,indet.,388,412
+PNG_dscm_16__loc254842357,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C062,PNG,1,254842357,18720173,1266,indet.,458,481
+PNG_dscm_16__loc254842361,Platymaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Platymaia,,,PNG_dscm_16,PNG_dscm_16_C204,PNG,1,254842361,18719950,1470,stet.,625,590
+PNG_dscm_16__loc254842362,Centrophorus moluccensis,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus moluccensis,,PNG_dscm_16,PNG_dscm_16_C010,PNG,1,254842362,18720074,171,--,1949,890
+PNG_dscm_16__loc254842364,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_16,PNG_dscm_16_C238,PNG,1,254842364,18720034,168,indet.,1120,477
+PNG_dscm_16__loc254842365,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_16,PNG_dscm_16_C043,PNG,1,254842365,18720100,1129,--,1266,2148
+PNG_dscm_16__loc254842366,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,,PNG_dscm_16,PNG_dscm_16_C206,PNG,1,254842366,18719990,170,indet.,1711,780
+PNG_dscm_16__loc254842368,Chimaeridae,Family,Chordata,Holocephali,Chimaeriformes,Chimaeridae,,,,PNG_dscm_16,PNG_dscm_16_C105,PNG,1,254842368,18719943,1478,indet.,1248,1567
+PNG_dscm_16__loc254842369,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_16,PNG_dscm_16_C008,PNG,1,254842369,18720109,360,indet.,649,332
+PNG_dscm_16__loc254842371,Peristediidae,Subfamily,Chordata,Teleostei,Perciformes,Triglidae,,,,PNG_dscm_16,PNG_dscm_16_C096,PNG,1,254842371,18720093,294,indet.,501,548
+PNG_dscm_16__loc254842373,Paelopatides,Genus,Echinodermata,Holothuroidea,Synallactida,Synallactidae,Paelopatides,,,PNG_dscm_16,PNG_dscm_16_C008,PNG,1,254842373,18720109,359,stet.,346,320
+PNG_dscm_16__loc254845627,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C106,PNG,1,254845627,18719866,364,indet.,565,492
+PNG_dscm_16__loc254845630,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C089,PNG,1,254845630,18720004,142,indet.,628,805
+PNG_dscm_16__loc254845635,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C108,PNG,1,254845635,18720063,1265,indet.,540,568
+PNG_dscm_16__loc254845641,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_16,PNG_dscm_16_C082,PNG,1,254845641,18720163,446,indet.,442,449
+PNG_dscm_16__loc254846163,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_16,PNG_dscm_16_C139,PNG,1,254846163,18720164,1440,indet.,503,514
+PNG_dscm_16__loc254846200,Chimaeridae,Family,Chordata,Holocephali,Chimaeriformes,Chimaeridae,,,,PNG_dscm_16,PNG_dscm_16_C089,PNG,1,254846200,18720004,148,indet.,397,334
+PNG_dscm_16__loc254846590,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_16,PNG_dscm_16_C201,PNG,1,254846590,18720115,1402,indet.,489,547
+PNG_dscm_17__loc254842470,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_17,PNG_dscm_17_C056,PNG,1,254842470,18720773,1197,indet.,315,334
+PNG_dscm_17__loc254842474,Acanthacaris tenuimana,Species,Arthropoda,Malacostraca,Decapoda,Nephropidae,Acanthacaris,Acanthacaris tenuimana,,PNG_dscm_17,PNG_dscm_17_C065,PNG,1,254842474,18720795,724,--,784,561
+PNG_dscm_17__loc254842476,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_17,PNG_dscm_17_C072,PNG,1,254842476,18720617,387,indet.,720,507
+PNG_dscm_17__loc254842480,Barathrites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Barathrites,,,PNG_dscm_17,PNG_dscm_17_C086,PNG,1,254842480,18720692,666,indet.,242,315
+PNG_dscm_17__loc254842482,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_17,PNG_dscm_17_C088,PNG,1,254842482,18754976,160,indet.,359,412
+PNG_dscm_17__loc254842484,Acanthacaris tenuimana,Species,Arthropoda,Malacostraca,Decapoda,Nephropidae,Acanthacaris,Acanthacaris tenuimana,,PNG_dscm_17,PNG_dscm_17_C104,PNG,1,254842484,18720790,253,--,634,588
+PNG_dscm_17__loc254842485,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_17,PNG_dscm_17_C104,PNG,1,254842485,18720790,1234,indet.,756,618
+PNG_dscm_17__loc254842486,Acanthacaris tenuimana,Species,Arthropoda,Malacostraca,Decapoda,Nephropidae,Acanthacaris,Acanthacaris tenuimana,,PNG_dscm_17,PNG_dscm_17_C115,PNG,1,254842486,18720920,338,--,565,598
+PNG_dscm_17__loc254842488,Barathrites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Barathrites,,,PNG_dscm_17,PNG_dscm_17_C126,PNG,1,254842488,18754962,1422,indet.,429,328
+PNG_dscm_17__loc254842490,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_17,PNG_dscm_17_C149,PNG,1,254842490,18720886,949,stet.,357,509
+PNG_dscm_17__loc254842491,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_17,PNG_dscm_17_C154,PNG,1,254842491,18720837,339,stet.,672,653
+PNG_dscm_17__loc254842493,Barathrites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Barathrites,,,PNG_dscm_17,PNG_dscm_17_C169,PNG,1,254842493,18754960,175,indet.,328,267
+PNG_dscm_17__loc254842494,Barathrites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Barathrites,,,PNG_dscm_17,PNG_dscm_17_C176,PNG,1,254842494,18720681,626,indet.,228,122
+PNG_dscm_17__loc254842496,Cephaloscyllium stevensi,Species,Chordata,Elasmobranchii,Carcharhiniformes,Scyliorhinidae,Cephaloscyllium,Cephaloscyllium stevensi,,PNG_dscm_17,PNG_dscm_17_C190,PNG,1,254842496,18720925,1054,--,1172,842
+PNG_dscm_17__loc254842501,Bathynomus,Genus,Arthropoda,Malacostraca,Isopoda,Cirolanidae,Bathynomus,,,PNG_dscm_17,PNG_dscm_17_C197,PNG,1,254842501,18720842,781,indet.,284,261
+PNG_dscm_17__loc254842503,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_17,PNG_dscm_17_C210,PNG,1,254842503,18720726,354,indet.,604,608
+PNG_dscm_17__loc254842505,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_17,PNG_dscm_17_C226,PNG,1,254842505,18720641,537,indet.,300,281
+PNG_dscm_17__loc254842506,Centrophorus moluccensis,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus moluccensis,,PNG_dscm_17,PNG_dscm_17_C234,PNG,1,254842506,18720841,732,--,730,1665
+PNG_dscm_17__loc254842509,Opisthoteuthis,Genus,Mollusca,Cephalopoda,Octopoda,Opisthoteuthidae,Opisthoteuthis,,,PNG_dscm_17,PNG_dscm_17_C216,PNG,1,254842509,18720846,151,indet.,284,281
+PNG_dscm_17__loc254842511,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_17,PNG_dscm_17_C241,PNG,1,254842511,18720664,369,stet.,842,665
+PNG_dscm_17__loc254842514,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_17,PNG_dscm_17_C007,PNG,1,254842514,18720704,131,indet.,196,204
+PNG_dscm_17__loc254842515,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_17,PNG_dscm_17_C099,PNG,1,254842515,18720938,1027,indet.,192,178
+PNG_dscm_17__loc254842516,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_17,PNG_dscm_17_C008,PNG,1,254842516,18754998,951,indet.,386,390
+PNG_dscm_17__loc254842517,Polynoidae,Family,Annelida,Polychaeta,Phyllodocida,Polynoidae,,,,PNG_dscm_17,PNG_dscm_17_C033,PNG,1,254842517,18720747,915,stet.,349,300
+PNG_dscm_17__loc254842518,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_17,PNG_dscm_17_C200,PNG,1,254842518,18720690,823,--,2443,1116
+PNG_dscm_17__loc254842521,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_17,PNG_dscm_17_C023,PNG,1,254842521,18720796,1135,--,1656,1426
+PNG_dscm_17__loc254842522,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_17,PNG_dscm_17_C022,PNG,1,254842522,18754993,1173,--,1866,1608
+PNG_dscm_17__loc254842527,Eurythenes,Genus,Arthropoda,Malacostraca,Amphipoda,Eurytheneidae,Eurythenes,,,PNG_dscm_17,PNG_dscm_17_C194,PNG,1,254842527,18720945,982,indet.,264,337
+PNG_dscm_17__loc254842528,Acanthacaris tenuimana,Species,Arthropoda,Malacostraca,Decapoda,Nephropidae,Acanthacaris,Acanthacaris tenuimana,,PNG_dscm_17,PNG_dscm_17_C065,PNG,1,254842528,18720795,460,--,800,777
+PNG_dscm_17__loc254842529,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_17,PNG_dscm_17_C007,PNG,1,254842529,18720704,131,indet.,254,195
+PNG_dscm_17__loc254842531,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_17,PNG_dscm_17_C116,PNG,1,254842531,18720745,1405,--,1601,809
+PNG_dscm_17__loc254842532,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_17,PNG_dscm_17_C158,PNG,1,254842532,18754997,696,--,1549,1787
+PNG_dscm_17__loc254842534,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_17,PNG_dscm_17_C223,PNG,1,254842534,18720912,175,--,2055,931
+PNG_dscm_17__loc254842535,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_17,PNG_dscm_17_C023,PNG,1,254842535,18720796,798,--,2596,807
+PNG_dscm_17__loc254842536,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_17,PNG_dscm_17_C239,PNG,1,254842536,18720781,942,--,1572,614
+PNG_dscm_17__loc254842538,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_17,PNG_dscm_17_C025,PNG,1,254842538,18720942,1434,indet.,578,476
+PNG_dscm_17__loc254842539,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_17,PNG_dscm_17_C136,PNG,1,254842539,18720911,431,indet.,498,402
+PNG_dscm_17__loc254842541,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_17,PNG_dscm_17_C211,PNG,1,254842541,18720883,498,indet.,711,468
+PNG_dscm_17__loc254842542,Barathrites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Barathrites,,,PNG_dscm_17,PNG_dscm_17_C028,PNG,1,254842542,18754977,332,indet.,327,366
+PNG_dscm_17__loc254842543,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_17,PNG_dscm_17_C007,PNG,1,254842543,18720704,347,indet.,459,393
+PNG_dscm_17__loc254842544,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_17,PNG_dscm_17_C028,PNG,1,254842544,18754977,160,indet.,611,642
+PNG_dscm_17__loc254845790,Dipturus,Genus,Chordata,Elasmobranchii,Rajiformes,Rajidae,Dipturus,,,PNG_dscm_17,PNG_dscm_17_C067,PNG,1,254845790,18720735,316,indet.,1442,1515
+PNG_dscm_18__loc254842550,Ophichthidae,Family,Chordata,Teleostei,Anguilliformes,Ophichthidae,,,,PNG_dscm_18,PNG_dscm_18_C006,PNG,1,254842550,18721334,883,indet.,365,145
+PNG_dscm_18__loc254842563,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_18,PNG_dscm_18_C016,PNG,1,254842563,18721360,1200,indet.,276,289
+PNG_dscm_18__loc254842567,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C025,PNG,1,254842567,18721317,614,indet.,322,556
+PNG_dscm_18__loc254842569,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_18,PNG_dscm_18_C028,PNG,1,254842569,18721485,664,indet.,121,206
+PNG_dscm_18__loc254842571,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_18,PNG_dscm_18_C035,PNG,1,254842571,18721280,528,indet.,178,155
+PNG_dscm_18__loc254842573,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_18,PNG_dscm_18_C038,PNG,1,254842573,18721375,1006,indet.,644,327
+PNG_dscm_18__loc254842593,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_18,PNG_dscm_18_C062,PNG,1,254842593,18721302,454,--,1190,558
+PNG_dscm_18__loc254842607,Acanthacaris tenuimana,Species,Arthropoda,Malacostraca,Decapoda,Nephropidae,Acanthacaris,Acanthacaris tenuimana,,PNG_dscm_18,PNG_dscm_18_C100,PNG,1,254842607,18721462,195,--,390,304
+PNG_dscm_18__loc254842658,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_18,PNG_dscm_18_C159,PNG,1,254842658,18721546,261,--,1200,755
+PNG_dscm_18__loc254842699,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_18,PNG_dscm_18_C189,PNG,1,254842699,18721570,1000,indet.,825,549
+PNG_dscm_18__loc254842702,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_18,PNG_dscm_18_C225,PNG,1,254842702,18721397,1144,--,184,105
+PNG_dscm_18__loc254842708,Chimaera ogilbyi,Species,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Chimaera,Chimaera ogilbyi,,PNG_dscm_18,PNG_dscm_18_C239,PNG,1,254842708,18721523,1410,--,1368,1123
+PNG_dscm_18__loc254842709,Centrophorus atromarginatus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus atromarginatus,,PNG_dscm_18,PNG_dscm_18_C234,PNG,1,254842709,18721459,459,--,968,1063
+PNG_dscm_18__loc254842711,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_18,PNG_dscm_18_C217,PNG,1,254842711,18721345,324,--,1720,1091
+PNG_dscm_18__loc254842713,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_18,PNG_dscm_18_C046,PNG,1,254842713,18721493,715,--,1701,1129
+PNG_dscm_18__loc254842718,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_18,PNG_dscm_18_C052,PNG,1,254842718,18721429,1360,--,1501,479
+PNG_dscm_18__loc254842719,Aegidae,Family,Arthropoda,Malacostraca,Isopoda,Aegidae,,,,PNG_dscm_18,PNG_dscm_18_C067,PNG,1,254842719,18721467,254,stet.,140,108
+PNG_dscm_18__loc254842720,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_18,PNG_dscm_18_C011,PNG,1,254842720,18721522,605,stet.,578,349
+PNG_dscm_18__loc254842723,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_18,PNG_dscm_18_C233,PNG,1,254842723,18755576,773,stet.,152,209
+PNG_dscm_18__loc254842725,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_18,PNG_dscm_18_C089,PNG,1,254842725,18721411,1132,indet.,311,292
+PNG_dscm_18__loc254842727,Beroidae,Family,Ctenophora,Nuda,Beroida,Beroidae,,,,PNG_dscm_18,PNG_dscm_18_C144,PNG,1,254842727,18721495,1491,stet.,225,314
+PNG_dscm_18__loc254842731,Opisthoteuthis,Genus,Mollusca,Cephalopoda,Octopoda,Opisthoteuthidae,Opisthoteuthis,,,PNG_dscm_18,PNG_dscm_18_C079,PNG,1,254842731,18721535,328,stet.,317,292
+PNG_dscm_18__loc254842745,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C007,PNG,1,254842745,18721403,276,indet.,298,558
+PNG_dscm_18__loc254842746,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C172,PNG,1,254842746,18721550,711,indet.,340,666
+PNG_dscm_18__loc254842747,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C067,PNG,1,254842747,18721467,254,indet.,530,606
+PNG_dscm_18__loc254842748,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C022,PNG,1,254842748,18721542,933,indet.,336,606
+PNG_dscm_18__loc254842782,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_18,PNG_dscm_18_C018,PNG,1,254842782,18721517,251,indet.,241,254
+PNG_dscm_18__loc254842783,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_18,PNG_dscm_18_C099,PNG,1,254842783,18721565,1346,indet.,121,349
+PNG_dscm_18__loc254842786,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_18,PNG_dscm_18_C032,PNG,1,254842786,18721257,375,stet.,248,220
+PNG_dscm_18__loc254842806,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_18,PNG_dscm_18_C144,PNG,1,254842806,18721495,540,indet.,97,112
+PNG_dscm_18__loc254842814,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_18,PNG_dscm_18_C033,PNG,1,254842814,18721342,492,indet.,184,283
+PNG_dscm_18__loc254842815,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_18,PNG_dscm_18_C016,PNG,1,254842815,18721360,457,indet.,108,203
+PNG_dscm_18__loc254842821,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_18,PNG_dscm_18_C043,PNG,1,254842821,18721316,696,indet.,244,86
+PNG_dscm_18__loc254842831,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_18,PNG_dscm_18_C229,PNG,1,254842831,18721357,661,indet.,270,371
+PNG_dscm_18__loc254842835,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_18,PNG_dscm_18_C037,PNG,1,254842835,18721432,334,--,1657,755
+PNG_dscm_18__loc254842836,Gonostomatidae,Family,Chordata,Teleostei,Stomiiformes,Gonostomatidae,,,,PNG_dscm_18,PNG_dscm_18_C048,PNG,1,254842836,18721476,1201,stet.,216,260
+PNG_dscm_18__loc254842846,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_18,PNG_dscm_18_C055,PNG,1,254842846,18721481,256,indet.,279,193
+PNG_dscm_18__loc254842852,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_18,PNG_dscm_18_C061,PNG,1,254842852,18721324,377,indet.,288,288
+PNG_dscm_18__loc254842853,Squalus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Squalus,,Squalus mitsukurii complex,PNG_dscm_18,PNG_dscm_18_C204,PNG,1,254842853,18721569,404,indet.,384,228
+PNG_dscm_18__loc254842854,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C059,PNG,1,254842854,18721389,202,indet.,889,1618
+PNG_dscm_18__loc254842855,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C059,PNG,1,254842855,18721389,1089,indet.,797,755
+PNG_dscm_18__loc254842856,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C059,PNG,1,254842856,18721389,1192,indet.,917,733
+PNG_dscm_18__loc254842857,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_18,PNG_dscm_18_C071,PNG,1,254842857,18721344,619,indet.,416,1342
+PNG_dscm_18__loc254842858,Penaeidae,Family,Arthropoda,Malacostraca,Decapoda,Penaeidae,,,,PNG_dscm_18,PNG_dscm_18_C014,PNG,1,254842858,18721414,1404,indet.,258,285
+PNG_dscm_19__loc254842863,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_19,PNG_dscm_19_C013,PNG,1,254842863,18722173,910,stet.,344,591
+PNG_dscm_19__loc254842865,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_19,PNG_dscm_19_C017,PNG,1,254842865,18756331,506,indet.,164,234
+PNG_dscm_19__loc254842869,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_19,PNG_dscm_19_C020,PNG,1,254842869,18722078,1116,indet.,1355,632
+PNG_dscm_19__loc254842874,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_19,PNG_dscm_19_C111,PNG,1,254842874,18722053,338,indet.,436,568
+PNG_dscm_19__loc254842878,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_19,PNG_dscm_19_C117,PNG,1,254842878,18722216,368,indet.,437,338
+PNG_dscm_19__loc254842882,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_19,PNG_dscm_19_C131,PNG,1,254842882,18722335,694,stet.,339,292
+PNG_dscm_19__loc254842890,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_19,PNG_dscm_19_C218,PNG,1,254842890,18722111,400,indet.,205,231
+PNG_dscm_19__loc254842902,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_19,PNG_dscm_19_C021,PNG,1,254842902,18722087,1255,indet.,436,527
+PNG_dscm_19__loc254842904,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_19,PNG_dscm_19_C063,PNG,1,254842904,18722149,111,indet.,1380,363
+PNG_dscm_19__loc254842905,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_19,PNG_dscm_19_C062,PNG,1,254842905,18722351,248,indet.,625,274
+PNG_dscm_19__loc254842906,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_19,PNG_dscm_19_C076,PNG,1,254842906,18722345,1374,indet.,771,1048
+PNG_dscm_19__loc254842915,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_19,PNG_dscm_19_C100,PNG,1,254842915,18722312,849,indet.,812,213
+PNG_dscm_19__loc254842916,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_19,PNG_dscm_19_C100,PNG,1,254842916,18722312,925,indet.,544,256
+PNG_dscm_19__loc254842918,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_19,PNG_dscm_19_C099,PNG,1,254842918,18722238,1473,indet.,518,300
+PNG_dscm_19__loc254842919,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_19,PNG_dscm_19_C100,PNG,1,254842919,18722312,1337,indet.,1023,235
+PNG_dscm_19__loc254842920,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_19,PNG_dscm_19_C100,PNG,1,254842920,18722312,1475,indet.,521,245
+PNG_dscm_19__loc254842923,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_19,PNG_dscm_19_C108,PNG,1,254842923,18756359,321,indet.,178,191
+PNG_dscm_19__loc254842927,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_19,PNG_dscm_19_C170,PNG,1,254842927,18722185,1364,indet.,1495,1456
+PNG_dscm_19__loc254842928,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_19,PNG_dscm_19_C038,PNG,1,254842928,18722059,236,indet.,698,433
+PNG_dscm_19__loc254842930,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_19,PNG_dscm_19_C236,PNG,1,254842930,18722349,1177,stet.,692,816
+PNG_dscm_19__loc254844940,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_19,PNG_dscm_19_C042,PNG,1,254844940,18722224,849,indet.,758,524
+PNG_dscm_19__loc254844942,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_19,PNG_dscm_19_C053,PNG,1,254844942,18722024,157,indet.,808,359
+PNG_dscm_19__loc254846170,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_19,PNG_dscm_19_C223,PNG,1,254846170,18722205,1106,--,1093,1219
+PNG_dscm_19__loc254846171,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_19,PNG_dscm_19_C223,PNG,1,254846171,18722205,1142,--,1037,1284
+PNG_dscm_19__loc254846188,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_19,PNG_dscm_19_C225,PNG,1,254846188,18756330,307,--,1345,1323
+PNG_dscm_19__loc254924106,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_19,PNG_dscm_19_C045,PNG,1,254924106,18722212,520,indet.,597,398
+PNG_dscm_20__loc254842941,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_20,PNG_dscm_20_C019,PNG,1,254842941,18723096,1516,indet.,282,101
+PNG_dscm_20__loc254842950,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_20,PNG_dscm_20_C046,PNG,1,254842950,18723105,1346,--,747,1516
+PNG_dscm_20__loc254842953,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_20,PNG_dscm_20_C051,PNG,1,254842953,18722865,735,indet.,146,146
+PNG_dscm_20__loc254842955,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_20,PNG_dscm_20_C076,PNG,1,254842955,18722814,886,indet.,295,178
+PNG_dscm_20__loc254842956,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_20,PNG_dscm_20_C083,PNG,1,254842956,18723036,174,indet.,184,171
+PNG_dscm_20__loc254842959,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_20,PNG_dscm_20_C098,PNG,1,254842959,18722836,508,indet.,289,324
+PNG_dscm_20__loc254842962,Paralomis,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Paralomis,,,PNG_dscm_20,PNG_dscm_20_C130,PNG,1,254842962,18722989,1464,stet.,628,244
+PNG_dscm_20__loc254842967,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_20,PNG_dscm_20_C150,PNG,1,254842967,18722875,207,indet.,156,282
+PNG_dscm_20__loc254842972,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_20,PNG_dscm_20_C195,PNG,1,254842972,18723088,615,indet.,1818,1297
+PNG_dscm_20__loc254842974,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_20,PNG_dscm_20_C010,PNG,1,254842974,18722909,465,--,1238,1218
+PNG_dscm_20__loc254842975,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_20,PNG_dscm_20_C010,PNG,1,254842975,18722909,578,--,1625,974
+PNG_dscm_20__loc254842976,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_20,PNG_dscm_20_C010,PNG,1,254842976,18722909,604,--,1790,701
+PNG_dscm_20__loc254842977,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_20,PNG_dscm_20_C011,PNG,1,254842977,18723002,214,--,1971,1389
+PNG_dscm_20__loc254842978,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_20,PNG_dscm_20_C011,PNG,1,254842978,18723002,496,--,2482,1418
+PNG_dscm_20__loc254842979,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_20,PNG_dscm_20_C014,PNG,1,254842979,18723030,1294,--,2301,698
+PNG_dscm_20__loc254842980,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_20,PNG_dscm_20_C079,PNG,1,254842980,18722852,325,indet.,336,225
+PNG_dscm_20__loc254842982,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_20,PNG_dscm_20_C008,PNG,1,254842982,18722969,124,stet.,765,499
+PNG_dscm_20__loc254842983,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_20,PNG_dscm_20_C008,PNG,1,254842983,18722969,171,stet.,936,304
+PNG_dscm_20__loc254842984,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_20,PNG_dscm_20_C173,PNG,1,254842984,18723128,172,stet.,486,676
+PNG_dscm_20__loc254842986,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_20,PNG_dscm_20_C068,PNG,1,254842986,18723130,614,indet.,432,136
+PNG_dscm_20__loc254842989,Paralomis,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Paralomis,,,PNG_dscm_20,PNG_dscm_20_C131,PNG,1,254842989,18722804,190,stet.,628,485
+PNG_dscm_20__loc254842994,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_20,PNG_dscm_20_C085,PNG,1,254842994,18722873,116,stet.,638,435
+PNG_dscm_20__loc254842999,Ventrifossa,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Ventrifossa,,,PNG_dscm_20,PNG_dscm_20_C221,PNG,1,254842999,18722936,1418,indet.,308,320
+PNG_dscm_20__loc254843002,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_20,PNG_dscm_20_C066,PNG,1,254843002,18723093,183,stet.,451,111
+PNG_dscm_20__loc254843007,Aegidae,Family,Arthropoda,Malacostraca,Isopoda,Aegidae,,,,PNG_dscm_20,PNG_dscm_20_C046,PNG,1,254843007,18723105,1432,stet.,89,124
+PNG_dscm_20__loc254843008,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_20,PNG_dscm_20_C065,PNG,1,254843008,18722947,1461,indet.,321,95
+PNG_dscm_20__loc254843010,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_20,PNG_dscm_20_C094,PNG,1,254843010,18722846,1085,indet.,190,298
+PNG_dscm_20__loc254843011,Paralomis,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Paralomis,,,PNG_dscm_20,PNG_dscm_20_C163,PNG,1,254843011,18723049,1072,stet.,714,527
+PNG_dscm_20__loc254843012,Paralomis,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Paralomis,,,PNG_dscm_20,PNG_dscm_20_C136,PNG,1,254843012,18723134,1344,stet.,857,527
+PNG_dscm_20__loc254843021,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_20,PNG_dscm_20_C009,PNG,1,254843021,18722840,152,indet.,289,289
+PNG_dscm_20__loc254843022,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_20,PNG_dscm_20_C009,PNG,1,254843022,18722840,1030,indet.,184,285
+PNG_dscm_20__loc254843026,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_20,PNG_dscm_20_C012,PNG,1,254843026,18723004,112,indet.,165,209
+PNG_dscm_20__loc254843043,Paralomis,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Paralomis,,,PNG_dscm_20,PNG_dscm_20_C154,PNG,1,254843043,18723032,280,stet.,587,561
+PNG_dscm_20__loc254843044,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_20,PNG_dscm_20_C023,PNG,1,254843044,18722929,134,indet.,349,301
+PNG_dscm_20__loc254843046,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_20,PNG_dscm_20_C110,PNG,1,254843046,18722806,202,stet.,840,343
+PNG_dscm_20__loc254843047,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_20,PNG_dscm_20_C226,PNG,1,254843047,18722924,222,stet.,438,488
+PNG_dscm_20__loc254843048,Istiophoridae,Family,Chordata,Teleostei,Carangiformes,Istiophoridae,,,,PNG_dscm_20,PNG_dscm_20_C005,PNG,1,254843048,18723140,800,stet.,778,435
+PNG_dscm_20__loc254843049,Owstonia,Genus,Chordata,Teleostei,Priacanthiformes,Cepolidae,Owstonia,,,PNG_dscm_20,PNG_dscm_20_C094,PNG,1,254843049,18722846,1382,indet.,282,285
+PNG_dscm_20__loc254843050,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_20,PNG_dscm_20_C012,PNG,1,254843050,18723004,113,indet.,254,609
+PNG_dscm_20__loc254843053,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_20,PNG_dscm_20_C163,PNG,1,254843053,18723049,346,indet.,168,187
+PNG_dscm_21__loc254843058,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_21,PNG_dscm_21_C007,PNG,1,254843058,18723721,178,indet.,152,277
+PNG_dscm_21__loc254843060,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_21,PNG_dscm_21_C012,PNG,1,254843060,18757779,663,indet.,393,548
+PNG_dscm_21__loc254843070,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_21,PNG_dscm_21_C029,PNG,1,254843070,18757784,288,indet.,472,555
+PNG_dscm_21__loc254843071,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_21,PNG_dscm_21_C029,PNG,1,254843071,18757784,1172,indet.,611,301
+PNG_dscm_21__loc254843075,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_21,PNG_dscm_21_C042,PNG,1,254843075,18723790,834,--,1529,2157
+PNG_dscm_21__loc254843085,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_21,PNG_dscm_21_C083,PNG,1,254843085,18757762,732,indet.,369,346
+PNG_dscm_21__loc254843087,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_21,PNG_dscm_21_C086,PNG,1,254843087,18757712,1289,indet.,510,469
+PNG_dscm_21__loc254843093,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_21,PNG_dscm_21_C152,PNG,1,254843093,18723796,463,--,1291,1358
+PNG_dscm_21__loc254843104,Tanaoa distinctus,Species,Arthropoda,Malacostraca,Decapoda,Leucosiidae,Tanaoa,Tanaoa distinctus,,PNG_dscm_21,PNG_dscm_21_C169,PNG,1,254843104,18723759,306,--,352,311
+PNG_dscm_21__loc254843109,Lithodidae,Family,Arthropoda,Malacostraca,Decapoda,Lithodidae,,,,PNG_dscm_21,PNG_dscm_21_C216,PNG,1,254843109,18757812,503,stet.,1054,1088
+PNG_dscm_21__loc254843116,Lithodidae,Family,Arthropoda,Malacostraca,Decapoda,Lithodidae,,,,PNG_dscm_21,PNG_dscm_21_C189,PNG,1,254843116,18723776,266,indet.,3060,1077
+PNG_dscm_21__loc254843117,Lithodidae,Family,Arthropoda,Malacostraca,Decapoda,Lithodidae,,,,PNG_dscm_21,PNG_dscm_21_C192,PNG,1,254843117,18723787,417,stet.,1190,1034
+PNG_dscm_21__loc254843118,Cyrtomaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Cyrtomaia,,,PNG_dscm_21,PNG_dscm_21_C036,PNG,1,254843118,18723802,190,stet.,872,859
+PNG_dscm_21__loc254843122,Cyrtomaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Cyrtomaia,,,PNG_dscm_21,PNG_dscm_21_C009,PNG,1,254843122,18723707,377,stet.,757,888
+PNG_dscm_21__loc254843126,Hymenocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Hymenocephalus,,,PNG_dscm_21,PNG_dscm_21_C173,PNG,1,254843126,18723676,281,indet.,495,365
+PNG_dscm_21__loc254843130,Cirrhigaleus,Genus,Chordata,Elasmobranchii,Squaliformes,Squalidae,Cirrhigaleus,,,PNG_dscm_21,PNG_dscm_21_C099,PNG,1,254843130,18723757,1435,indet.,1584,660
+PNG_dscm_21__loc254843134,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_21,PNG_dscm_21_C008,PNG,1,254843134,18723794,1125,stet.,258,360
+PNG_dscm_21__loc254843137,Tanaoa distinctus,Species,Arthropoda,Malacostraca,Decapoda,Leucosiidae,Tanaoa,Tanaoa distinctus,,PNG_dscm_21,PNG_dscm_21_C169,PNG,1,254843137,18723759,757,--,406,301
+PNG_dscm_21__loc254843138,Lithodidae,Family,Arthropoda,Malacostraca,Decapoda,Lithodidae,,,,PNG_dscm_21,PNG_dscm_21_C187,PNG,1,254843138,18757731,420,stet.,1292,844
+PNG_dscm_21__loc254843140,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_21,PNG_dscm_21_C033,PNG,1,254843140,18757814,327,indet.,588,644
+PNG_dscm_21__loc254843141,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_21,PNG_dscm_21_C190,PNG,1,254843141,18757797,1385,stet.,463,450
+PNG_dscm_21__loc254843142,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_21,PNG_dscm_21_C007,PNG,1,254843142,18723721,367,indet.,390,277
+PNG_dscm_21__loc254843145,Hymenocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Hymenocephalus,,,PNG_dscm_21,PNG_dscm_21_C082,PNG,1,254843145,18723719,509,indet.,396,611
+PNG_dscm_21__loc254843146,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_21,PNG_dscm_21_C018,PNG,1,254843146,18723737,199,stet.,634,839
+PNG_dscm_21__loc254843147,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_21,PNG_dscm_21_C056,PNG,1,254843147,18757764,174,stet.,1061,838
+PNG_dscm_21__loc254843149,Ventrifossa,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Ventrifossa,,,PNG_dscm_21,PNG_dscm_21_C080,PNG,1,254843149,18723751,289,indet.,350,284
+PNG_dscm_21__loc254843150,Macrourinae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_21,PNG_dscm_21_C017,PNG,1,254843150,18723642,137,indet.,584,274
+PNG_dscm_21__loc254843151,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_21,PNG_dscm_21_C078,PNG,1,254843151,18723688,792,indet.,472,720
+PNG_dscm_21__loc254843153,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_21,PNG_dscm_21_C145,PNG,1,254843153,18723559,306,indet.,665,689
+PNG_dscm_21__loc254843156,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_21,PNG_dscm_21_C092,PNG,1,254843156,18757721,334,indet.,505,270
+PNG_dscm_21__loc254845618,Aristaeopsis edwardsiana,Species,Arthropoda,Malacostraca,Decapoda,Aristeidae,Aristaeopsis,Aristaeopsis edwardsiana,,PNG_dscm_21,PNG_dscm_21_C214,PNG,1,254845618,18723594,790,--,260,320
+PNG_dscm_21__loc254845668,Cyrtomaia,Genus,Arthropoda,Malacostraca,Decapoda,Oregoniidae,Cyrtomaia,,,PNG_dscm_21,PNG_dscm_21_C008,PNG,1,254845668,18723794,1276,stet.,846,669
+PNG_dscm_21__loc259005974,Opisthoteuthis,Genus,Mollusca,Cephalopoda,Octopoda,Opisthoteuthidae,Opisthoteuthis,,,PNG_dscm_21,PNG_dscm_21_C206,PNG,1,259005974,18757744,1450,indet.,406,375
+PNG_dscm_22__loc254843177,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_22,PNG_dscm_22_C009,PNG,1,254843177,18781107,213,stet.,360,367
+PNG_dscm_22__loc254843193,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_22,PNG_dscm_22_C027,PNG,1,254843193,18781099,997,indet.,185,244
+PNG_dscm_22__loc254843195,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_22,PNG_dscm_22_C029,PNG,1,254843195,18732889,1251,indet.,342,356
+PNG_dscm_22__loc254843212,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_22,PNG_dscm_22_C037,PNG,1,254843212,18781116,966,indet.,302,331
+PNG_dscm_22__loc254843233,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_22,PNG_dscm_22_C041,PNG,1,254843233,18733151,1055,indet.,350,406
+PNG_dscm_22__loc254843244,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C066,PNG,1,254843244,18732758,791,--,417,398
+PNG_dscm_22__loc254843245,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_22,PNG_dscm_22_C073,PNG,1,254843245,18766700,403,indet.,412,434
+PNG_dscm_22__loc254843252,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_22,PNG_dscm_22_C095,PNG,1,254843252,18733121,896,indet.,319,636
+PNG_dscm_22__loc254843255,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_22,PNG_dscm_22_C102,PNG,1,254843255,18732789,732,stet.,417,429
+PNG_dscm_22__loc254843256,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_22,PNG_dscm_22_C107,PNG,1,254843256,18732769,1007,--,1989,1065
+PNG_dscm_22__loc254843259,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_22,PNG_dscm_22_C113,PNG,1,254843259,18766701,1393,--,2641,1306
+PNG_dscm_22__loc254843262,Nautilus,Genus,Mollusca,Cephalopoda,Nautilida,Nautilidae,Nautilus,,,PNG_dscm_22,PNG_dscm_22_C143,PNG,1,254843262,18733062,1461,indet.,560,518
+PNG_dscm_22__loc254843275,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C180,PNG,1,254843275,18733065,1104,--,563,403
+PNG_dscm_22__loc254843276,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C188,PNG,1,254843276,18732894,518,--,216,350
+PNG_dscm_22__loc254843287,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_22,PNG_dscm_22_C198,PNG,1,254843287,18732841,1068,--,179,280
+PNG_dscm_22__loc254843288,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C205,PNG,1,254843288,18781090,532,--,347,370
+PNG_dscm_22__loc254843289,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C205,PNG,1,254843289,18781090,532,--,395,370
+PNG_dscm_22__loc254843290,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C218,PNG,1,254843290,18732948,448,--,490,377
+PNG_dscm_22__loc254843297,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_22,PNG_dscm_22_C234,PNG,1,254843297,18733043,359,--,2050,1047
+PNG_dscm_22__loc254843298,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_22,PNG_dscm_22_C223,PNG,1,254843298,18733009,492,indet.,860,890
+PNG_dscm_22__loc254843301,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_22,PNG_dscm_22_C146,PNG,1,254843301,18732960,1307,--,2370,1101
+PNG_dscm_22__loc254843305,Nautilus,Genus,Mollusca,Cephalopoda,Nautilida,Nautilidae,Nautilus,,,PNG_dscm_22,PNG_dscm_22_C074,PNG,1,254843305,18732800,1033,indet.,662,629
+PNG_dscm_22__loc254843308,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_22,PNG_dscm_22_C156,PNG,1,254843308,18733032,1440,indet.,322,245
+PNG_dscm_22__loc254843311,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_22,PNG_dscm_22_C087,PNG,1,254843311,18733076,1474,indet.,291,381
+PNG_dscm_22__loc254843312,Paguridae,Family,Arthropoda,Malacostraca,Decapoda,Paguridae,,,,PNG_dscm_22,PNG_dscm_22_C189,PNG,1,254843312,18732920,260,indet.,253,230
+PNG_dscm_22__loc254843313,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_22,PNG_dscm_22_C016,PNG,1,254843313,18732915,845,stet.,436,284
+PNG_dscm_22__loc254843314,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_22,PNG_dscm_22_C198,PNG,1,254843314,18732841,1308,indet.,426,347
+PNG_dscm_22__loc254843315,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_22,PNG_dscm_22_C118,PNG,1,254843315,18733072,924,indet.,420,389
+PNG_dscm_22__loc254843316,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C236,PNG,1,254843316,18781108,990,--,434,387
+PNG_dscm_22__loc254843317,Sympagurus dofleini,Species,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Sympagurus,Sympagurus dofleini,,PNG_dscm_22,PNG_dscm_22_C206,PNG,1,254843317,18732863,736,--,386,405
+PNG_dscm_22__loc254843320,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_22,PNG_dscm_22_C113,PNG,1,254843320,18766701,932,--,2078,1818
+PNG_dscm_22__loc254843323,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_22,PNG_dscm_22_C105,PNG,1,254843323,18732731,991,stet.,515,384
+PNG_dscm_22__loc254843328,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_22,PNG_dscm_22_C017,PNG,1,254843328,18732898,710,indet.,1922,961
+PNG_dscm_22__loc254843334,Ventrifossa,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Ventrifossa,,,PNG_dscm_22,PNG_dscm_22_C146,PNG,1,254843334,18732960,968,indet.,331,353
+PNG_dscm_22__loc254843335,Rexea,Genus,Chordata,Teleostei,Scombriformes,Gempylidae,Rexea,,,PNG_dscm_22,PNG_dscm_22_C017,PNG,1,254843335,18732898,136,indet.,736,476
+PNG_dscm_22__loc254843336,Araeosoma,Genus,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,Araeosoma,,,PNG_dscm_22,PNG_dscm_22_C043,PNG,1,254843336,18733128,1202,indet.,583,595
+PNG_dscm_22__loc254843343,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_22,PNG_dscm_22_C018,PNG,1,254843343,18732977,678,indet.,1581,774
+PNG_dscm_22__loc254844936,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_22,PNG_dscm_22_C052,PNG,1,254844936,18733107,553,indet.,1478,1180
+PNG_dscm_22__loc254845301,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_22,PNG_dscm_22_C147,PNG,1,254845301,18732930,430,stet.,837,661
+PNG_dscm_22__loc254845304,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_22,PNG_dscm_22_C150,PNG,1,254845304,18781103,406,stet.,658,572
+PNG_dscm_22__loc254846203,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_22,PNG_dscm_22_C072,PNG,1,254846203,18732759,1480,stet.,594,417
+PNG_dscm_22__loc254846207,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_22,PNG_dscm_22_C095,PNG,1,254846207,18733121,121,stet.,308,690
+PNG_dscm_22__loc259005977,Benthoctopus,Genus,Mollusca,Cephalopoda,Octopoda,Bathypolypodidae,Bathypolypus,,,PNG_dscm_22,PNG_dscm_22_C015,PNG,1,259005977,18732884,115,indet.,1073,918
+PNG_dscm_22__loc259005985,Benthoctopus,Genus,Mollusca,Cephalopoda,Octopoda,Bathypolypodidae,Bathypolypus,,,PNG_dscm_22,PNG_dscm_22_C016,PNG,1,259005985,18732915,120,indet.,541,528
+PNG_dscm_23__loc254843347,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_23,PNG_dscm_23_C019,PNG,1,254843347,18733817,1470,indet.,136,115
+PNG_dscm_23__loc254843366,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_23,PNG_dscm_23_C056,PNG,1,254843366,18733942,1346,indet.,232,222
+PNG_dscm_23__loc254843368,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_23,PNG_dscm_23_C081,PNG,1,254843368,18733941,739,indet.,225,190
+PNG_dscm_23__loc254843374,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_23,PNG_dscm_23_C091,PNG,1,254843374,18733930,361,indet.,194,187
+PNG_dscm_23__loc254843379,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_23,PNG_dscm_23_C106,PNG,1,254843379,18733614,142,--,3539,1576
+PNG_dscm_23__loc254843383,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_23,PNG_dscm_23_C113,PNG,1,254843383,18733628,1290,indet.,83,171
+PNG_dscm_23__loc254843385,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_23,PNG_dscm_23_C118,PNG,1,254843385,18733896,611,indet.,159,152
+PNG_dscm_23__loc254843388,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_23,PNG_dscm_23_C131,PNG,1,254843388,18733918,280,stet.,463,197
+PNG_dscm_23__loc254843390,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_23,PNG_dscm_23_C134,PNG,1,254843390,18733976,697,stet.,599,376
+PNG_dscm_23__loc254843397,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_23,PNG_dscm_23_C017,PNG,1,254843397,18733751,1376,stet.,303,289
+PNG_dscm_23__loc254843399,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_23,PNG_dscm_23_C143,PNG,1,254843399,18733886,164,stet.,753,230
+PNG_dscm_23__loc254843401,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_23,PNG_dscm_23_C132,PNG,1,254843401,18733931,328,indet.,432,263
+PNG_dscm_23__loc254843402,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_23,PNG_dscm_23_C132,PNG,1,254843402,18733931,1156,indet.,593,222
+PNG_dscm_23__loc254843404,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_23,PNG_dscm_23_C160,PNG,1,254843404,18733716,390,indet.,464,613
+PNG_dscm_23__loc254843414,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_23,PNG_dscm_23_C199,PNG,1,254843414,18733672,1197,indet.,225,101
+PNG_dscm_23__loc254843420,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_23,PNG_dscm_23_C211,PNG,1,254843420,18733683,1035,indet.,1661,807
+PNG_dscm_23__loc254843422,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_23,PNG_dscm_23_C039,PNG,1,254843422,18733699,1095,indet.,444,213
+PNG_dscm_23__loc254843423,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_23,PNG_dscm_23_C137,PNG,1,254843423,18733949,989,indet.,1203,1434
+PNG_dscm_23__loc254843424,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_23,PNG_dscm_23_C039,PNG,1,254843424,18733699,1353,indet.,1171,1424
+PNG_dscm_23__loc254843425,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_23,PNG_dscm_23_C092,PNG,1,254843425,18733914,708,indet.,628,1532
+PNG_dscm_23__loc254843427,Primnoidae,Family,Cnidaria,Octocorallia,Scleralcyonacea,Primnoidae,,,,PNG_dscm_23,PNG_dscm_23_C007,PNG,1,254843427,18733688,300,stet.,369,617
+PNG_dscm_24__loc254843439,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_24,PNG_dscm_24_C013,PNG,1,254843439,18724399,227,indet.,381,320
+PNG_dscm_24__loc254843441,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_24,PNG_dscm_24_C014,PNG,1,254843441,18724240,471,indet.,244,159
+PNG_dscm_24__loc254843442,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_24,PNG_dscm_24_C015,PNG,1,254843442,18724272,264,indet.,286,533
+PNG_dscm_24__loc254843443,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_24,PNG_dscm_24_C016,PNG,1,254843443,18724460,254,indet.,571,549
+PNG_dscm_24__loc254843446,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_24,PNG_dscm_24_C022,PNG,1,254843446,18724318,556,indet.,103,120
+PNG_dscm_24__loc254843453,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_24,PNG_dscm_24_C026,PNG,1,254843453,18724335,998,indet.,133,149
+PNG_dscm_24__loc254843455,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_24,PNG_dscm_24_C027,PNG,1,254843455,18724479,410,indet.,241,168
+PNG_dscm_24__loc254843459,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_24,PNG_dscm_24_C028,PNG,1,254843459,18724472,196,indet.,121,105
+PNG_dscm_24__loc254843464,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_24,PNG_dscm_24_C047,PNG,1,254843464,18758584,618,indet.,244,308
+PNG_dscm_24__loc254843475,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_24,PNG_dscm_24_C071,PNG,1,254843475,18724432,210,--,2539,812
+PNG_dscm_24__loc254843479,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_24,PNG_dscm_24_C102,PNG,1,254843479,18724452,252,indet.,260,228
+PNG_dscm_24__loc254843481,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_24,PNG_dscm_24_C102,PNG,1,254843481,18724452,669,indet.,254,304
+PNG_dscm_24__loc254843482,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_24,PNG_dscm_24_C103,PNG,1,254843482,18758579,760,indet.,216,181
+PNG_dscm_24__loc254843495,Parapagurus,Genus,Arthropoda,Malacostraca,Decapoda,Parapaguridae,Parapagurus,,,PNG_dscm_24,PNG_dscm_24_C127,PNG,1,254843495,18758571,722,indet.,311,213
+PNG_dscm_24__loc254843507,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_24,PNG_dscm_24_C155,PNG,1,254843507,18724484,816,--,2458,2160
+PNG_dscm_24__loc254843514,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_24,PNG_dscm_24_C157,PNG,1,254843514,18724174,283,--,2453,939
+PNG_dscm_24__loc254843515,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_24,PNG_dscm_24_C158,PNG,1,254843515,18724362,472,--,2456,1754
+PNG_dscm_24__loc254843522,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_24,PNG_dscm_24_C178,PNG,1,254843522,18758600,588,--,1314,1672
+PNG_dscm_24__loc254843524,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_24,PNG_dscm_24_C178,PNG,1,254843524,18758600,1381,--,2571,1075
+PNG_dscm_24__loc254843529,Myxinidae,Family,Chordata,Myxini,Myxiniformes,Myxinidae,,,,PNG_dscm_24,PNG_dscm_24_C187,PNG,1,254843529,18758587,1402,indet.,235,127
+PNG_dscm_24__loc254843533,Aeginidae,Family,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,,,,PNG_dscm_24,PNG_dscm_24_C071,PNG,1,254843533,18724432,438,stet.,222,73
+PNG_dscm_24__loc254843534,Ventrifossa,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Ventrifossa,,,PNG_dscm_24,PNG_dscm_24_C051,PNG,1,254843534,18758601,140,indet.,305,145
+PNG_dscm_24__loc254843536,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_24,PNG_dscm_24_C126,PNG,1,254843536,18724317,1414,indet.,394,235
+PNG_dscm_24__loc254843543,Aeginidae,Family,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,,,,PNG_dscm_24,PNG_dscm_24_C178,PNG,1,254843543,18758600,588,stet.,190,98
+PNG_dscm_24__loc254843557,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_24,PNG_dscm_24_C112,PNG,1,254843557,18724286,300,indet.,330,362
+PNG_dscm_24__loc254843558,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_24,PNG_dscm_24_C104,PNG,1,254843558,18724303,250,indet.,235,257
+PNG_dscm_24__loc254843563,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_24,PNG_dscm_24_C199,PNG,1,254843563,18724395,517,indet.,413,187
+PNG_dscm_24__loc254843564,Polymixia japonica,Species,Chordata,Teleostei,Polymixiiformes,Polymixiidae,Polymixia,Polymixia japonica,,PNG_dscm_24,PNG_dscm_24_C185,PNG,1,254843564,18758536,154,--,428,133
+PNG_dscm_24__loc254843567,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_24,PNG_dscm_24_C041,PNG,1,254843567,18758533,998,indet.,625,517
+PNG_dscm_24__loc254843572,Neobythites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Neobythites,,,PNG_dscm_24,PNG_dscm_24_C059,PNG,1,254843572,18724333,362,indet.,219,178
+PNG_dscm_24__loc254843578,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_24,PNG_dscm_24_C117,PNG,1,254843578,18724466,187,--,101,170
+PNG_dscm_24__loc254843582,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_24,PNG_dscm_24_C129,PNG,1,254843582,18724342,1261,indet.,106,110
+PNG_dscm_24__loc254843584,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_24,PNG_dscm_24_C079,PNG,1,254843584,18758554,312,indet.,149,212
+PNG_dscm_24__loc254843586,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_24,PNG_dscm_24_C057,PNG,1,254843586,18724488,145,indet.,248,127
+PNG_dscm_24__loc254843588,Agononida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Agononida,,,PNG_dscm_24,PNG_dscm_24_C115,PNG,1,254843588,18724505,572,indet.,324,317
+PNG_dscm_24__loc254843590,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_24,PNG_dscm_24_C192,PNG,1,254843590,18724186,1398,indet.,988,899
+PNG_dscm_24__loc254843592,Etelis,Genus,Chordata,Teleostei,Eupercaria incertae sedis1,Lutjanidae,Etelis,,,PNG_dscm_24,PNG_dscm_24_C188,PNG,1,254843592,18724398,312,indet.,825,828
+PNG_dscm_24__loc254843593,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_24,PNG_dscm_24_C043,PNG,1,254843593,18724241,462,indet.,838,568
+PNG_dscm_24__loc254843594,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_24,PNG_dscm_24_C041,PNG,1,254843594,18758533,738,indet.,847,368
+PNG_dscm_24__loc254843595,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_24,PNG_dscm_24_C130,PNG,1,254843595,18724153,1201,indet.,565,190
+PNG_dscm_24__loc254843596,Ventrifossa,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Ventrifossa,,,PNG_dscm_24,PNG_dscm_24_C027,PNG,1,254843596,18724479,818,indet.,416,200
+PNG_dscm_24__loc254843597,Neobythites,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Neobythites,,,PNG_dscm_24,PNG_dscm_24_C059,PNG,1,254843597,18724333,146,indet.,228,270
+PNG_dscm_24__loc254843598,Polymixia japonica,Species,Chordata,Teleostei,Polymixiiformes,Polymixiidae,Polymixia,Polymixia japonica,,PNG_dscm_24,PNG_dscm_24_C205,PNG,1,254843598,18758590,159,--,384,263
+PNG_dscm_24__loc254843599,Polymixia japonica,Species,Chordata,Teleostei,Polymixiiformes,Polymixiidae,Polymixia,Polymixia japonica,,PNG_dscm_24,PNG_dscm_24_C201,PNG,1,254843599,18724225,1399,--,352,174
+PNG_dscm_24__loc254843600,Aeginidae,Family,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,,,,PNG_dscm_24,PNG_dscm_24_C071,PNG,1,254843600,18724432,168,stet.,209,95
+PNG_dscm_24__loc254843604,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_24,PNG_dscm_24_C046,PNG,1,254843604,18724292,868,indet.,206,254
+PNG_dscm_24__loc259005978,Benthoctopus,Genus,Mollusca,Cephalopoda,Octopoda,Bathypolypodidae,Bathypolypus,,,PNG_dscm_24,PNG_dscm_24_C053,PNG,1,259005978,18724498,159,indet.,314,187
+PNG_dscm_24__loc259005979,Nautilus,Genus,Mollusca,Cephalopoda,Nautilida,Nautilidae,Nautilus,,,PNG_dscm_24,PNG_dscm_24_C114,PNG,1,259005979,18758595,618,indet.,479,314
+PNG_dscm_25__loc254843607,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_25,PNG_dscm_25_C007,PNG,1,254843607,18759203,927,indet.,117,142
+PNG_dscm_25__loc254843608,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_25,PNG_dscm_25_C007,PNG,1,254843608,18759203,927,indet.,78,106
+PNG_dscm_25__loc254843635,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_25,PNG_dscm_25_C047,PNG,1,254843635,18759187,172,indet.,279,184
+PNG_dscm_25__loc254843637,Pandalidae,Family,Arthropoda,Malacostraca,Decapoda,Pandalidae,,,,PNG_dscm_25,PNG_dscm_25_C046,PNG,1,254843637,18724955,1248,indet.,116,103
+PNG_dscm_25__loc254843638,Eptatretus,Genus,Chordata,Myxini,Myxiniformes,Myxinidae,Eptatretus,,,PNG_dscm_25,PNG_dscm_25_C056,PNG,1,254843638,18724976,1429,indet.,452,113
+PNG_dscm_25__loc254843642,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_25,PNG_dscm_25_C081,PNG,1,254843642,18725052,114,indet.,255,268
+PNG_dscm_25__loc254843643,Centrophorus,Genus,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,,,PNG_dscm_25,PNG_dscm_25_C097,PNG,1,254843643,18725043,1033,indet.,840,557
+PNG_dscm_25__loc254843647,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_25,PNG_dscm_25_C134,PNG,1,254843647,18725092,425,indet.,501,246
+PNG_dscm_25__loc254843651,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_25,PNG_dscm_25_C215,PNG,1,254843651,18725273,934,--,821,416
+PNG_dscm_25__loc254843653,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_25,PNG_dscm_25_C177,PNG,1,254843653,18725186,512,stet.,189,378
+PNG_dscm_25__loc254843657,Benthocodon,Genus,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Benthocodon,,,PNG_dscm_25,PNG_dscm_25_C237,PNG,1,254843657,18725271,967,stet.,199,167
+PNG_dscm_25__loc254843661,Epigonus,Genus,Chordata,Teleostei,Pempheriformes,Epigonidae,Epigonus,,,PNG_dscm_25,PNG_dscm_25_C093,PNG,1,254843661,18725038,902,stet.,90,224
+PNG_dscm_25__loc254843663,Gadomus,Genus,Chordata,Teleostei,Gadiformes,Bathygadidae,Gadomus,,,PNG_dscm_25,PNG_dscm_25_C079,PNG,1,254843663,18759210,140,stet.,410,158
+PNG_dscm_25__loc254843666,Gadomus,Genus,Chordata,Teleostei,Gadiformes,Bathygadidae,Gadomus,,,PNG_dscm_25,PNG_dscm_25_C235,PNG,1,254843666,18759248,1446,stet.,303,382
+PNG_dscm_25__loc254843668,Synallactidae,Family,Echinodermata,Holothuroidea,Synallactida,Synallactidae,,,,PNG_dscm_25,PNG_dscm_25_C036,PNG,1,254843668,18724941,123,stet.,376,218
+PNG_dscm_25__loc254843672,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_25,PNG_dscm_25_C057,PNG,1,254843672,18759193,1016,--,805,1478
+PNG_dscm_25__loc254843673,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_25,PNG_dscm_25_C099,PNG,1,254843673,18759219,1466,--,1549,497
+PNG_dscm_25__loc254843674,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_25,PNG_dscm_25_C009,PNG,1,254843674,18725005,761,indet.,380,716
+PNG_dscm_25__loc254843675,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_25,PNG_dscm_25_C020,PNG,1,254843675,18725048,1376,indet.,706,351
+PNG_dscm_25__loc254843677,Cyclothone,Genus,Chordata,Teleostei,Stomiiformes,Gonostomatidae,Cyclothone,,,PNG_dscm_25,PNG_dscm_25_C144,PNG,1,254843677,18725180,1009,stet.,153,56
+PNG_dscm_25__loc254843681,Synallactidae,Family,Echinodermata,Holothuroidea,Synallactida,Synallactidae,,,,PNG_dscm_25,PNG_dscm_25_C043,PNG,1,254843681,18759183,1385,stet.,455,436
+PNG_dscm_26__loc254843686,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_26,PNG_dscm_26_C008,PNG,1,254843686,18732217,396,indet.,93,156
+PNG_dscm_26__loc254843692,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_26,PNG_dscm_26_C010,PNG,1,254843692,18765929,1167,indet.,320,413
+PNG_dscm_26__loc254843708,Coelorinchus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coelorinchus,,,PNG_dscm_26,PNG_dscm_26_C026,PNG,1,254843708,18732171,116,indet.,334,558
+PNG_dscm_26__loc254843711,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_26,PNG_dscm_26_C039,PNG,1,254843711,18780395,1371,indet.,1600,927
+PNG_dscm_26__loc254843713,Benthocodon,Genus,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Benthocodon,,,PNG_dscm_26,PNG_dscm_26_C043,PNG,1,254843713,18732129,154,stet.,68,74
+PNG_dscm_26__loc254843720,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_26,PNG_dscm_26_C061,PNG,1,254843720,18732324,140,stet.,95,184
+PNG_dscm_26__loc254843723,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_26,PNG_dscm_26_C087,PNG,1,254843723,18732077,165,indet.,95,114
+PNG_dscm_26__loc254843726,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_26,PNG_dscm_26_C060,PNG,1,254843726,18732323,137,indet.,122,175
+PNG_dscm_26__loc254843728,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_26,PNG_dscm_26_C085,PNG,1,254843728,18732056,1193,indet.,184,184
+PNG_dscm_26__loc254843731,Eptatretus,Genus,Chordata,Myxini,Myxiniformes,Myxinidae,Eptatretus,,,PNG_dscm_26,PNG_dscm_26_C100,PNG,1,254843731,18732319,186,indet.,655,288
+PNG_dscm_26__loc254843735,Aeginidae,Family,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,,,,PNG_dscm_26,PNG_dscm_26_C103,PNG,1,254843735,18732333,995,stet.,246,273
+PNG_dscm_26__loc254843738,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_26,PNG_dscm_26_C117,PNG,1,254843738,18732331,1253,indet.,216,190
+PNG_dscm_26__loc254843745,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_26,PNG_dscm_26_C156,PNG,1,254843745,18732186,115,--,1996,1018
+PNG_dscm_26__loc254843749,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_26,PNG_dscm_26_C178,PNG,1,254843749,18732137,1020,indet.,362,323
+PNG_dscm_26__loc254843759,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_26,PNG_dscm_26_C023,PNG,1,254843759,18732195,1248,--,1863,1375
+PNG_dscm_26__loc254843761,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_26,PNG_dscm_26_C010,PNG,1,254843761,18765929,1167,indet.,459,468
+PNG_dscm_26__loc254843762,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_26,PNG_dscm_26_C102,PNG,1,254843762,18732342,858,--,985,1525
+PNG_dscm_26__loc254843764,Sergestidae,Family,Arthropoda,Malacostraca,Decapoda,Sergestidae,,,,PNG_dscm_26,PNG_dscm_26_C090,PNG,1,254843764,18780376,686,stet.,1038,694
+PNG_dscm_26__loc254843765,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_26,PNG_dscm_26_C008,PNG,1,254843765,18732217,935,indet.,131,243
+PNG_dscm_26__loc254843766,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_26,PNG_dscm_26_C109,PNG,1,254843766,18732096,201,indet.,379,338
+PNG_dscm_26__loc254843769,Aldrovandia,Genus,Chordata,Teleostei,Notacanthiformes,Halosauridae,Aldrovandia,,,PNG_dscm_26,PNG_dscm_26_C111,PNG,1,254843769,18732304,1118,stet.,380,300
+PNG_dscm_26__loc254843771,Crossata,Genus,Mollusca,Gastropoda,Littorinimorpha,Bursidae,Crossata,,,PNG_dscm_26,PNG_dscm_26_C053,PNG,1,254843771,18732052,1024,stet.,715,802
+PNG_dscm_26__loc254846212,Gadomus,Genus,Chordata,Teleostei,Gadiformes,Bathygadidae,Gadomus,,,PNG_dscm_26,PNG_dscm_26_C185,PNG,1,254846212,18732181,232,stet.,383,371
+PNG_dscm_27__loc254843787,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C045,PNG,1,254843787,18725759,1178,indet.,1138,308
+PNG_dscm_27__loc254843792,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_27,PNG_dscm_27_C078,PNG,1,254843792,18759979,388,stet.,451,499
+PNG_dscm_27__loc254843793,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C088,PNG,1,254843793,18725805,1158,indet.,1763,695
+PNG_dscm_27__loc254843798,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_27,PNG_dscm_27_C096,PNG,1,254843798,18725886,1404,indet.,216,252
+PNG_dscm_27__loc254843813,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_27,PNG_dscm_27_C123,PNG,1,254843813,18725933,775,indet.,347,464
+PNG_dscm_27__loc254843814,Bathycongrus,Genus,Chordata,Teleostei,Anguilliformes,Congridae,Bathycongrus,,,PNG_dscm_27,PNG_dscm_27_C129,PNG,1,254843814,18725915,741,indet.,357,350
+PNG_dscm_27__loc254843816,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_27,PNG_dscm_27_C129,PNG,1,254843816,18725915,1225,indet.,217,160
+PNG_dscm_27__loc254843817,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C139,PNG,1,254843817,18759993,260,indet.,869,425
+PNG_dscm_27__loc254843818,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C139,PNG,1,254843818,18759993,1178,indet.,3635,1465
+PNG_dscm_27__loc254843819,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_27,PNG_dscm_27_C139,PNG,1,254843819,18759993,1378,indet.,382,484
+PNG_dscm_27__loc254843820,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_27,PNG_dscm_27_C148,PNG,1,254843820,18725930,757,indet.,362,331
+PNG_dscm_27__loc254843821,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_27,PNG_dscm_27_C151,PNG,1,254843821,18725946,618,indet.,535,366
+PNG_dscm_27__loc254843823,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_27,PNG_dscm_27_C161,PNG,1,254843823,18725991,256,indet.,231,180
+PNG_dscm_27__loc254843826,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_27,PNG_dscm_27_C173,PNG,1,254843826,18725972,1265,--,1508,712
+PNG_dscm_27__loc254843827,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C183,PNG,1,254843827,18725984,852,indet.,909,504
+PNG_dscm_27__loc254843829,Pseudotriakis microdon,Species,Chordata,Elasmobranchii,Carcharhiniformes,Pseudotriakidae,Pseudotriakis,Pseudotriakis microdon,,PNG_dscm_27,PNG_dscm_27_C211,PNG,1,254843829,18726040,1232,--,1862,898
+PNG_dscm_27__loc254843830,Plesiobatis daviesi,Species,Chordata,Elasmobranchii,Myliobatiformes,Plesiobatidae,Plesiobatis,Plesiobatis daviesi,,PNG_dscm_27,PNG_dscm_27_C216,PNG,1,254843830,18726005,143,--,1172,359
+PNG_dscm_27__loc254843833,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_27,PNG_dscm_27_C233,PNG,1,254843833,18726046,945,indet.,687,593
+PNG_dscm_27__loc254843835,Plesionika,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Plesionika,,,PNG_dscm_27,PNG_dscm_27_C239,PNG,1,254843835,18726050,1230,indet.,294,333
+PNG_dscm_27__loc254843839,Penaeidae,Family,Arthropoda,Malacostraca,Decapoda,Penaeidae,,,,PNG_dscm_27,PNG_dscm_27_C013,PNG,1,254843839,18725734,362,indet.,200,167
+PNG_dscm_27__loc254843840,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_27,PNG_dscm_27_C084,PNG,1,254843840,18725799,469,indet.,863,384
+PNG_dscm_27__loc254843841,Coloconger,Genus,Chordata,Teleostei,Anguilliformes,Colocongridae,Coloconger,,,PNG_dscm_27,PNG_dscm_27_C087,PNG,1,254843841,18759982,146,indet.,1933,950
+PNG_dscm_27__loc254843843,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C076,PNG,1,254843843,18759977,133,indet.,1070,1154
+PNG_dscm_27__loc254843850,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_27,PNG_dscm_27_C032,PNG,1,254843850,18725758,244,indet.,246,286
+PNG_dscm_27__loc254843854,Cyclothone,Genus,Chordata,Teleostei,Stomiiformes,Gonostomatidae,Cyclothone,,,PNG_dscm_27,PNG_dscm_27_C026,PNG,1,254843854,18725740,1470,indet.,254,296
+PNG_dscm_27__loc254843857,Heterocarpus hayashii,Species,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,Heterocarpus hayashii,,PNG_dscm_27,PNG_dscm_27_C130,PNG,1,254843857,18725890,1020,--,197,325
+PNG_dscm_27__loc254843863,Nephropidae,Family,Arthropoda,Malacostraca,Decapoda,Nephropidae,,,,PNG_dscm_27,PNG_dscm_27_C097,PNG,1,254843863,18725904,1348,indet.,371,368
+PNG_dscm_27__loc254843864,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_27,PNG_dscm_27_C144,PNG,1,254843864,18725936,326,indet.,644,835
+PNG_dscm_27__loc254843865,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_27,PNG_dscm_27_C020,PNG,1,254843865,18725720,1010,indet.,675,294
+PNG_dscm_27__loc254843866,Malacocephalus,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Malacocephalus,,,PNG_dscm_27,PNG_dscm_27_C023,PNG,1,254843866,18725751,189,indet.,723,325
+PNG_dscm_29__loc254843868,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_29,PNG_dscm_29_C015,PNG,1,254843868,18727126,467,indet.,129,120
+PNG_dscm_29__loc254843870,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_29,PNG_dscm_29_C019,PNG,1,254843870,18726940,401,indet.,284,162
+PNG_dscm_29__loc254843872,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_29,PNG_dscm_29_C035,PNG,1,254843872,18726873,382,stet.,272,384
+PNG_dscm_29__loc254843881,Munidopsis,Genus,Arthropoda,Malacostraca,Decapoda,Munidopsidae,Munidopsis,,,PNG_dscm_29,PNG_dscm_29_C064,PNG,1,254843881,18726831,539,indet.,121,100
+PNG_dscm_29__loc254843889,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_29,PNG_dscm_29_C165,PNG,1,254843889,18727016,1106,indet.,295,370
+PNG_dscm_29__loc254843890,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_29,PNG_dscm_29_C199,PNG,1,254843890,18726836,692,indet.,913,205
+PNG_dscm_29__loc254843897,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_29,PNG_dscm_29_C038,PNG,1,254843897,18727042,603,indet.,450,333
+PNG_dscm_29__loc254843901,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_29,PNG_dscm_29_C015,PNG,1,254843901,18727126,1060,indet.,724,450
+PNG_dscm_29__loc254843905,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_29,PNG_dscm_29_C181,PNG,1,254843905,18726990,1124,indet.,1977,826
+PNG_dscm_29__loc254843907,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_29,PNG_dscm_29_C166,PNG,1,254843907,18727025,1487,indet.,1689,728
+PNG_dscm_29__loc254843911,Chimaeridae,Family,Chordata,Holocephali,Chimaeriformes,Chimaeridae,,,,PNG_dscm_29,PNG_dscm_29_C164,PNG,1,254843911,18761281,1122,indet.,483,425
+PNG_dscm_29__loc254843923,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_29,PNG_dscm_29_C172,PNG,1,254843923,18776527,682,indet.,1044,599
+PNG_dscm_29__loc254843928,Eurythenes,Genus,Arthropoda,Malacostraca,Amphipoda,Eurytheneidae,Eurythenes,,,PNG_dscm_29,PNG_dscm_29_C035,PNG,1,254843928,18726873,1305,indet.,127,141
+PNG_dscm_29__loc254843930,Munidopsis,Genus,Arthropoda,Malacostraca,Decapoda,Munidopsidae,Munidopsis,,,PNG_dscm_29,PNG_dscm_29_C152,PNG,1,254843930,18761345,464,indet.,460,590
+PNG_dscm_29__loc254843933,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_29,PNG_dscm_29_C034,PNG,1,254843933,18726936,300,indet.,881,971
+PNG_dscm_29__loc254843934,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_29,PNG_dscm_29_C037,PNG,1,254843934,18727072,505,stet.,624,274
+PNG_dscm_29__loc254843935,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_29,PNG_dscm_29_C145,PNG,1,254843935,18727109,887,indet.,270,427
+PNG_dscm_29__loc254843936,Brisingidae,Family,Echinodermata,Asteroidea,Brisingida,Brisingidae,,,,PNG_dscm_29,PNG_dscm_29_C060,PNG,1,254843936,18726852,146,stet.,322,488
+PNG_dscm_29__loc254843937,Holothuria,Genus,Echinodermata,Holothuroidea,Holothuriida,Holothuriidae,Holothuria,,,PNG_dscm_29,PNG_dscm_29_C060,PNG,1,254843937,18726852,814,stet.,295,232
+PNG_dscm_29__loc254843939,Crangonidae,Family,Arthropoda,Malacostraca,Decapoda,Crangonidae,,,,PNG_dscm_29,PNG_dscm_29_C049,PNG,1,254843939,18726953,526,indet.,295,260
+PNG_dscm_29__loc254843941,Crangonidae,Family,Arthropoda,Malacostraca,Decapoda,Crangonidae,,,,PNG_dscm_29,PNG_dscm_29_C017,PNG,1,254843941,18726769,1478,indet.,326,251
+PNG_dscm_29__loc254843944,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_29,PNG_dscm_29_C018,PNG,1,254843944,18726957,500,indet.,1345,1176
+PNG_dscm_29__loc254843945,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_29,PNG_dscm_29_C018,PNG,1,254843945,18726957,501,indet.,1137,548
+PNG_dscm_30__loc254843946,Centrophorus granulosus,Species,Chordata,Elasmobranchii,Squaliformes,Centrophoridae,Centrophorus,Centrophorus granulosus,,PNG_dscm_30,PNG_dscm_30_C010,PNG,1,254843946,18727900,1514,--,691,771
+PNG_dscm_30__loc254843956,Munida,Genus,Arthropoda,Malacostraca,Decapoda,Munididae,Munida,,,PNG_dscm_30,PNG_dscm_30_C017,PNG,1,254843956,18727691,117,indet.,178,154
+PNG_dscm_30__loc254843958,Benthocodon,Genus,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Benthocodon,,,PNG_dscm_30,PNG_dscm_30_C019,PNG,1,254843958,18727591,1397,stet.,98,110
+PNG_dscm_30__loc254843960,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_30,PNG_dscm_30_C029,PNG,1,254843960,18777053,800,indet.,231,329
+PNG_dscm_30__loc254843963,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_30,PNG_dscm_30_C036,PNG,1,254843963,18777042,838,--,1551,2003
+PNG_dscm_30__loc254843964,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_30,PNG_dscm_30_C040,PNG,1,254843964,18727917,362,--,2743,1988
+PNG_dscm_30__loc254843969,Hexanchus griseus,Species,Chordata,Elasmobranchii,Hexanchiformes,Hexanchidae,Hexanchus,Hexanchus griseus,,PNG_dscm_30,PNG_dscm_30_C044,PNG,1,254843969,18727925,1300,--,2351,617
+PNG_dscm_30__loc254843971,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_30,PNG_dscm_30_C046,PNG,1,254843971,18727857,958,stet.,125,273
+PNG_dscm_30__loc254843973,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_30,PNG_dscm_30_C049,PNG,1,254843973,18762148,245,indet.,92,104
+PNG_dscm_30__loc254843977,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_30,PNG_dscm_30_C062,PNG,1,254843977,18727788,804,indet.,273,217
+PNG_dscm_30__loc254843980,Elpidiidae,Family,Echinodermata,Holothuroidea,Elasipodida,Elpidiidae,,,,PNG_dscm_30,PNG_dscm_30_C112,PNG,1,254843980,18762048,112,stet.,175,208
+PNG_dscm_30__loc254843984,Aldrovandia,Genus,Chordata,Teleostei,Notacanthiformes,Halosauridae,Aldrovandia,,,PNG_dscm_30,PNG_dscm_30_C165,PNG,1,254843984,18727820,147,stet.,196,359
+PNG_dscm_30__loc254843986,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_30,PNG_dscm_30_C189,PNG,1,254843986,18727668,108,stet.,410,481
+PNG_dscm_30__loc254844002,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_30,PNG_dscm_30_C051,PNG,1,254844002,18727785,610,indet.,217,309
+PNG_dscm_30__loc254844003,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_30,PNG_dscm_30_C051,PNG,1,254844003,18727785,610,indet.,104,104
+PNG_dscm_30__loc254844004,Ogcocephalidae,Family,Chordata,Teleostei,Lophiiformes,Ogcocephalidae,,,,PNG_dscm_30,PNG_dscm_30_C195,PNG,1,254844004,18727811,653,stet.,114,138
+PNG_dscm_30__loc254844005,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_30,PNG_dscm_30_C158,PNG,1,254844005,18727601,465,stet.,267,145
+PNG_dscm_30__loc254844006,Enypniastes,Genus,Echinodermata,Holothuroidea,Elasipodida,Pelagothuriidae,Enypniastes,,,PNG_dscm_30,PNG_dscm_30_C229,PNG,1,254844006,18777010,117,stet.,279,247
+PNG_dscm_31__loc254844010,Munidopsis,Genus,Arthropoda,Malacostraca,Decapoda,Munidopsidae,Munidopsis,,,PNG_dscm_31,PNG_dscm_31_C172,PNG,1,254844010,18728368,596,indet.,193,164
+PNG_dscm_31__loc254844016,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_31,PNG_dscm_31_C024,PNG,1,254844016,18762972,271,indet.,259,234
+PNG_dscm_31__loc254844019,Eurythenes,Genus,Arthropoda,Malacostraca,Amphipoda,Eurytheneidae,Eurythenes,,,PNG_dscm_31,PNG_dscm_31_C090,PNG,1,254844019,18762923,1394,indet.,278,237
+PNG_dscm_31__loc254844021,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_31,PNG_dscm_31_C015,PNG,1,254844021,18728762,732,indet.,183,414
+PNG_dscm_32__loc254844025,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_32,PNG_dscm_32_C038,PNG,1,254844025,18729309,1441,stet.,522,283
+PNG_dscm_32__loc254844029,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C130,PNG,1,254844029,18778469,680,indet.,1059,707
+PNG_dscm_32__loc254844030,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C131,PNG,1,254844030,18729529,1178,indet.,917,923
+PNG_dscm_32__loc254844039,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_32,PNG_dscm_32_C009,PNG,1,254844039,18729420,1469,indet.,326,207
+PNG_dscm_32__loc254844040,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_32,PNG_dscm_32_C024,PNG,1,254844040,18729593,316,indet.,1335,1423
+PNG_dscm_32__loc254844041,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C180,PNG,1,254844041,18729439,593,indet.,588,557
+PNG_dscm_32__loc254844042,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C180,PNG,1,254844042,18729439,965,indet.,868,917
+PNG_dscm_32__loc254844043,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C192,PNG,1,254844043,18729605,420,indet.,2804,2158
+PNG_dscm_32__loc254844054,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C211,PNG,1,254844054,18729425,1140,indet.,1289,848
+PNG_dscm_32__loc254844057,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_32,PNG_dscm_32_C115,PNG,1,254844057,18763590,1240,indet.,391,255
+PNG_dscm_32__loc254844061,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C187,PNG,1,254844061,18729404,328,indet.,799,885
+PNG_dscm_32__loc254844063,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C200,PNG,1,254844063,18729460,1474,indet.,327,283
+PNG_dscm_32__loc254844064,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C201,PNG,1,254844064,18729598,189,indet.,419,312
+PNG_dscm_32__loc254844066,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C131,PNG,1,254844066,18729529,951,indet.,281,208
+PNG_dscm_32__loc254844067,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C131,PNG,1,254844067,18729529,307,indet.,269,154
+PNG_dscm_32__loc254844068,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C131,PNG,1,254844068,18729529,211,indet.,242,171
+PNG_dscm_32__loc254844070,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C131,PNG,1,254844070,18729529,550,indet.,310,187
+PNG_dscm_32__loc254844071,Echinothuriidae,Family,Echinodermata,Echinoidea,Echinothurioida,Echinothuriidae,,,,PNG_dscm_32,PNG_dscm_32_C063,PNG,1,254844071,18729381,263,indet.,402,199
+PNG_dscm_32__loc254844073,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_32,PNG_dscm_32_C045,PNG,1,254844073,18778466,342,indet.,414,620
+PNG_dscm_32__loc254844075,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_32,PNG_dscm_32_C048,PNG,1,254844075,18729515,474,indet.,440,572
+PNG_dscm_32__loc254844080,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_32,PNG_dscm_32_C129,PNG,1,254844080,18778479,1404,indet.,203,218
+PNG_dscm_32__loc254844081,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C195,PNG,1,254844081,18729623,544,indet.,845,697
+PNG_dscm_32__loc254844082,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C194,PNG,1,254844082,18729639,479,indet.,878,1900
+PNG_dscm_32__loc254844085,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C131,PNG,1,254844085,18729529,890,indet.,942,1168
+PNG_dscm_32__loc254844086,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C194,PNG,1,254844086,18729639,422,indet.,1076,923
+PNG_dscm_32__loc254844087,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C070,PNG,1,254844087,18763619,421,indet.,925,557
+PNG_dscm_32__loc254844089,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C059,PNG,1,254844089,18763643,708,indet.,666,670
+PNG_dscm_32__loc254844090,Congridae,Family,Chordata,Teleostei,Anguilliformes,Congridae,,,,PNG_dscm_32,PNG_dscm_32_C156,PNG,1,254844090,18729561,1383,indet.,360,563
+PNG_dscm_32__loc254844091,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_32,PNG_dscm_32_C009,PNG,1,254844091,18729420,706,indet.,299,283
+PNG_dscm_32__loc254844092,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_32,PNG_dscm_32_C059,PNG,1,254844092,18763643,258,indet.,984,774
+PNG_dscm_32__loc254844093,Lithodes,Genus,Arthropoda,Malacostraca,Decapoda,Lithodidae,Lithodes,,,PNG_dscm_32,PNG_dscm_32_C190,PNG,1,254844093,18763599,1319,indet.,592,849
+PNG_dscm_32__loc254844094,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_32,PNG_dscm_32_C009,PNG,1,254844094,18729420,143,indet.,198,402
+PNG_dscm_32__loc254844098,Ilyophis,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Ilyophis,,,PNG_dscm_32,PNG_dscm_32_C069,PNG,1,254844098,18778468,245,indet.,590,661
+PNG_dscm_32__loc254844099,Ilyophis,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Ilyophis,,,PNG_dscm_32,PNG_dscm_32_C078,PNG,1,254844099,18729625,267,indet.,419,998
+PNG_dscm_32__loc254844100,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_32,PNG_dscm_32_C032,PNG,1,254844100,18778471,270,indet.,316,320
+PNG_dscm_32__loc254844105,Hyalonema,Genus,Porifera,Hexactinellida,Amphidiscosida,Hyalonematidae,Hyalonema,,,PNG_dscm_32,PNG_dscm_32_C060,PNG,1,254844105,18729471,264,stet.,297,624
+PNG_dscm_32__loc254844106,Euplectellidae,Family,Porifera,Hexactinellida,Lyssacinosida,Euplectellidae,,,,PNG_dscm_32,PNG_dscm_32_C063,PNG,1,254844106,18729381,628,stet.,368,246
+PNG_dscm_32__loc254845823,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_32,PNG_dscm_32_C035,PNG,1,254845823,18729418,208,indet.,536,363
+PNG_dscm_32__loc254845824,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_32,PNG_dscm_32_C054,PNG,1,254845824,18729375,550,indet.,891,492
+PNG_dscm_32__loc254845825,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_32,PNG_dscm_32_C038,PNG,1,254845825,18729309,1134,indet.,592,587
+PNG_dscm_32__loc254845829,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_32,PNG_dscm_32_C050,PNG,1,254845829,18729517,320,indet.,411,409
+PNG_dscm_33__loc254844109,Halicreatidae,Family,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,,,,PNG_dscm_33,PNG_dscm_33_C048,PNG,1,254844109,18730514,193,stet.,282,228
+PNG_dscm_33__loc254844111,Antimora rostrata,Species,Chordata,Teleostei,Gadiformes,Moridae,Antimora,Antimora rostrata,,PNG_dscm_33,PNG_dscm_33_C055,PNG,1,254844111,18730423,820,--,1022,933
+PNG_dscm_33__loc254844120,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C234,PNG,1,254844120,18730354,1476,indet.,927,484
+PNG_dscm_33__loc254844129,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C016,PNG,1,254844129,18730247,462,indet.,873,661
+PNG_dscm_33__loc254844130,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C016,PNG,1,254844130,18730247,610,indet.,721,942
+PNG_dscm_33__loc254844131,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C034,PNG,1,254844131,18730556,583,indet.,2616,1401
+PNG_dscm_33__loc254844135,Macrouridae,Family,Chordata,Teleostei,Gadiformes,Macrouridae,,,,PNG_dscm_33,PNG_dscm_33_C014,PNG,1,254844135,18730438,1483,indet.,984,323
+PNG_dscm_33__loc254844141,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_33,PNG_dscm_33_C098,PNG,1,254844141,18730602,1370,stet.,436,363
+PNG_dscm_33__loc254844149,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_33,PNG_dscm_33_C065,PNG,1,254844149,18730263,1366,indet.,1034,484
+PNG_dscm_33__loc254844150,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C060,PNG,1,254844150,18730535,922,indet.,1228,942
+PNG_dscm_33__loc254844153,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C075,PNG,1,254844153,18730325,257,--,1327,1397
+PNG_dscm_33__loc254844155,Aristeidae,Family,Arthropoda,Malacostraca,Decapoda,Aristeidae,,,,PNG_dscm_33,PNG_dscm_33_C072,PNG,1,254844155,18730444,1262,indet.,361,421
+PNG_dscm_33__loc254844158,Narcetes shonanmaruae,Species,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,Narcetes shonanmaruae,,PNG_dscm_33,PNG_dscm_33_C091,PNG,1,254844158,18779011,480,--,1005,1034
+PNG_dscm_33__loc254844159,Narcetes shonanmaruae,Species,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,Narcetes shonanmaruae,,PNG_dscm_33,PNG_dscm_33_C091,PNG,1,254844159,18779011,618,--,1385,860
+PNG_dscm_33__loc254844160,Narcetes shonanmaruae,Species,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,Narcetes shonanmaruae,,PNG_dscm_33,PNG_dscm_33_C091,PNG,1,254844160,18779011,787,--,1680,490
+PNG_dscm_33__loc254844163,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C075,PNG,1,254844163,18730325,134,--,1525,1312
+PNG_dscm_33__loc254844164,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C075,PNG,1,254844164,18730325,995,--,1766,1059
+PNG_dscm_33__loc254844165,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C168,PNG,1,254844165,18730400,828,--,2602,1947
+PNG_dscm_33__loc254844166,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C168,PNG,1,254844166,18730400,1466,--,2141,1890
+PNG_dscm_33__loc254844167,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C078,PNG,1,254844167,18730404,967,--,1708,1031
+PNG_dscm_33__loc254844168,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C115,PNG,1,254844168,18730496,224,--,1379,867
+PNG_dscm_33__loc254844169,Bathyraja richardsoni,Species,Chordata,Elasmobranchii,Rajiformes,Arhynchobatidae,Bathyraja,Bathyraja richardsoni,,PNG_dscm_33,PNG_dscm_33_C077,PNG,1,254844169,18730534,587,--,1816,1003
+PNG_dscm_33__loc254844170,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C168,PNG,1,254844170,18730400,548,indet.,939,1904
+PNG_dscm_33__loc254844176,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C152,PNG,1,254844176,18730576,752,indet.,1221,1496
+PNG_dscm_33__loc254844177,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C152,PNG,1,254844177,18730576,983,indet.,1525,1885
+PNG_dscm_33__loc254844180,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C153,PNG,1,254844180,18730527,891,indet.,769,455
+PNG_dscm_33__loc254844188,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C154,PNG,1,254844188,18730584,899,indet.,1670,1565
+PNG_dscm_33__loc254844189,Hydrolagus,Genus,Chordata,Holocephali,Chimaeriformes,Chimaeridae,Hydrolagus,,,PNG_dscm_33,PNG_dscm_33_C154,PNG,1,254844189,18730584,782,indet.,1376,1942
+PNG_dscm_33__loc254844190,Narcetes shonanmaruae,Species,Chordata,Teleostei,Alepocephaliformes,Alepocephalidae,Narcetes,Narcetes shonanmaruae,,PNG_dscm_33,PNG_dscm_33_C091,PNG,1,254844190,18779011,129,--,1657,1082
+PNG_dscm_33__loc254844191,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_33,PNG_dscm_33_C060,PNG,1,254844191,18730535,670,indet.,1591,693
+PNG_dscm_33__loc254844193,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C087,PNG,1,254844193,18730414,1053,indet.,838,1262
+PNG_dscm_33__loc254844197,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C048,PNG,1,254844197,18730514,959,indet.,538,719
+PNG_dscm_33__loc254844198,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C090,PNG,1,254844198,18730541,964,indet.,528,703
+PNG_dscm_33__loc254844201,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C098,PNG,1,254844201,18730602,1056,indet.,1019,1290
+PNG_dscm_33__loc254844202,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C017,PNG,1,254844202,18730588,1105,indet.,917,930
+PNG_dscm_33__loc254844203,Antimora rostrata,Species,Chordata,Teleostei,Gadiformes,Moridae,Antimora,Antimora rostrata,,PNG_dscm_33,PNG_dscm_33_C049,PNG,1,254844203,18730463,874,--,1069,566
+PNG_dscm_33__loc254844204,Bassogigas,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Bassogigas,,,PNG_dscm_33,PNG_dscm_33_C096,PNG,1,254844204,18730290,764,indet.,655,436
+PNG_dscm_33__loc254844205,Bassogigas,Genus,Chordata,Teleostei,Ophidiiformes,Ophidiidae,Bassogigas,,,PNG_dscm_33,PNG_dscm_33_C098,PNG,1,254844205,18730602,380,indet.,633,740
+PNG_dscm_33__loc254844206,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_33,PNG_dscm_33_C081,PNG,1,254844206,18730437,795,indet.,291,253
+PNG_dscm_33__loc254844944,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C038,PNG,1,254844944,18730233,1007,indet.,883,1012
+PNG_dscm_33__loc254844946,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C041,PNG,1,254844946,18730579,1269,indet.,1177,787
+PNG_dscm_33__loc254844948,Coryphaenoides,Genus,Chordata,Teleostei,Gadiformes,Macrouridae,Coryphaenoides,,,PNG_dscm_33,PNG_dscm_33_C037,PNG,1,254844948,18764399,1048,indet.,1275,1616
+PNG_dscm_34__loc254844210,Acanthephyridae,Family,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,,,PNG_dscm_34,PNG_dscm_34_C016,PNG,1,254844210,18731294,705,indet.,166,217
+PNG_dscm_34__loc254844223,Halosauridae,Family,Chordata,Teleostei,Notacanthiformes,Halosauridae,,,,PNG_dscm_34,PNG_dscm_34_C026,PNG,1,254844223,18765248,1172,stet.,268,367
+PNG_dscm_34__loc254844225,Nematocarcinus,Genus,Arthropoda,Malacostraca,Decapoda,Nematocarcinidae,Nematocarcinus,,,PNG_dscm_34,PNG_dscm_34_C059,PNG,1,254844225,18731568,402,indet.,373,293
+PNG_dscm_34__loc254844230,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_34,PNG_dscm_34_C063,PNG,1,254844230,18731228,402,indet.,152,256
+PNG_dscm_34__loc254844231,Heterocarpus,Genus,Arthropoda,Malacostraca,Decapoda,Pandalidae,Heterocarpus,,,PNG_dscm_34,PNG_dscm_34_C063,PNG,1,254844231,18731228,714,indet.,280,303
+PNG_dscm_34__loc254844235,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_34,PNG_dscm_34_C066,PNG,1,254844235,18779815,357,indet.,499,177
+PNG_dscm_34__loc254844237,Synaphobranchidae,Family,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,,,,PNG_dscm_34,PNG_dscm_34_C082,PNG,1,254844237,18731522,1340,indet.,475,338
+PNG_dscm_34__loc254844239,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_34,PNG_dscm_34_C085,PNG,1,254844239,18731460,1137,indet.,274,245
+PNG_dscm_34__loc254844240,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_34,PNG_dscm_34_C085,PNG,1,254844240,18731460,1454,indet.,383,210
+PNG_dscm_34__loc254844244,Liparidae,Family,Chordata,Teleostei,Perciformes,Liparidae,,,,PNG_dscm_34,PNG_dscm_34_C093,PNG,1,254844244,18731426,402,indet.,513,449
+PNG_dscm_34__loc254844253,Munnopsidae,Family,Arthropoda,Malacostraca,Isopoda,Munnopsidae,,,,PNG_dscm_34,PNG_dscm_34_C123,PNG,1,254844253,18779814,662,stet.,376,280
+PNG_dscm_34__loc254844258,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_34,PNG_dscm_34_C222,PNG,1,254844258,18731344,307,indet.,1104,1253
+PNG_dscm_34__loc254844260,Sphyrna lewini,Species,Chordata,Elasmobranchii,Carcharhiniformes,Sphyrnidae,Sphyrna,Sphyrna lewini,,PNG_dscm_34,PNG_dscm_34_C024,PNG,1,254844260,18765208,1474,indet.,2323,876
+PNG_dscm_34__loc254844261,Sphyrna lewini,Species,Chordata,Elasmobranchii,Carcharhiniformes,Sphyrnidae,Sphyrna,Sphyrna lewini,,PNG_dscm_34,PNG_dscm_34_C024,PNG,1,254844261,18765208,1481,indet.,2268,1271
+PNG_dscm_34__loc254844263,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_34,PNG_dscm_34_C018,PNG,1,254844263,18731469,1179,indet.,763,362
+PNG_dscm_34__loc254844268,Ophidiidae,Family,Chordata,Teleostei,Ophidiiformes,Ophidiidae,,,,PNG_dscm_34,PNG_dscm_34_C028,PNG,1,254844268,18731530,1305,indet.,185,153
+PNG_dscm_34__loc254844270,Sphyrna lewini,Species,Chordata,Elasmobranchii,Carcharhiniformes,Sphyrnidae,Sphyrna,Sphyrna lewini,,PNG_dscm_34,PNG_dscm_34_C024,PNG,1,254844270,18765208,1480,indet.,2523,1244
+PNG_dscm_34__loc254844272,Synaphobranchus,Genus,Chordata,Teleostei,Anguilliformes,Synaphobranchidae,Synaphobranchus,,,PNG_dscm_34,PNG_dscm_34_C083,PNG,1,254844272,18779806,473,indet.,605,277
+PNG_dscm_34__loc254844277,Bathypterois,Genus,Chordata,Teleostei,Aulopiformes,Ipnopidae,Bathypterois,,,PNG_dscm_34,PNG_dscm_34_C036,PNG,1,254844277,18731348,476,stet.,238,216
+PNG_dscm_34__loc254844278,Keratoisididae,Family,Cnidaria,Octocorallia,Scleralcyonacea,Keratoisididae,,,,PNG_dscm_34,PNG_dscm_34_C078,PNG,1,254844278,18731561,782,stet.,347,701
+PNG_dscm_34__loc254844279,Chaceon,Genus,Arthropoda,Malacostraca,Decapoda,Geryonidae,Chaceon,,,PNG_dscm_34,PNG_dscm_34_C103,PNG,1,254844279,18731233,322,indet.,988,968
+PNG_dscm_34__loc254846174,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_34,PNG_dscm_34_C017,PNG,1,254846174,18731286,159,--,988,812
+PNG_dscm_34__loc254846175,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_34,PNG_dscm_34_C017,PNG,1,254846175,18731286,305,--,1425,666
+PNG_dscm_34__loc254846177,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_34,PNG_dscm_34_C017,PNG,1,254846177,18731286,591,--,1348,674
+PNG_dscm_34__loc254846179,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_34,PNG_dscm_34_C018,PNG,1,254846179,18731469,1058,--,1067,1503
+PNG_dscm_34__loc254846186,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_34,PNG_dscm_34_C022,PNG,1,254846186,18731486,1364,--,992,1415
+PNG_dscm_34__loc254846187,Hexatrygon bickelli,Species,Chordata,Elasmobranchii,Myliobatiformes,Hexatrygonidae,Hexatrygon,Hexatrygon bickelli,,PNG_dscm_34,PNG_dscm_34_C022,PNG,1,254846187,18731486,1473,--,1304,1283

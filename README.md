@@ -348,7 +348,7 @@ Two logistic regressions (one for genus, one for family), trained on the team's 
 
 **It never changes a cluster on its own.** Clusters and names stay as they are until a reviewer clicks **Confirm Label** (or presses `A`), which names the cluster. Suggestions update whenever tracks are moved, split off, trashed or restored.
 
-**Setting it up:** the app looks for `checkpoints/cluster_classifier.json`, which is in the repo (0.8 MB, trained on the four LABELED_CROPS missions). With Docker there's nothing to copy: the image carries it, with `checkpoints/labeled_crops/`, and the app copies both into `model_cache/checkpoints/` (mounted over `checkpoints/` in the container) on startup if they're missing there. It never overwrites files already in that folder. Without it the app works as before, just without suggestions. To retrain it:
+**Setting it up:** the app looks for `checkpoints/cluster_classifier.json`, which is in the repo (2.3 MB, 70 families / 77 genera, trained on 4,165 labeled crops from 8 Pacific expeditions; see *Training data* below). With Docker there's nothing to copy: the image carries it, with `checkpoints/labeled_crops/`, and the app copies both into `model_cache/checkpoints/` (mounted over `checkpoints/` in the container) on startup if they're missing there. It never overwrites files already in that folder. Without it the app works as before, just without suggestions. To retrain it:
 
 1. Embed the labeled crops with the fine-tuned BioCLIP (the `labeled_crops_eval` Colab notebook, cells 0–4), which writes `image_labels.csv` and `images_embeddings.json`.
 2. Run
@@ -369,7 +369,27 @@ Two logistic regressions (one for genus, one for family), trained on the team's 
 
 To change the cutoff for a mission: `POST /api/suggestions/refresh` with `{"min_prob": 0.75}` (this also adds suggestions to a mission clustered before the classifier existed).
 
-**Caveats:** it only knows the ~37 families/genera with 5+ labeled crops, so rare animals get "unknown" or a wrong guess. The training crops were hand-placed boxes, not YOLO crops, so expect it to do somewhat worse here than in the notebook (about 0.72 family / 0.65 genus accuracy on a mission it never saw, 84–87% top-3; at the 0.75 cutoff a suggestion is shown for ~68–73% of animals and is right 77% (family) / 72% (genus) of the time, counting animals it has no class for as wrong). Accuracy is ~80–90% for animals with 50+ labeled crops and ~40–50% for rarer ones. Retrain whenever `best.pt` changes; the app logs a warning if the checkpoint no longer matches.
+**Training data** (`checkpoints/labeled_crops/`, one row per crop, column `mission`):
+
+| Expeditions | Crops | How the crops were made |
+|---|---|---|
+| FJI, SLB, TUV, VUT | 1,614 | `crop_frames.py`: the scientists' spreadsheet rows matched to video frames; a detector box chosen with BioCLIP |
+| HAW, NIU, RMI (2023), FSM | 2,551 | `tator_crops.py`: the annotators' **Box** marks in the NatGeo Tator project, cut from the full 4K frame |
+
+Both use the same square crop (1.3 × the box's longer side, at least 224 px), the same fine-tuned `best.pt` embeddings and 2 augmented copies per crop (8,330 in all). The Tator crops were pulled and embedded by `tator_pacific_colab.ipynb` (it checks that re-embedded old crops match the stored embeddings). **PNG_2024** (1,065 Tator crops) is kept out of training as a test set: `checkpoints/tator_pacific/png_test_*`.
+
+`python eval_tator_pacific.py` compares the model trained on FJI/SLB/TUV/VUT only with this one on the same test crops (C = 0.3, 5-crop minimum, 0.75 cutoff):
+
+| | Family: before → after | Genus: before → after |
+|---|---|---|
+| FJI/SLB/TUV/VUT, each held out | 0.695 → 0.718 accuracy, top-3 0.835 → 0.865 | 0.628 → 0.667, top-3 0.803 → 0.832 |
+| PNG (never trained on) | 0.497 → 0.582, top-3 0.667 → 0.735 | 0.408 → 0.493, top-3 0.598 → 0.673 |
+
+Most of the gain is in classes with 10–49 crops (≈ 0.42 → 0.60). The training script's own leave-one-mission-out summary (0.646 family / 0.593 genus) is lower because it also holds out NIU, RMI and HAW, which are harder; it isn't comparable to the numbers above.
+
+**Caveats:** it only knows the 70 families / 77 genera with 5+ labeled crops, so rare animals get "unknown" or a wrong guess (about 10–14% of PNG's animals belong to classes it doesn't have). The training crops come from annotated frames, not from the pipeline's YOLO-World + ByteTrack tracks, so expect somewhat lower accuracy in the app. Accuracy is ~75–80% for animals with 50+ labeled crops and ~60% for 10–49. Retrain whenever `best.pt` changes; the app logs a warning if the checkpoint no longer matches.
+
+**Updating an existing Docker install:** the app copies the model and `labeled_crops/` into `model_cache/checkpoints/` only if they're missing, so after pulling, delete `model_cache/checkpoints/cluster_classifier.json` and `model_cache/checkpoints/labeled_crops/` and restart. Reviewer names (`model_cache/checkpoints/feedback/`) are kept; the next retrain adds them on top.
 
 ### Learning from reviewers' names
 
